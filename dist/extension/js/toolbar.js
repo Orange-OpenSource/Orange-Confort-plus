@@ -1,5 +1,5 @@
 /*
- * orange-confort-plus - version 5.4.0 - 23/11/2026
+ * orange-confort-plus - version 5.4.0 - 26/11/2026
  * Enhance user experience on web sites
  * © 2014 - 2026 Orange SA
  */
@@ -5356,7 +5356,7 @@ const SCOPES = new Set(Object.values(ClickScope));
 
 const COLOR_READ_IGNORE_INTERACTIVE_SELECTOR = 'input, textarea, select, option, [contenteditable="true"]';
 
-const COLOR_READ_ACTIONABLE_SELECTOR = "a, button";
+const COLOR_READ_ACTIONABLE_SELECTOR = 'a[href], button, [role="button"], summary, [onclick]';
 
 const isColorReadElement = node => node?.nodeType === Node.ELEMENT_NODE;
 
