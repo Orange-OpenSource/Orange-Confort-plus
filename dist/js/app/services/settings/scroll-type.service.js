@@ -2,7 +2,8 @@
 let scrollTypeServiceIsInstantiated = false;
 class ScrollTypeService {
     btnState = '';
-    scrollSteps = 100;
+    /* Defilement deux fois plus lent qu'a l'origine (100) : il etait trop rapide a suivre */
+    scrollSteps = 50;
     scrollTimer = 50;
     scrollDelay = 0;
     hoverTimeoutIds = {};

@@ -28,15 +28,23 @@ class ModesComponent extends HTMLElement {
 		this.selectModeZone = this.querySelector('#select-mode-zone');
 
 		this.selectModeForm?.addEventListener('submit', this.handler);
+		this.selectModeZone?.addEventListener('change', this.handler);
 	}
 
 	disconnectedCallback(): void {
 		this.selectModeForm?.removeEventListener('submit', this.handler);
+		this.selectModeZone?.removeEventListener('change', this.handler);
 	}
 
 	attributeChangedCallback(name: string, oldValue: string, newValue: string): void {
 		if ('data-modes' === name) {
-			this.displayListMode(JSON.parse(newValue));
+			const modes = safeJsonParse(newValue);
+
+			if (!modes?.modes) {
+				return;
+			}
+
+			this.displayListMode(modes);
 		}
 	}
 
@@ -52,6 +60,9 @@ class ModesComponent extends HTMLElement {
 			radioModeList = radioModeList + radioMode;
 		});
 		this.selectModeZone!.innerHTML = radioModeList;
+
+		/* A l'arrivee, le focus est pose sur le mode deplie (celui en cours ou le mode par defaut) */
+		setTimeout(() => (this.querySelector('input:checked') as HTMLElement)?.focus());
 	}
 
 	private createHandler = () => {
@@ -60,8 +71,24 @@ class ModesComponent extends HTMLElement {
 				case 'submit':
 					this.selectModeFormEvent(event);
 					break;
+				case 'change':
+					this.keepSingleChoice(event.target as HTMLInputElement);
+					break;
 			}
 		}
+	}
+
+	/* Un seul mode coche a la fois, les modes n'etant plus regroupes par un nom commun */
+	private keepSingleChoice = (input: HTMLInputElement): void => {
+		if (!input?.checked) {
+			return;
+		}
+
+		this.selectModeZone?.querySelectorAll('input[type="radio"]').forEach((other: Element) => {
+			if (other !== input) {
+				(other as HTMLInputElement).checked = false;
+			}
+		});
 	}
 
 	private selectModeFormEvent = (event: Event): void => {

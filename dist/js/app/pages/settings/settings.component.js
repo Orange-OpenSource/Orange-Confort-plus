@@ -39,18 +39,26 @@ class SettingsComponent extends HTMLElement {
     }
     attributeChangedCallback(name, oldValue, newValue) {
         if ('data-modes' === name) {
+            const modes = safeJsonParse(newValue);
+            if (!modes) {
+                return;
+            }
             this.openOrHideCategories(newValue);
-            this.selectedMode = JSON.parse(newValue).selectedMode;
-            let mode = modeOfUseServiceInstance.getSelectedMode(JSON.parse(newValue));
+            this.selectedMode = modes.selectedMode;
+            let mode = modeOfUseServiceInstance.getSelectedMode(modes);
+            const parsedMode = safeJsonParse(mode);
+            if (!parsedMode) {
+                return;
+            }
             let elements = this.querySelectorAll('.c-settings__category');
-            const settings = Object.entries(JSON.parse(mode))[0][1];
+            const settings = Object.entries(parsedMode)[0][1];
             elements.forEach((element) => {
                 element.setAttribute('data-settings', JSON.stringify(settings));
             });
         }
     }
     openOrHideCategories = (mode) => {
-        categoriesServiceInstance.openMainCategory(JSON.parse(mode).selectedMode).then((result) => {
+        categoriesServiceInstance.openMainCategory(safeJsonParse(mode)?.selectedMode).then((result) => {
             result.forEach((accordion) => {
                 this.querySelector(accordion.name).setAttribute('data-open', (!accordion.open).toString());
             });

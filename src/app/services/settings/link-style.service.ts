@@ -10,7 +10,10 @@ class LinkStyleService {
 		linkStyleServiceIsInstantiated = true;
 	}
 
+	currentValue: string = DEFAULT_VALUE;
+
 	setLinkStyle = (value: string): void => {
+		this.currentValue = value;
 		if (value === DEFAULT_VALUE) {
 			stylesServiceInstance.removeStyle('link');
 		} else if (value) {
@@ -23,5 +26,8 @@ class LinkStyleService {
 			let styleLink = `${styleColorLink} ${styleColorVisitedLink} ${styleColorActiveLink}`;
 			stylesServiceInstance.setStyle('link', styleLink);
 		}
+
+		/* The colours are then adapted to the real background of each link */
+		colorContrastServiceInstance?.refreshAdaptiveLinks();
 	}
 }

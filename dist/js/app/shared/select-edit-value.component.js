@@ -89,9 +89,16 @@ class SelectEditValueComponent extends HTMLElement {
                 switch (event.currentTarget) {
                     case this.btnPrevValue:
                         this.moveEditValue(this.currentIndex - 1);
+                        /* Premiere valeur atteinte : le bouton devient gris, le focus passe a l'autre */
+                        if (this.btnPrevValue?.disabled) {
+                            this.btnNextValue?.focus();
+                        }
                         break;
                     case this.btnNextValue:
                         this.moveEditValue(this.currentIndex + 1);
+                        if (this.btnNextValue?.disabled) {
+                            this.btnPrevValue?.focus();
+                        }
                         break;
                 }
             }

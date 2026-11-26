@@ -8,19 +8,29 @@ class LocalStorageService {
         localStorageServiceIsInstantiated = true;
     }
     setItem(key, value) {
-        //@ts-ignore
-        localStorage.setItem(`${PREFIX}${key}`, JSON.stringify(value));
+        if (value === undefined) {
+            return;
+        }
+        try {
+            //@ts-ignore
+            localStorage.setItem(`${PREFIX}${key}`, JSON.stringify(value));
+        }
+        catch (error) { /* quota or private mode */ }
         let storeEvent = new CustomEvent(`storage-${key}`, {
             bubbles: true
         });
         window.dispatchEvent(storeEvent);
     }
     getItem(key) {
-        return new Promise((resolve, reject) => {
-            // @ts-ignore
-            resolve(JSON.parse(localStorage.getItem(`${PREFIX}${key}`)));
-            reject(new Error('KO'));
-        });
+        // @ts-ignore
+        const raw = localStorage.getItem(`${PREFIX}${key}`);
+        // @ts-ignore
+        const value = safeJsonParse(raw, undefined);
+        /* Self healing: a corrupted value is removed instead of breaking the app */
+        if (raw !== null && value === undefined) {
+            this.removeItem(key);
+        }
+        return Promise.resolve(value);
     }
     removeItem(key) {
         //@ts-ignore

@@ -6,6 +6,7 @@ class NavigationButtonsService {
     navigationButtonSet = DEFAULT_VALUE;
     delay = 0;
     hoverTimeoutIds = {};
+    repeatIntervalIds = {};
     constructor() {
         if (navigationButtonsServiceIsInstantiated) {
             throw new Error('NavigationButtonsService is already instantiated.');
@@ -15,6 +16,24 @@ class NavigationButtonsService {
     }
     navigationButtonsList = ['escape', 'start', 'previous', 'next', 'click'];
     fullButtonsList = ['escape', 'start', 'content', 'previous', 'next', 'click'];
+    /* Sur mobile, la serie complete recouvrirait presque toute la page : seuls Precedent et
+       Suivant restent, les boutons Monter et Descendre occupant deja la ligne du bas. */
+    mobileButtonsList = ['previous', 'next'];
+    /* Boutons dont le survol prolonge repete l'action, comme Monter et Descendre */
+    repeatableButtons = ['previous', 'next'];
+    navTextFlag = `data-${PREFIX}nav-text`;
+    /* Sans Lire a haute voix, la page est decoupee par paragraphes pour Precedent et Suivant ;
+       avec, c'est le decoupage de Lire a haute voix qui prime. */
+    applyTextUnits = () => {
+        if (readAloudServiceInstance.state !== 'off') {
+            domServiceInstance.clearTextBlocksFocusable(this.navTextFlag);
+            return;
+        }
+        domServiceInstance.makeTextBlocksFocusable(this.navTextFlag);
+    };
+    isMobile = () => {
+        return window.matchMedia('(max-width: 36em), (pointer: coarse)').matches;
+    };
     currentList = this.navigationButtonsList;
     setNavigationButtons = (value) => {
         this.navigationButtonSet = value.split("_")[0];
@@ -31,13 +50,15 @@ class NavigationButtonsService {
                 }
                 break;
             case 'navigationSet':
-                this.currentList = this.navigationButtonsList;
+                this.currentList = this.isMobile() ? this.mobileButtonsList : this.navigationButtonsList;
                 this.getFocusedElement();
+                this.applyTextUnits();
                 this.addNavigationButtons();
                 break;
             case 'fullSet':
-                this.currentList = this.fullButtonsList;
+                this.currentList = this.isMobile() ? this.mobileButtonsList : this.fullButtonsList;
                 this.getFocusedElement();
+                this.applyTextUnits();
                 this.addNavigationButtons();
                 if (this.delay <= 0) {
                     scrollTypeServiceInstance.setScrollType('scrollOnClick');
@@ -61,6 +82,8 @@ class NavigationButtonsService {
         });
         document.removeEventListener('click', this.handlerNavigationButtons);
         document.removeEventListener('focusout', this.handlerNavigationButtons);
+        document.removeEventListener('focusin', this.handlerNavigationButtons);
+        domServiceInstance.clearTextBlocksFocusable(this.navTextFlag);
     };
     addNavigationButtons = () => {
         this.currentList.forEach((navigationButton) => {
@@ -73,21 +96,22 @@ class NavigationButtonsService {
                     this.simulateKeyEvent(navigationButton);
                 });
                 if (this.delay > 0) {
+                    const repeatable = this.repeatableButtons.includes(navigationButton);
                     btnNav.addEventListener('mouseenter', () => {
-                        if (this.hoverTimeoutIds[navigationButton]) {
-                            clearTimeout(this.hoverTimeoutIds[navigationButton]);
-                        }
+                        this.clearHover(navigationButton);
                         this.hoverTimeoutIds[navigationButton] = window.setTimeout(() => {
                             this.simulateKeyEvent(navigationButton);
                             this.hoverTimeoutIds[navigationButton] = null;
+                            /* Precedent et Suivant : le pointeur maintenu sur le bouton continue de
+                               deplacer le focus, au rythme choisi, comme Monter et Descendre. */
+                            if (repeatable) {
+                                this.repeatIntervalIds[navigationButton] = window.setInterval(() => {
+                                    this.simulateKeyEvent(navigationButton);
+                                }, this.delay);
+                            }
                         }, this.delay);
                     });
-                    btnNav.addEventListener('mouseleave', () => {
-                        if (this.hoverTimeoutIds[navigationButton]) {
-                            clearTimeout(this.hoverTimeoutIds[navigationButton]);
-                            this.hoverTimeoutIds[navigationButton] = null;
-                        }
-                    });
+                    btnNav.addEventListener('mouseleave', () => this.clearHover(navigationButton));
                 }
             }
         });
@@ -107,6 +131,9 @@ class NavigationButtonsService {
                 this.simulateKeydownEscape();
                 break;
             case 'start':
+                /* Apres un retour en haut de page, Suivant repart du tout premier element, souvent un
+                   lien d'evitement masque (Aller au contenu). */
+                this.currentFocusElt = null;
                 restartTopLeftServiceInstance.setRestartTopLeft();
                 break;
             case 'content':
@@ -127,9 +154,24 @@ class NavigationButtonsService {
         const newFocusElt = focusableElements[newIndex];
         newFocusElt?.focus();
         this.currentFocusElt = newFocusElt;
+        /* Lire a haute voix : c'est l'element de la page qui vient d'etre focalise qui est
+           vocalise, jamais le bouton de navigation qui vient d'etre clique. */
+        readAloudServiceInstance.speakFocused(newFocusElt);
     };
+    clearHover = (name) => {
+        if (this.hoverTimeoutIds[name]) {
+            clearTimeout(this.hoverTimeoutIds[name]);
+            this.hoverTimeoutIds[name] = null;
+        }
+        if (this.repeatIntervalIds[name]) {
+            clearInterval(this.repeatIntervalIds[name]);
+            this.repeatIntervalIds[name] = null;
+        }
+    };
+    /* Suivant et Precedent repartent de l'element reellement focalise, quelle que soit la facon
+       dont il l'a ete (tabulation, clic, vocalisation). */
     getFocusedElement = () => {
-        document.addEventListener('focus', this.handlerNavigationButtons);
+        document.addEventListener('focusin', this.handlerNavigationButtons);
     };
     simulateKeydownEscape = () => {
         var event = new KeyboardEvent('keydown', {
@@ -144,9 +186,16 @@ class NavigationButtonsService {
     };
     createHandlerNavigationButtons = () => {
         return (event) => {
-            if (event.type === 'focusout') {
-                this.currentFocusElt = event.currentTarget;
+            if (event.type !== 'focusin') {
+                return;
             }
+            const target = event.target;
+            if (!target || target === document.body
+                || target.closest?.(APP_NAME)
+                || target.closest?.(`#${CONTAINER_BUTTONS_ID}`)) {
+                return;
+            }
+            this.currentFocusElt = target;
         };
     };
     getDelay = (delay) => {

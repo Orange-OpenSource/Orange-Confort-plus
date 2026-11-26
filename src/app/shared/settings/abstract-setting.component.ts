@@ -42,7 +42,11 @@ abstract class AbstractSetting extends HTMLElement {
 
 	attributeChangedCallback(name: string, oldValue: string, newValue: string): void {
 		if ('data-values' === name) {
-			const newValues: SettingModel = JSON.parse(newValue);
+			const newValues: SettingModel = safeJsonParse(newValue);
+
+			if (!newValues) {
+				return;
+			}
 
 			if (modeOfUseServiceInstance.pendingFeedbackSetting === this.name && this.settingBtn) {
 				const customValue = newValues.values.split(',')[3] || '';

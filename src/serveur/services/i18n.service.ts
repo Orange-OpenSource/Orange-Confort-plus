@@ -11,7 +11,8 @@ class I18nService {
 
 		i18nServiceIsInstantiated = true;
 
-		this.path = `${window.location.origin}/`;
+		const base = (window as any).__CONFORT_BASE__;
+		this.path = base ? `${String(base).replace(/\/$/, '')}/` : `${window.location.origin}/`;
 
 		if (['en', 'fr', 'pl', 'es', 'it'].some(language => navigator.language.startsWith(language))) {
 			this.locale = navigator.language.slice(0, 2);
@@ -20,6 +21,14 @@ class I18nService {
 		this.getJSON().then((result: string) => {
 			// @ts-ignore
 			localStorage.setItem(`${PREFIX}i18n`, JSON.stringify(result));
+
+			/* The toolbar may have been built before the messages arrived */
+			// @ts-ignore
+			const root = document.querySelector(APP_NAME)?.shadowRoot;
+
+			if (root) {
+				this.translate(root);
+			}
 		});
 	}
 
@@ -45,7 +54,13 @@ class I18nService {
 			return;
 		}
 
-		const translations = JSON.parse(this.getMessages());
+		// @ts-ignore
+		const translations = safeJsonParse(this.getMessages(), null);
+
+		if (!translations) {
+			return '';
+		}
+
 		let content = translations[message]?.message || '';
 
 		if (substitutions.length > 0) {

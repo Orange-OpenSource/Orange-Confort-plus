@@ -1,6 +1,7 @@
 let clearlyLinksServiceIsInstantiated: boolean;
 
 class ClearlyLinksService {
+	currentValue: string = DEFAULT_VALUE;
 
 	constructor() {
 		if (clearlyLinksServiceIsInstantiated) {
@@ -11,6 +12,7 @@ class ClearlyLinksService {
 	}
 
 	setClearlyLinks = (value: string): void => {
+		this.currentValue = value;
 		let styleClearlyLinks = '';
 		switch (value) {
 			case 'bold_underline':

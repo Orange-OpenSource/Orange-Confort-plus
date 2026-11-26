@@ -93,11 +93,23 @@ class HomeComponent extends HTMLElement {
 
 	attributeChangedCallback(name: string, oldValue: string, newValue: string): void {
 		if ('data-modes' === name) {
-			let selectedMode = modeOfUseServiceInstance.getSelectedMode(JSON.parse(newValue));
-			let selectedModeName = Object.entries(JSON.parse(selectedMode))[0][0];
+			const modes = safeJsonParse(newValue);
+
+			if (!modes) {
+				return;
+			}
+
+			let selectedMode = modeOfUseServiceInstance.getSelectedMode(modes);
+			const parsedMode = safeJsonParse(selectedMode);
+
+			if (!parsedMode) {
+				return;
+			}
+
+			let selectedModeName = Object.entries(parsedMode)[0][0];
 			this.modeName.innerText = i18nServiceInstance.getMessage(`${selectedModeName}Name`);
 			this.modeIcon?.setAttribute('data-name', selectedModeName);
-			this.currentModeSettings = JSON.stringify(Object.entries(JSON.parse(selectedMode))[0][1]);
+			this.currentModeSettings = JSON.stringify(Object.entries(parsedMode)[0][1]);
 			this.currentMode.setAttribute('data-settings', this.currentModeSettings);
 
 			// When restoring from extension

@@ -6,6 +6,8 @@
 	padding: 0 !important;
 	z-index: calc(infinity);
 	cursor: grab;
+	/* Mobile: the pointer must drag the button, never scroll the page */
+	touch-action: none;
 
 	&:active {
 		cursor: grabbing;
@@ -42,4 +44,46 @@
 		drop-shadow(-1px -1px 0 var(--cplus-white))
 		drop-shadow(1px -1px 0 var(--cplus-white))
 		drop-shadow(-1px 1px 0 var(--cplus-white));
+}
+
+/* Move mode (keyboard or mouse drag): 4 solid black triangles with a thick
+   white border so they stay visible on light and dark backgrounds. */
+.sc-confort-plus-move-arrows {
+	display: none;
+}
+
+.sc-confort-plus--moving .sc-confort-plus-move-arrows {
+	display: block;
+}
+
+.sc-confort-plus-move-arrow {
+	position: absolute;
+	width: 1.5em;
+	height: 1.05em;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.sc-confort-plus-move-arrow--up {
+	top: -1.2em;
+	left: 50%;
+	transform: translateX(-50%);
+}
+
+.sc-confort-plus-move-arrow--down {
+	bottom: -1.2em;
+	left: 50%;
+	transform: translateX(-50%) rotate(180deg);
+}
+
+.sc-confort-plus-move-arrow--left {
+	left: -1.4em;
+	top: 50%;
+	transform: translateY(-50%) rotate(-90deg);
+}
+
+.sc-confort-plus-move-arrow--right {
+	right: -1.4em;
+	top: 50%;
+	transform: translateY(-50%) rotate(90deg);
 }
