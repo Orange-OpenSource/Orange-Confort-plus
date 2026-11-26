@@ -83,8 +83,10 @@ const COLOR_READ_IGNORE_INTERACTIVE_SELECTOR =
 /**
  * Éléments actionnables colorés en entier quelle que soit la portée :
  * le premier clic colore leur texte, le second déclenche leur comportement.
+ * Un lien sans `href` (ancre nommée) est traité comme du texte.
  */
-const COLOR_READ_ACTIONABLE_SELECTOR = 'a, button';
+const COLOR_READ_ACTIONABLE_SELECTOR =
+	'a[href], button, [role="button"], summary, [onclick]';
 
 /**
  * Remplace `instanceof Element` / `instanceof HTMLElement`, qui renvoient false
