@@ -4,7 +4,7 @@ class ClickFaciliteService {
     selectedElt;
     delay;
     isClicking = false;
-    clickableElements = ['A', 'INPUT', 'SELECT', 'OPTION', 'TEXTAREA', 'LABEL', 'BUTTON'];
+    clickableElements = ['A', 'AREA', 'INPUT', 'SELECT', 'OPTION', 'TEXTAREA', 'LABEL', 'BUTTON', 'SUMMARY'];
     timer = null;
     handlerClickFacilite;
     constructor() {
@@ -169,23 +169,53 @@ class ClickFaciliteService {
             style.id = styleId;
             style.innerHTML = `
 				.click-facilite-enlarged {
-					padding: 1.375rem !important;
+					padding-block: 1.125rem !important;
+					padding-inline: .125rem !important;
+				}
+				/* Only a purely inline target needs to become a block to accept the
+				   vertical padding: changing the display of a flex / grid target
+				   breaks its layout (icons stacking above the label). */
+				.click-facilite-enlarged-inline {
 					display: inline-block;
 				}
-				a.click-facilite-enlarged:hover {
+				.click-facilite-enlarged-control {
+					min-height: ${CLICK_FACILITE_MIN_TARGET}px !important;
+					min-width: ${CLICK_FACILITE_MIN_TARGET}px !important;
+					padding-block: .5rem !important;
+				}
+				.click-facilite-target:hover,
+				.click-facilite-target:focus-visible {
 					outline: 2px solid currentColor !important;
 					filter: drop-shadow(0px 0px 5px #ffffff);
 				}
 			`;
             document.head.appendChild(style);
         }
-        document.querySelectorAll('a[href], button').forEach((el) => {
-            el.classList.add('click-facilite-enlarged');
+        document.querySelectorAll(CLICK_FACILITE_TARGETS).forEach((element) => {
+            const htmlElement = element;
+            /* Every target gets the hover / focus highlight */
+            htmlElement.classList.add('click-facilite-target');
+            const rect = htmlElement.getBoundingClientRect();
+            /* Already big enough (tiles, cards, large buttons): enlarging the click
+               zone makes no sense and would break the page layout */
+            if (rect.height >= CLICK_FACILITE_MIN_TARGET && rect.width >= CLICK_FACILITE_MIN_TARGET) {
+                return;
+            }
+            /* Form controls (listbox, inputs...) keep their box model, only their
+               minimum size grows */
+            if (['SELECT', 'INPUT', 'TEXTAREA'].includes(htmlElement.nodeName)) {
+                htmlElement.classList.add('click-facilite-enlarged-control');
+                return;
+            }
+            htmlElement.classList.add('click-facilite-enlarged');
+            if (window.getComputedStyle(htmlElement).display === 'inline') {
+                htmlElement.classList.add('click-facilite-enlarged-inline');
+            }
         });
     };
     resetEnlargeClickableElements = () => {
-        document.querySelectorAll('.click-facilite-enlarged').forEach((el) => {
-            el.classList.remove('click-facilite-enlarged');
+        document.querySelectorAll('.click-facilite-target, .click-facilite-enlarged, .click-facilite-enlarged-control, .click-facilite-enlarged-inline').forEach((el) => {
+            el.classList.remove('click-facilite-target', 'click-facilite-enlarged', 'click-facilite-enlarged-control', 'click-facilite-enlarged-inline');
         });
         const style = document.getElementById('click-facilite-enlarge-style');
         if (style) {

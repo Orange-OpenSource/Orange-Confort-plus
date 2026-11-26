@@ -10,7 +10,8 @@ class PathService {
 
 		pathServiceIsInstantiated = true;
 
-		this.path = `${window.location.origin}/`;
+		const base = (window as any).__CONFORT_BASE__;
+		this.path = base ? `${String(base).replace(/\/$/, '')}/` : `${window.location.origin}/`;
 	}
 }
 

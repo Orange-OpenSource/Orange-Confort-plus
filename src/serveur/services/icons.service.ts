@@ -10,7 +10,10 @@ class IconsService {
 	}
 
 	get path(): string {
-		return `${window.location.origin}/assets/icons/orange-icons-sprite.svg`;
+		const base = (window as any).__CONFORT_BASE__;
+		const root = base ? String(base).replace(/\/$/, '') : window.location.origin;
+
+		return `${root}/assets/icons/orange-icons-sprite.svg`;
 	}
 
 	loadSprite(root: ShadowRoot): void { return; }

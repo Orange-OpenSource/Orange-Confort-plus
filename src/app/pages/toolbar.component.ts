@@ -58,6 +58,10 @@ class ToolbarComponent extends HTMLElement {
 	}
 
 	setCurrentPage = (page: string): void => {
+		if (!page || !this.json) {
+			return;
+		}
+
 		setTimeout(() => {
 			let currentPage = this.querySelector(`app-${page}`);
 			if (currentPage) {
@@ -90,6 +94,8 @@ class ToolbarComponent extends HTMLElement {
 
 	private changeRouteEvent = (event: Event): void => {
 		let newRoute = (event as CustomEvent).detail.route;
+		const previousRoute = routeServiceInstance.currentRoute;
+		const previousSetting = (this.querySelector(`app-${PAGE_EDIT_SETTING}`) as HTMLElement)?.getAttribute('data-setting');
 		this.header?.focus();
 
 		if ((event as CustomEvent).detail.mode) {
@@ -104,10 +110,45 @@ class ToolbarComponent extends HTMLElement {
 			const editSettingElement: HTMLElement = (this.querySelector(`app-${PAGE_EDIT_SETTING}`) as HTMLElement);
 			editSettingElement?.setAttribute('data-setting', (event as CustomEvent).detail.setting);
 		}
+
+		if (newRoute === PAGE_SETTINGS && previousRoute === PAGE_EDIT_SETTING) {
+			this.restoreSettingFocus(previousSetting);
+		}
+	}
+
+	/* Retour depuis « Choix pour ce reglage » : la vue et le focus reviennent sur le bouton
+	   multiclic du reglage que l'on vient de quitter. */
+	private restoreSettingFocus = (setting: string): void => {
+		if (!setting) {
+			return;
+		}
+
+		setTimeout(() => {
+			const settingElement = this.querySelector(`app-btn-setting[data-name="${setting}"]`) as HTMLElement;
+			const button = settingElement?.querySelector('button') as HTMLElement;
+
+			if (!button) {
+				return;
+			}
+
+			/* La categorie est repliee : elle est rouverte pour que le reglage soit de nouveau visible */
+			if (button.getClientRects().length === 0) {
+				(settingElement.closest('.accordion-item')?.querySelector('button.accordion-button') as HTMLElement)?.click();
+			}
+
+			setTimeout(() => {
+				button.focus();
+				button.scrollIntoView({ block: 'center' });
+			}, 50);
+		});
 	}
 
 	private storageEvent = (): void => {
 		localStorageServiceInstance.getItem(JSON_NAME).then((result: any) => {
+			if (!result || Object.keys(result).length === 0) {
+				return;
+			}
+
 			this.json = result;
 			this.setCurrentPage(routeServiceInstance.currentRoute);
 		});

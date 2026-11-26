@@ -1,5 +1,5 @@
 /*
- * orange-confort-plus - version 5.4.0 - 03/12/2026
+ * orange-confort-plus - version 5.5.1 - 03/12/2026
  * Enhance user experience on web sites
  * © 2014 - 2026 Orange SA
  */
@@ -1644,7 +1644,7 @@ class DomService {
         } else {
             container = document.createElement("div");
             container.setAttribute("id", CONTAINER_BUTTONS_ID);
-            let styleContainerButtons = `\n\t\t\t\t#${CONTAINER_BUTTONS_ID} {\n\t\t\t\t\tfont-size: 16px;\n\t\t\t\t\tdisplay: flex;\n\t\t\t\t\tflex-direction: column;\n\t\t\t\t\tgap: 1em;\n\t\t\t\t\tposition: fixed;\n\t\t\t\t\tbottom: 1em;\n\t\t\t\t\tright: ${rightPosition};\n\t\t\t\t\tz-index: calc(infinity);\n\t\t\t\t}\n\n\t\t\t\t#${CONTAINER_BUTTONS_ID} .button-row {\n\t\t\t\t\tdisplay: flex;\n\t\t\t\t\tgap: 1em;\n\t\t\t\t\tjustify-content: flex-end;\n\t\t\t\t}\n\n\t\t\t\t#${CONTAINER_BUTTONS_ID} button {\n\t\t\t\t\tbackground: #f16e00;\n\t\t\t\t\tcolor: #000;\n\t\t\t\t\tborder: 2px solid currentColor;\n\t\t\t\t\tfont-weight: bold;\n\t\t\t\t\tpadding: 1em 2em;\n\t\t\t\t\toutline: 2px solid #fff;\n\t\t\t\t\tbox-shadow: 0 0 6px 3px #bbb;\n\t\t\t\t}\n\n\t\t\t\t#${CONTAINER_BUTTONS_ID} button:hover {\n\t\t\t\t\tbackground: #000;\n\t\t\t\t\tcolor: #fff;\n\t\t\t\t}\n\n\t\t\t\t#${CONTAINER_BUTTONS_ID} button:active {\n\t\t\t\t\tbackground: #fff;\n\t\t\t\t\tcolor: #000;\n\t\t\t\t}\n\n\t\t\t\t#${CONTAINER_BUTTONS_ID} button:focus {\n\t\t\t\t\toutline: 3px solid #000;\n    \t\t\toutline-offset: 2px;\n\t\t\t\t}\n\t\t\t`;
+            let styleContainerButtons = `\n\t\t\t\t#${CONTAINER_BUTTONS_ID} {\n\t\t\t\t\tfont-size: 16px;\n\t\t\t\t\tdisplay: flex;\n\t\t\t\t\tflex-direction: column;\n\t\t\t\t\tgap: 1em;\n\t\t\t\t\tposition: fixed;\n\t\t\t\t\tbottom: 1em;\n\t\t\t\t\tright: ${rightPosition};\n\t\t\t\t\tz-index: calc(infinity);\n\t\t\t\t}\n\n\t\t\t\t#${CONTAINER_BUTTONS_ID} .button-row {\n\t\t\t\t\tdisplay: flex;\n\t\t\t\t\tgap: 1em;\n\t\t\t\t\tjustify-content: flex-end;\n\t\t\t\t}\n\n\t\t\t\t#${CONTAINER_BUTTONS_ID} button {\n\t\t\t\t\tbackground: #f16e00;\n\t\t\t\t\tcolor: #000;\n\t\t\t\t\tborder: 2px solid currentColor;\n\t\t\t\t\tfont-weight: bold;\n\t\t\t\t\t/* Au repos le bouton se limite a son libelle : il masque beaucoup moins la page */\n\t\t\t\t\tpadding: 0.15em 0.45em;\n\t\t\t\t\toutline: 2px solid #fff;\n\t\t\t\t\tbox-shadow: 0 0 6px 3px #bbb;\n\t\t\t\t\ttransition: padding 0.15s ease-out;\n\t\t\t\t}\n\n\t\t\t\t/* Navigation par Precedent et Suivant : le focus reste visible, meme sur fond sombre,\n\t\t\t\t   avec le meme cadre noir et blanc que Lire a haute voix. */\n\t\t\t\t:is(a[href], area[href], button, input, select, textarea, summary, [tabindex]):focus,\n\t\t\t\t[data-cplus-tabindex]:focus,\n\t\t\t\t[data-cplus-nav-text]:focus {\n\t\t\t\t\toutline: 4px solid #000 !important;\n\t\t\t\t\toutline-offset: 3px !important;\n\t\t\t\t\tbox-shadow: 0 0 0 8px #fff !important;\n\t\t\t\t}\n\n\t\t\t\t#${CONTAINER_BUTTONS_ID} button:hover,\n\t\t\t\t#${CONTAINER_BUTTONS_ID} button:focus,\n\t\t\t\t#${CONTAINER_BUTTONS_ID} button:focus-visible,\n\t\t\t\t#${CONTAINER_BUTTONS_ID} button:active {\n\t\t\t\t\tpadding: 1em 2em;\n\t\t\t\t}\n\n\t\t\t\t#${CONTAINER_BUTTONS_ID} button:hover {\n\t\t\t\t\tbackground: #000;\n\t\t\t\t\tcolor: #fff;\n\t\t\t\t}\n\n\t\t\t\t#${CONTAINER_BUTTONS_ID} button:active {\n\t\t\t\t\tbackground: #fff;\n\t\t\t\t\tcolor: #000;\n\t\t\t\t}\n\n\t\t\t\t#${CONTAINER_BUTTONS_ID} button:focus {\n\t\t\t\t\toutline: 3px solid #000;\n    \t\t\toutline-offset: 2px;\n\t\t\t\t}\n\t\t\t`;
             stylesServiceInstance.setStyle("container-buttons", styleContainerButtons);
         }
         const isScrollButton = this.isScrollButton(button);
@@ -1677,6 +1677,74 @@ class DomService {
         }
         fragment.appendChild(container);
         document.body.appendChild(fragment);
+        this.keepPaletteClear();
+    };
+    keepPaletteClear=() => {
+        requestAnimationFrame((() => dragDropServiceInstance.avoidButtons()));
+    };
+    makeTextBlocksFocusable=flag => {
+        const elements = Array.from(document.body.querySelectorAll(TEXT_BLOCK_SELECTOR));
+        let count = 0;
+        for (let index = 0; index < elements.length && count < TEXT_BLOCK_MAX; index++) {
+            const element = elements[index];
+            if (element.hasAttribute("tabindex") || element.closest(APP_NAME) || element.closest(`#${CONTAINER_BUTTONS_ID}`) || !element.textContent?.trim()) {
+                continue;
+            }
+            if (element.querySelector(TEXT_BLOCK_FOCUSABLE_SELECTOR)) {
+                count += this.wrapTextFragments(element, flag);
+                continue;
+            }
+            element.setAttribute("tabindex", "0");
+            element.setAttribute(flag, "true");
+            count++;
+        }
+    };
+    wrapTextFragments=(element, flag) => {
+        const display = getComputedStyle(element).display;
+        if (display.includes("flex") || display.includes("grid")) {
+            return 0;
+        }
+        let group = [];
+        let count = 0;
+        const flush = () => {
+            const text = group.map((node => node.textContent)).join("");
+            if (group.length > 0 && /[\p{L}\p{N}]/u.test(text)) {
+                const fragment = document.createElement("span");
+                fragment.classList.add(TEXT_FRAGMENT_CLASS);
+                fragment.setAttribute("tabindex", "0");
+                fragment.setAttribute(flag, "true");
+                group[0].parentNode?.insertBefore(fragment, group[0]);
+                group.forEach((node => fragment.appendChild(node)));
+                count++;
+            }
+            group = [];
+        };
+        Array.from(element.childNodes).forEach((node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+                group.push(node);
+                return;
+            }
+            if (node.nodeType !== Node.ELEMENT_NODE) {
+                return;
+            }
+            const child = node;
+            if (child.classList.contains(TEXT_FRAGMENT_CLASS) || child.matches(TEXT_BLOCK_FOCUSABLE_SELECTOR) || child.querySelector(TEXT_BLOCK_FOCUSABLE_SELECTOR) || getComputedStyle(child).display.includes("block")) {
+                flush();
+                return;
+            }
+            group.push(node);
+        }));
+        flush();
+        return count;
+    };
+    clearTextBlocksFocusable=flag => {
+        document.body.querySelectorAll(`[${flag}]`).forEach((element => {
+            element.removeAttribute("tabindex");
+            element.removeAttribute(flag);
+            if (element.classList.contains(TEXT_FRAGMENT_CLASS)) {
+                element.replaceWith(...Array.from(element.childNodes));
+            }
+        }));
     };
     isScrollButton=button => button.includes("scroll_");
     removeButtonsInDom=button => {
@@ -1689,6 +1757,7 @@ class DomService {
         if (document.querySelector(`#${CONTAINER_BUTTONS_ID}`)?.children.length === 0) {
             document.querySelector(`#${CONTAINER_BUTTONS_ID}`)?.remove();
             stylesServiceInstance.removeStyle("container-buttons");
+            dragDropServiceInstance.refreshPosition();
         }
     };
 }
@@ -1702,6 +1771,8 @@ class DragDropService {
     isDragging=false;
     isEnabled=false;
     justDragged=false;
+    isKeyboardMoving=false;
+    positionRestored=false;
     offsetX=0;
     offsetY=0;
     initialPointerX=0;
@@ -1711,6 +1782,10 @@ class DragDropService {
     handlerPointerUp;
     handlerClick;
     handlerResize;
+    handlerTouchMove;
+    handlerKeyDown;
+    handlerKeyUp;
+    handlerBlur;
     constructor() {
         if (dragDropServiceIsInstantiated) {
             throw new Error("DragDropService is already instantiated.");
@@ -1721,6 +1796,10 @@ class DragDropService {
         this.handlerPointerUp = this.onPointerUp.bind(this);
         this.handlerClick = this.onClickCapture.bind(this);
         this.handlerResize = this.onResize.bind(this);
+        this.handlerTouchMove = this.onTouchMove.bind(this);
+        this.handlerKeyDown = this.onKeyDown.bind(this);
+        this.handlerKeyUp = this.onKeyUp.bind(this);
+        this.handlerBlur = this.onBlur.bind(this);
     }
     init=button => {
         this.button = button;
@@ -1733,6 +1812,9 @@ class DragDropService {
         this.isEnabled = true;
         this.button.addEventListener("pointerdown", this.handlerPointerDown);
         this.button.addEventListener("click", this.handlerClick, true);
+        this.button.addEventListener("keydown", this.handlerKeyDown);
+        this.button.addEventListener("keyup", this.handlerKeyUp);
+        this.button.addEventListener("blur", this.handlerBlur);
         window.addEventListener("resize", this.handlerResize);
         this.clampPosition();
     };
@@ -1743,11 +1825,16 @@ class DragDropService {
         this.isEnabled = false;
         this.button.removeEventListener("pointerdown", this.handlerPointerDown);
         this.button.removeEventListener("click", this.handlerClick, true);
+        this.button.removeEventListener("keydown", this.handlerKeyDown);
+        this.button.removeEventListener("keyup", this.handlerKeyUp);
+        this.button.removeEventListener("blur", this.handlerBlur);
+        this.button.removeEventListener("touchmove", this.handlerTouchMove);
         document.removeEventListener("pointermove", this.handlerPointerMove);
         document.removeEventListener("pointerup", this.handlerPointerUp);
         window.removeEventListener("resize", this.handlerResize);
         this.isDragging = false;
         this.justDragged = false;
+        this.stopKeyboardMove(false);
         if (this.button) {
             this.button.style.cursor = "grab";
         }
@@ -1763,8 +1850,14 @@ class DragDropService {
         const rect = this.button.getBoundingClientRect();
         this.offsetX = event.clientX - rect.left;
         this.offsetY = event.clientY - rect.top;
+        try {
+            this.button.setPointerCapture(event.pointerId);
+        } catch (e) {}
         document.addEventListener("pointermove", this.handlerPointerMove);
         document.addEventListener("pointerup", this.handlerPointerUp);
+        this.button.addEventListener("touchmove", this.handlerTouchMove, {
+            passive: false
+        });
         this.button.style.cursor = "grabbing";
         event.preventDefault();
     };
@@ -1776,16 +1869,12 @@ class DragDropService {
         const deltaY = Math.abs(event.clientY - this.initialPointerY);
         if (deltaX > BTN_CPLUS_DRAG_TRESHOLD || deltaY > BTN_CPLUS_DRAG_TRESHOLD) {
             this.isDragging = true;
+            this.button.classList.add(BTN_CPLUS_MOVING_CLASS);
         }
-        let newX = event.clientX - this.offsetX;
-        let newY = event.clientY - this.offsetY;
-        const maxX = this.getMaxX();
-        const maxY = this.getMaxY();
-        newX = this.clamp(newX, maxX);
-        newY = this.clamp(newY, maxY);
-        this.button.style.left = `${newX}px`;
-        this.button.style.top = `${newY}px`;
-        this.button.style.right = "auto";
+        this.moveTo(event.clientX - this.offsetX, event.clientY - this.offsetY);
+        event.preventDefault();
+    };
+    onTouchMove=event => {
         event.preventDefault();
     };
     onPointerUp=event => {
@@ -1794,7 +1883,14 @@ class DragDropService {
         }
         document.removeEventListener("pointermove", this.handlerPointerMove);
         document.removeEventListener("pointerup", this.handlerPointerUp);
+        this.button.removeEventListener("touchmove", this.handlerTouchMove);
+        try {
+            this.button.releasePointerCapture(event.pointerId);
+        } catch (e) {}
         this.button.style.cursor = "grab";
+        if (!this.isKeyboardMoving) {
+            this.button.classList.remove(BTN_CPLUS_MOVING_CLASS);
+        }
         if (this.isDragging) {
             this.justDragged = true;
             this.savePosition();
@@ -1806,8 +1902,101 @@ class DragDropService {
         }
         this.isDragging = false;
     };
+    onKeyDown=event => {
+        if (!this.button || !this.isEnabled) {
+            return;
+        }
+        const isSpace = event.key === " " || event.key === "Spacebar" || event.code === "Space";
+        if (isSpace) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (this.isKeyboardMoving) {
+                this.stopKeyboardMove(true);
+            } else {
+                this.startKeyboardMove();
+            }
+            return;
+        }
+        if (!this.isKeyboardMoving) {
+            return;
+        }
+        if (event.key === "Escape" || event.key === "Esc") {
+            event.preventDefault();
+            event.stopPropagation();
+            this.stopKeyboardMove(true);
+            return;
+        }
+        const step = event.shiftKey ? BTN_CPLUS_KEYBOARD_STEP * 4 : BTN_CPLUS_KEYBOARD_STEP;
+        const rect = this.button.getBoundingClientRect();
+        let deltaX = 0;
+        let deltaY = 0;
+        switch (event.key) {
+          case "ArrowUp":
+            deltaY = -step;
+            break;
+
+          case "ArrowDown":
+            deltaY = step;
+            break;
+
+          case "ArrowLeft":
+            deltaX = -step;
+            break;
+
+          case "ArrowRight":
+            deltaX = step;
+            break;
+
+          default:
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        this.moveTo(rect.left + deltaX, rect.top + deltaY);
+    };
+    onKeyUp=event => {
+        const isSpace = event.key === " " || event.key === "Spacebar" || event.code === "Space";
+        if (isSpace) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    };
+    onBlur=() => {
+        if (this.isKeyboardMoving) {
+            this.stopKeyboardMove(true);
+        }
+    };
+    startKeyboardMove=() => {
+        this.isKeyboardMoving = true;
+        this.button?.classList.add(BTN_CPLUS_MOVING_CLASS);
+    };
+    stopKeyboardMove=save => {
+        if (!this.isKeyboardMoving) {
+            return;
+        }
+        this.isKeyboardMoving = false;
+        this.button?.classList.remove(BTN_CPLUS_MOVING_CLASS);
+        if (save) {
+            this.savePosition();
+            this.justDragged = true;
+            setTimeout((() => {
+                this.justDragged = false;
+            }), 100);
+        }
+    };
+    moveTo=(x, y) => {
+        if (!this.button) {
+            return;
+        }
+        const newX = this.clamp(x, this.getMaxX());
+        const newY = this.clamp(y, this.getMaxY());
+        this.button.style.left = `${newX}px`;
+        this.button.style.top = `${newY}px`;
+        this.button.style.right = "auto";
+        this.button.style.bottom = "auto";
+    };
     onClickCapture=event => {
-        if (this.justDragged) {
+        if (this.justDragged || this.isKeyboardMoving) {
             event.preventDefault();
             event.stopPropagation();
             event.stopImmediatePropagation();
@@ -1815,9 +2004,29 @@ class DragDropService {
     };
     onResize=() => {
         this.clampPosition();
+        this.avoidButtons();
+    };
+    avoidButtons=() => {
+        const container = document.querySelector(`#${CONTAINER_BUTTONS_ID}`);
+        if (!this.button || !container) {
+            return;
+        }
+        const rect = this.button.getBoundingClientRect();
+        const zone = container.getBoundingClientRect();
+        if (!rect.height || !zone.height) {
+            return;
+        }
+        const overlap = rect.right > zone.left - BTN_CPLUS_BUTTONS_MARGIN && rect.left < zone.right + BTN_CPLUS_BUTTONS_MARGIN && rect.bottom > zone.top - BTN_CPLUS_BUTTONS_MARGIN && rect.top < zone.bottom + BTN_CPLUS_BUTTONS_MARGIN;
+        if (!overlap) {
+            return;
+        }
+        this.moveTo(rect.left, Math.max(0, zone.top - rect.height - BTN_CPLUS_BUTTONS_MARGIN));
+    };
+    refreshPosition=() => {
+        this.restorePosition();
     };
     clampPosition=() => {
-        if (!this.button) {
+        if (!this.button || !this.positionRestored) {
             return;
         }
         const rect = this.button.getBoundingClientRect();
@@ -1837,6 +2046,7 @@ class DragDropService {
         this.button.style.left = `${newX}px`;
         this.button.style.top = `${newY}px`;
         this.button.style.right = "auto";
+        this.button.style.bottom = "auto";
         this.savePosition();
     };
     savePosition=() => {
@@ -1852,6 +2062,7 @@ class DragDropService {
             return;
         }
         Promise.all([ localStorageServiceInstance.getItem("button-position-x"), localStorageServiceInstance.getItem("button-position-y") ]).then((([savedX, savedY]) => {
+            this.positionRestored = true;
             if (savedX && savedY) {
                 let x = parseFloat(savedX);
                 let y = parseFloat(savedY);
@@ -1862,13 +2073,21 @@ class DragDropService {
                 this.button.style.left = `${x}px`;
                 this.button.style.top = `${y}px`;
                 this.button.style.right = "auto";
+                this.button.style.bottom = "auto";
+            } else if (this.isMobileViewport()) {
+                this.button.style.left = "auto";
+                this.button.style.top = "auto";
+                this.button.style.bottom = BTN_CPLUS_POS_DEFAULT;
+                this.button.style.right = BTN_CPLUS_POS_DEFAULT;
             } else {
                 this.button.style.left = "auto";
+                this.button.style.bottom = "auto";
                 this.button.style.top = BTN_CPLUS_POS_DEFAULT;
                 this.button.style.right = BTN_CPLUS_POS_DEFAULT;
             }
         }));
     };
+    isMobileViewport=() => window.matchMedia("(max-width: 36em), (pointer: coarse)").matches;
     getMaxX=() => window.innerWidth - this.button.offsetWidth - BTN_CPLUS_SCROLLBAR_MARGIN;
     getMaxY=() => window.innerHeight - this.button.offsetHeight;
     clamp(value, max, min = 0) {
@@ -2016,7 +2235,7 @@ class PauseService {
         this.settingsServices = [ ...globalSettingsServices ];
     }
     pauseSettings=currentSettings => {
-        const settings = JSON.parse(currentSettings);
+        const settings = safeJsonParse(currentSettings, []);
         settings.forEach((setting => {
             let settingValues = Object.values(setting)[0];
             this.settingsServices.forEach((settingsService => {
@@ -2064,6 +2283,9 @@ class RouteService {
     };
     navigate=(newRoute, shouldLoad = false, root) => {
         this.toolbar = root;
+        if (!this.routes.includes(newRoute)) {
+            return;
+        }
         if (shouldLoad) {
             this.loadRoute(newRoute, this.toolbar);
             this.setCurrentRoute(newRoute, this.toolbar);
@@ -2130,6 +2352,9 @@ class RouteService {
         i18nServiceInstance.translate(page);
     };
     setCurrentRoute=(route, root) => {
+        if (!this.routes.includes(route)) {
+            return;
+        }
         this.setHistoryAndHeader(route, root);
         this.currentRoute = route;
         localStorageServiceInstance.setItem("current-route", route);
@@ -2217,6 +2442,7 @@ class BodySelectorService {
 let clearlyLinksServiceIsInstantiated;
 
 class ClearlyLinksService {
+    currentValue=DEFAULT_VALUE;
     constructor() {
         if (clearlyLinksServiceIsInstantiated) {
             throw new Error("ClearlyLinksService is already instantiated.");
@@ -2224,6 +2450,7 @@ class ClearlyLinksService {
         clearlyLinksServiceIsInstantiated = true;
     }
     setClearlyLinks=value => {
+        this.currentValue = value;
         let styleClearlyLinks = "";
         switch (value) {
           case "bold_underline":
@@ -2298,7 +2525,7 @@ class ClickFaciliteService {
     selectedElt;
     delay;
     isClicking=false;
-    clickableElements=[ "A", "INPUT", "SELECT", "OPTION", "TEXTAREA", "LABEL", "BUTTON" ];
+    clickableElements=[ "A", "AREA", "INPUT", "SELECT", "OPTION", "TEXTAREA", "LABEL", "BUTTON", "SUMMARY" ];
     timer=null;
     handlerClickFacilite;
     constructor() {
@@ -2464,16 +2691,29 @@ class ClickFaciliteService {
         if (!document.getElementById(styleId)) {
             const style = document.createElement("style");
             style.id = styleId;
-            style.innerHTML = `\n\t\t\t\t.click-facilite-enlarged {\n\t\t\t\t\tpadding: 1.375rem !important;\n\t\t\t\t\tdisplay: inline-block;\n\t\t\t\t}\n\t\t\t\ta.click-facilite-enlarged:hover {\n\t\t\t\t\toutline: 2px solid currentColor !important;\n\t\t\t\t\tfilter: drop-shadow(0px 0px 5px #ffffff);\n\t\t\t\t}\n\t\t\t`;
+            style.innerHTML = `\n\t\t\t\t.click-facilite-enlarged {\n\t\t\t\t\tpadding-block: 1.125rem !important;\n\t\t\t\t\tpadding-inline: .125rem !important;\n\t\t\t\t}\n\t\t\t\t/* Only a purely inline target needs to become a block to accept the\n\t\t\t\t   vertical padding: changing the display of a flex / grid target\n\t\t\t\t   breaks its layout (icons stacking above the label). */\n\t\t\t\t.click-facilite-enlarged-inline {\n\t\t\t\t\tdisplay: inline-block;\n\t\t\t\t}\n\t\t\t\t.click-facilite-enlarged-control {\n\t\t\t\t\tmin-height: ${CLICK_FACILITE_MIN_TARGET}px !important;\n\t\t\t\t\tmin-width: ${CLICK_FACILITE_MIN_TARGET}px !important;\n\t\t\t\t\tpadding-block: .5rem !important;\n\t\t\t\t}\n\t\t\t\t.click-facilite-target:hover,\n\t\t\t\t.click-facilite-target:focus-visible {\n\t\t\t\t\toutline: 2px solid currentColor !important;\n\t\t\t\t\tfilter: drop-shadow(0px 0px 5px #ffffff);\n\t\t\t\t}\n\t\t\t`;
             document.head.appendChild(style);
         }
-        document.querySelectorAll("a[href], button").forEach((el => {
-            el.classList.add("click-facilite-enlarged");
+        document.querySelectorAll(CLICK_FACILITE_TARGETS).forEach((element => {
+            const htmlElement = element;
+            htmlElement.classList.add("click-facilite-target");
+            const rect = htmlElement.getBoundingClientRect();
+            if (rect.height >= CLICK_FACILITE_MIN_TARGET && rect.width >= CLICK_FACILITE_MIN_TARGET) {
+                return;
+            }
+            if ([ "SELECT", "INPUT", "TEXTAREA" ].includes(htmlElement.nodeName)) {
+                htmlElement.classList.add("click-facilite-enlarged-control");
+                return;
+            }
+            htmlElement.classList.add("click-facilite-enlarged");
+            if (window.getComputedStyle(htmlElement).display === "inline") {
+                htmlElement.classList.add("click-facilite-enlarged-inline");
+            }
         }));
     };
     resetEnlargeClickableElements=() => {
-        document.querySelectorAll(".click-facilite-enlarged").forEach((el => {
-            el.classList.remove("click-facilite-enlarged");
+        document.querySelectorAll(".click-facilite-target, .click-facilite-enlarged, .click-facilite-enlarged-control, .click-facilite-enlarged-inline").forEach((el => {
+            el.classList.remove("click-facilite-target", "click-facilite-enlarged", "click-facilite-enlarged-control", "click-facilite-enlarged-inline");
         }));
         const style = document.getElementById("click-facilite-enlarge-style");
         if (style) {
@@ -2487,6 +2727,16 @@ class ClickFaciliteService {
 let colorContrastServiceIsInstantiated;
 
 class ColorContrastService {
+    reinforcedElements=[];
+    observer=null;
+    observerTimer=null;
+    pendingElements=new Set;
+    adaptiveLinks=[];
+    adaptiveLinksActive=false;
+    linkPalette=[];
+    paletteCache=new Map;
+    currentValue=DEFAULT_VALUE;
+    applyToken=0;
     colorContrastDictionnary=[ {
         name: DEFAULT_VALUE,
         cursor: DEFAULT_VALUE,
@@ -2552,8 +2802,13 @@ class ColorContrastService {
         colorContrastServiceIsInstantiated = true;
     }
     setColorsContrasts=value => {
+        if (value === this.currentValue && value === "reinforcedContrasts" && this.reinforcedElements.length > 0) {
+            return;
+        }
+        this.currentValue = value;
         stylesServiceInstance.removeStyle("color-contrast");
         stylesServiceInstance.removeStyle("filter-daltonism");
+        this.resetReinforcedContrasts();
         this.setServices(DEFAULT_VALUE);
         switch (value) {
           case DEFAULT_VALUE:
@@ -2564,21 +2819,345 @@ class ColorContrastService {
             break;
 
           case "reinforcedContrasts":
+            this.setServices("reinforcedContrasts");
+            this.applyReinforcedContrasts();
+            break;
+
           default:
-            let color;
-            let backgroundColor;
-            if (value === "reinforcedContrasts") {
-                color = "#000";
-                backgroundColor = "#fff";
-                this.setServices("reinforcedContrasts");
-            } else {
-                color = value?.split("_")[0];
-                backgroundColor = value?.split("_")[1];
-                this.setServices(`${color}_${backgroundColor}`);
-            }
+            const color = value?.split("_")[0];
+            const backgroundColor = value?.split("_")[1];
+            this.setServices(`${color}_${backgroundColor}`);
             this.setColorContrastStyle(color, backgroundColor);
             break;
         }
+        this.refreshAdaptiveLinks();
+    };
+    applyReinforcedContrasts=() => {
+        this.reinforceTextColors();
+        this.observeDynamicContent();
+    };
+    refreshAdaptiveLinks=() => {
+        const palette = this.getLinkPalette();
+        if (!palette) {
+            this.resetAdaptiveLinks();
+            return;
+        }
+        this.resetAdaptiveLinks();
+        this.adaptiveLinksActive = true;
+        this.linkPalette = palette;
+        this.paletteCache.clear();
+        stylesServiceInstance.setStyle("adaptive-links", this.buildAdaptiveLinksStyle());
+        stylesServiceInstance.setStyle("no-transition", "*, *::before, *::after { transition: none !important; }");
+        document.querySelectorAll("a[href]").forEach((link => this.applyAdaptiveLinkColor(link)));
+        stylesServiceInstance.removeStyle("no-transition");
+        this.observeDynamicContent();
+    };
+    getLinkPalette=() => {
+        const chosen = linkStyleServiceInstance?.currentValue;
+        if (chosen && chosen !== DEFAULT_VALUE) {
+            return chosen.split("_");
+        }
+        if (this.currentValue === "reinforcedContrasts") {
+            return [ "darkblue", "orange", "brown" ];
+        }
+        return null;
+    };
+    buildAdaptiveLinksStyle=() => `\n\t\t\ta.${PREFIX}link-adaptive:link { color: var(--${PREFIX}link-color) !important; }\n\t\t\ta.${PREFIX}link-adaptive:visited { color: var(--${PREFIX}link-visited-color) !important; }\n\t\t\ta.${PREFIX}link-adaptive:hover,\n\t\t\ta.${PREFIX}link-adaptive:focus,\n\t\t\ta.${PREFIX}link-adaptive:active { color: var(--${PREFIX}link-pointed-color) !important; }\n\t\t`;
+    getAdaptedPalette=(palette, background) => {
+        const key = background.map((channel => Math.round(channel))).join(",");
+        if (!this.paletteCache.has(key)) {
+            const hoverBackground = this.shiftBackground(background);
+            this.paletteCache.set(key, [ this.adjustColorForBackground(palette[0], background), this.adjustColorForBackground(palette[1], hoverBackground), this.adjustColorForBackground(palette[2], background) ]);
+        }
+        return this.paletteCache.get(key);
+    };
+    shiftBackground=background => {
+        const isDark = this.isDarkBackground(background);
+        const factor = isDark ? 1.2 : .82;
+        const shifted = background.map((channel => Math.min(255, Math.max(0, channel * factor))));
+        return this.isDarkBackground(shifted) === isDark ? shifted : background;
+    };
+    adjustColorForBackground=(cssColor, background) => {
+        if (!cssColor || cssColor === DEFAULT_VALUE) {
+            return "";
+        }
+        const rgb = this.resolveCssColor(cssColor);
+        if (!rgb) {
+            return cssColor;
+        }
+        if (this.contrastRatio(rgb, background) >= READ_ALOUD_MIN_CONTRAST) {
+            return cssColor;
+        }
+        return this.reinforceColor(rgb, background);
+    };
+    isDarkBackground=bgColor => this.contrastRatio([ 255, 255, 255 ], bgColor) > this.contrastRatio([ 0, 0, 0 ], bgColor);
+    getBlendedBackground=element => {
+        const layers = [];
+        let current = element;
+        while (current) {
+            const values = window.getComputedStyle(current).backgroundColor?.match(/[\d.]+/g);
+            if (values && values.length >= 3) {
+                const alpha = values.length > 3 ? parseFloat(values[3]) : 1;
+                if (alpha > 0) {
+                    layers.push({
+                        rgb: [ parseFloat(values[0]), parseFloat(values[1]), parseFloat(values[2]) ],
+                        alpha: alpha
+                    });
+                    if (alpha >= 1) {
+                        break;
+                    }
+                }
+            }
+            current = current.parentElement;
+        }
+        let result = [ 255, 255, 255 ];
+        if (layers.length > 0 && layers[layers.length - 1].alpha >= 1) {
+            result = layers.pop().rgb;
+        }
+        for (let index = layers.length - 1; index >= 0; index--) {
+            const layer = layers[index];
+            result = result.map(((channel, position) => layer.rgb[position] * layer.alpha + channel * (1 - layer.alpha)));
+        }
+        return result;
+    };
+    getThemeBackground=() => {
+        const parts = this.currentValue?.split("_");
+        if (!parts || parts.length < 2) {
+            return null;
+        }
+        return this.resolveCssColor(parts[1]);
+    };
+    resolveCssColor=cssColor => {
+        const probe = document.createElement("span");
+        probe.style.setProperty("color", cssColor, "important");
+        probe.style.display = "none";
+        document.body.appendChild(probe);
+        const resolved = window.getComputedStyle(probe).color;
+        probe.remove();
+        return this.parseColor(resolved);
+    };
+    applyAdaptiveLinkColor=link => {
+        if (!this.adaptiveLinksActive || link.closest(APP_NAME)) {
+            return;
+        }
+        const bgColor = this.getBlendedBackground(link);
+        if (!bgColor) {
+            return;
+        }
+        const isDarkBackground = this.isDarkBackground(bgColor);
+        const [linkColor, pointedColor, visitedColor] = this.getAdaptedPalette(this.linkPalette, bgColor);
+        link.classList.remove(`${PREFIX}link-on-light`, `${PREFIX}link-on-dark`);
+        link.classList.add(isDarkBackground ? `${PREFIX}link-on-dark` : `${PREFIX}link-on-light`);
+        link.classList.add(`${PREFIX}link-adaptive`);
+        if (linkColor) {
+            link.style.setProperty(`--${PREFIX}link-color`, linkColor);
+        }
+        if (pointedColor) {
+            link.style.setProperty(`--${PREFIX}link-pointed-color`, pointedColor);
+        }
+        if (visitedColor) {
+            link.style.setProperty(`--${PREFIX}link-visited-color`, visitedColor);
+        }
+        this.adaptiveLinks.push(link);
+    };
+    resetAdaptiveLinks=() => {
+        this.adaptiveLinksActive = false;
+        stylesServiceInstance.removeStyle("adaptive-links");
+        this.adaptiveLinks.forEach((link => {
+            link.classList.remove(`${PREFIX}link-on-light`, `${PREFIX}link-on-dark`, `${PREFIX}link-adaptive`);
+            link.style.removeProperty(`--${PREFIX}link-color`);
+            link.style.removeProperty(`--${PREFIX}link-pointed-color`);
+            link.style.removeProperty(`--${PREFIX}link-visited-color`);
+        }));
+        this.adaptiveLinks = [];
+    };
+    reinforceTextColors=(root = document.body) => {
+        const elements = [ root, ...Array.from(root.querySelectorAll(`*:not(${APP_NAME},${BODY_ELEMENTS_FILTER})`)) ];
+        this.applyToken++;
+        const token = this.applyToken;
+        const size = 150;
+        let index = 0;
+        const run = () => {
+            if (token !== this.applyToken) {
+                return;
+            }
+            const end = Math.min(index + size, elements.length);
+            for (;index < end; index++) {
+                this.reinforceElement(elements[index]);
+            }
+            if (index < elements.length) {
+                setTimeout(run, 0);
+            }
+        };
+        run();
+    };
+    reinforceElement=htmlElement => {
+        if (!htmlElement?.dataset || htmlElement.dataset.cplusContrast || htmlElement.closest(APP_NAME)) {
+            return;
+        }
+        if (htmlElement.matches("a[href]")) {
+            htmlElement.dataset.cplusContrast = "link";
+            this.applyAdaptiveLinkColor(htmlElement);
+            return;
+        }
+        if (this.currentValue !== "reinforcedContrasts" || !this.hasOwnText(htmlElement)) {
+            return;
+        }
+        const textColor = this.parseColor(window.getComputedStyle(htmlElement).color);
+        const bgColor = this.getBlendedBackground(htmlElement);
+        htmlElement.dataset.cplusContrast = "checked";
+        if (!textColor || !bgColor) {
+            return;
+        }
+        if (this.contrastRatio(textColor, bgColor) >= READ_ALOUD_MIN_CONTRAST) {
+            return;
+        }
+        this.reinforcedElements.push({
+            element: htmlElement,
+            color: htmlElement.style.getPropertyValue("color"),
+            priority: htmlElement.style.getPropertyPriority("color")
+        });
+        htmlElement.dataset.cplusContrast = "reinforced";
+        htmlElement.style.setProperty("color", this.reinforceColor(textColor, bgColor), "important");
+    };
+    observeDynamicContent=() => {
+        if (this.observer) {
+            return;
+        }
+        this.observer = new MutationObserver((records => {
+            records.forEach((record => {
+                record.addedNodes.forEach((node => {
+                    const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+                    if (!element || element.closest?.(APP_NAME) || element.dataset?.cplusContrast) {
+                        return;
+                    }
+                    this.pendingElements.add(element);
+                }));
+            }));
+            if (this.pendingElements.size === 0) {
+                return;
+            }
+            clearTimeout(this.observerTimer);
+            this.observerTimer = setTimeout(this.processPendingElements, 800);
+        }));
+        this.observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+    };
+    processPendingElements=() => {
+        const elements = Array.from(this.pendingElements).slice(0, 200);
+        this.pendingElements.clear();
+        elements.forEach((element => {
+            if (element.isConnected) {
+                this.reinforceElement(element);
+                element.querySelectorAll(`*:not(${APP_NAME},${BODY_ELEMENTS_FILTER})`).forEach((child => this.reinforceElement(child)));
+            }
+        }));
+    };
+    resetReinforcedContrasts=() => {
+        this.applyToken++;
+        if (!this.adaptiveLinksActive) {
+            this.observer?.disconnect();
+            this.observer = null;
+        }
+        clearTimeout(this.observerTimer);
+        this.pendingElements.clear();
+        this.reinforcedElements.forEach((saved => {
+            if (saved.color) {
+                saved.element.style.setProperty("color", saved.color, saved.priority);
+            } else {
+                saved.element.style.removeProperty("color");
+            }
+        }));
+        this.reinforcedElements = [];
+        document.querySelectorAll("[data-cplus-contrast]").forEach((element => {
+            delete element.dataset.cplusContrast;
+        }));
+    };
+    reinforceColor=(textColor, bgColor) => {
+        const darken = !this.isDarkBackground(bgColor);
+        const fallback = darken ? "#000000" : "#ffffff";
+        const [hue, saturation, lightness] = this.rgbToHsl(textColor);
+        if (saturation < .12) {
+            return fallback;
+        }
+        for (let step = 1; step <= 20; step++) {
+            const newLightness = darken ? Math.max(0, lightness - step * .05) : Math.min(1, lightness + step * .05);
+            const candidate = this.hslToRgb(hue, saturation, newLightness);
+            if (this.contrastRatio(candidate, bgColor) >= READ_ALOUD_MIN_CONTRAST) {
+                return `rgb(${candidate.map((channel => Math.round(channel))).join(", ")})`;
+            }
+        }
+        return fallback;
+    };
+    rgbToHsl=rgb => {
+        const [r, g, b] = rgb.map((channel => channel / 255));
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const lightness = (max + min) / 2;
+        let hue = 0;
+        let saturation = 0;
+        if (max !== min) {
+            const delta = max - min;
+            saturation = lightness > .5 ? delta / (2 - max - min) : delta / (max + min);
+            switch (max) {
+              case r:
+                hue = (g - b) / delta + (g < b ? 6 : 0);
+                break;
+
+              case g:
+                hue = (b - r) / delta + 2;
+                break;
+
+              default:
+                hue = (r - g) / delta + 4;
+                break;
+            }
+            hue /= 6;
+        }
+        return [ hue, saturation, lightness ];
+    };
+    hslToRgb=(hue, saturation, lightness) => {
+        if (saturation === 0) {
+            const value = lightness * 255;
+            return [ value, value, value ];
+        }
+        const hueToRgb = (p, q, t) => {
+            let temp = t;
+            if (temp < 0) temp += 1;
+            if (temp > 1) temp -= 1;
+            if (temp < 1 / 6) return p + (q - p) * 6 * temp;
+            if (temp < 1 / 2) return q;
+            if (temp < 2 / 3) return p + (q - p) * (2 / 3 - temp) * 6;
+            return p;
+        };
+        const q = lightness < .5 ? lightness * (1 + saturation) : lightness + saturation - lightness * saturation;
+        const p = 2 * lightness - q;
+        return [ hueToRgb(p, q, hue + 1 / 3) * 255, hueToRgb(p, q, hue) * 255, hueToRgb(p, q, hue - 1 / 3) * 255 ];
+    };
+    hasOwnText=element => Array.from(element.childNodes).some((node => node.nodeType === Node.TEXT_NODE && node.nodeValue.trim() !== ""));
+    parseColor=value => {
+        const rgb = value?.match(/[\d.]+/g);
+        if (!rgb || rgb.length < 3) {
+            return null;
+        }
+        if (rgb.length > 3 && parseFloat(rgb[3]) === 0) {
+            return null;
+        }
+        return [ parseFloat(rgb[0]), parseFloat(rgb[1]), parseFloat(rgb[2]) ];
+    };
+    relativeLuminance=rgb => {
+        const [r, g, b] = rgb.map((channel => {
+            const value = channel / 255;
+            return value <= .03928 ? value / 12.92 : Math.pow((value + .055) / 1.055, 2.4);
+        }));
+        return .2126 * r + .7152 * g + .0722 * b;
+    };
+    contrastRatio=(color, background) => {
+        const l1 = this.relativeLuminance(color);
+        const l2 = this.relativeLuminance(background);
+        return (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05);
     };
     setColorContrastStyle=(color, backgroundColor) => {
         let styleColorContrast = `\n\t\t\t*:not(.${PREFIX}container-buttons) {\n\t\t\t\tcolor: ${color} !important;\n\t\t\t\tbackground-color: ${backgroundColor} !important;\n\t\t\t}\n\n\t\t\tfieldset,\n\t\t\tbutton {\n\t\t\t\tborder-color: ${color} !important;\n\t\t\t}\n\n\t\t\tinput, td, th {\n\t\t\t\tborder: 2px solid ${color} !important;\n\t\t\t}\n\n\t\t\ttd, th {\n\t\t\t\tpadding: .2em !important;\n\t\t\t}\n\n\t\t\ttable {\n\t\t\t\tborder-collapse: collapse !important;\n\t\t\t}\n\t\t`;
@@ -3752,7 +4331,9 @@ class LinkStyleService {
         }
         linkStyleServiceIsInstantiated = true;
     }
+    currentValue=DEFAULT_VALUE;
     setLinkStyle=value => {
+        this.currentValue = value;
         if (value === DEFAULT_VALUE) {
             stylesServiceInstance.removeStyle("link");
         } else if (value) {
@@ -3763,6 +4344,7 @@ class LinkStyleService {
             let styleLink = `${styleColorLink} ${styleColorVisitedLink} ${styleColorActiveLink}`;
             stylesServiceInstance.setStyle("link", styleLink);
         }
+        colorContrastServiceInstance?.refreshAdaptiveLinks();
     };
 }
 
@@ -3771,275 +4353,1331 @@ class LinkStyleService {
 let magnifierServiceIsInstantiated;
 
 class MagnifierService {
-    zoom;
+    type=null;
+    level=0;
+    hidden=false;
+    root=null;
+    viewport=null;
+    content=null;
+    badge=null;
+    focusBadge=null;
+    puck=null;
+    controls=null;
+    hintLeft=null;
+    hintRight=null;
+    hintTop=null;
+    hintBottom=null;
+    bubble=null;
+    bubbleTimer=null;
+    edges={};
+    focusedElement=null;
+    clientX=0;
+    clientY=0;
+    exploreOffset=0;
+    exploreOffsetY=0;
+    exploreTimer=null;
+    lastValue=null;
+    armedElement=null;
+    armedAt=0;
+    engaged=false;
+    pending=false;
+    manualHints=false;
+    exploreStart=0;
+    explorePhase="";
+    focusRange=null;
+    longPressTimer=null;
+    longPressX=0;
+    longPressY=0;
+    topLayerCount=-1;
+    badgeTimer=null;
+    controlsTimer=null;
+    cloneTimer=null;
+    settleTimer=null;
+    observer=null;
+    pausedReadingGuide=null;
+    baseBrowserZoom=100;
     handler;
-    magnifierWidth=300;
-    magnifierHeight=300;
-    magnifierTransition=300;
-    ofs_x;
-    ofs_y;
-    pos_x;
-    pos_y;
-    magnifier;
-    magnifierContent;
-    magnifierBody;
-    observerObj;
-    syncTimeout;
-    magnifierClickTimer;
-    styleMagnifier=`\n\t\t#${PREFIX}magnifier {\n\t\t\tbackground-color: white;\n\t\t\tborder: 1px solid black;\n\t\t\tborder-radius: 0.5em;\n\t\t\twidth: ${this.magnifierWidth}px;\n\t\t\theight: ${this.magnifierHeight}px;\n\t\t\tposition: fixed;\n\t\t\toverflow: hidden;\n\t\t\tpointer-events: none;\n\t\t\ttransition: box-shadow ease ${this.magnifierTransition}ms;\n\t\t\tz-index: calc(infinity);\n\t\t}\n\n\t\t#${PREFIX}magnifier-content {\n\t\t\tdisplay: block;\n\t\t\tmargin-left: 0;\n\t\t\tmargin-top: 0;\n\t\t\tpadding-top: 0;\n\t\t\tposition: absolute;\n\t\t\ttop: 0;\n\t\t\tleft: 0;\n\t\t\toverflow: visible;\n\t\t\ttransform-origin: left top;\n\t\t\tuser-select: none;\n\t\t}\n\n\t\t#${PREFIX}magnifier-glass {\n\t\t\tbackground-color: white;\n\t\t\topacity: 0 !important;\n\t\t\twidth: 100%;\n\t\t\theight: 100%;\n\t\t\tposition: absolute;\n\t\t\ttop: 0;\n\t\t\tleft: 0;\n\t\t\tcursor: move;\n\t\t}\n\t`;
     constructor() {
         if (magnifierServiceIsInstantiated) {
             throw new Error("MagnifierService is already instantiated.");
         }
         magnifierServiceIsInstantiated = true;
         this.handler = this.createHandler();
+        window.addEventListener("keydown", this.shortcutHandler, true);
+        window.addEventListener("pointerdown", this.longPressHandler, true);
+        window.addEventListener("pointermove", this.longPressHandler, true);
+        window.addEventListener("pointerup", this.longPressHandler, true);
+        window.addEventListener("pointercancel", this.longPressHandler, true);
     }
+    longPressHandler=event => {
+        if (event.pointerType !== "touch") {
+            return;
+        }
+        if (event.type === "pointerdown") {
+            const target = event.target;
+            if (this.type || this.root?.contains(target) || target?.tagName?.toLowerCase() === APP_NAME) {
+                return;
+            }
+            this.longPressX = event.clientX;
+            this.longPressY = event.clientY;
+            clearTimeout(this.longPressTimer);
+            this.longPressTimer = setTimeout((() => {
+                this.clientX = this.longPressX;
+                this.clientY = this.longPressY;
+                this.toggle();
+            }), MAGNIFIER_LONG_PRESS);
+            return;
+        }
+        if (event.type === "pointermove" && Math.abs(event.clientX - this.longPressX) < MAGNIFIER_LONG_PRESS_TOLERANCE && Math.abs(event.clientY - this.longPressY) < MAGNIFIER_LONG_PRESS_TOLERANCE) {
+            return;
+        }
+        clearTimeout(this.longPressTimer);
+    };
+    shortcutHandler=event => {
+        if (!event.ctrlKey || !event.shiftKey || (event.key || "").toLowerCase() !== "z") {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        this.toggle();
+    };
+    toggle=() => {
+        if (this.type) {
+            this.lastValue = `${this.type}_x${this.level}`;
+            this.applySettingValue(DEFAULT_VALUE);
+            return;
+        }
+        modeOfUseServiceInstance.getSetting("magnifier").then((result => {
+            const values = result?.values?.split(",") ?? [];
+            const fallback = values.find((value => value && value !== DEFAULT_VALUE));
+            this.applySettingValue(this.lastValue || fallback || `${MAGNIFIER_MOUSE}_x${MAGNIFIER_RANGES[MAGNIFIER_MOUSE].min}`);
+        }));
+    };
+    applySettingValue=value => {
+        modeOfUseServiceInstance.getSetting("magnifier").then((result => {
+            const values = result?.values?.split(",") ?? [];
+            const index = values.indexOf(value);
+            if (index !== -1) {
+                modeOfUseServiceInstance.setSettingValue("magnifier", index, false);
+            } else {
+                modeOfUseServiceInstance.addSettingCustomValue("magnifier", 3, value);
+            }
+            this.setMagnifier(value);
+        }));
+    };
+    isTouch=() => window.matchMedia("(pointer: coarse)").matches;
     setMagnifier=value => {
-        if (value === DEFAULT_VALUE) {
-            stylesServiceInstance.removeStyle("magnifier");
-            document.querySelector(`#${PREFIX}magnifier`)?.remove();
-            this.unBindDOMObserver();
+        const parsed = this.parseValue(value);
+        if (!parsed) {
+            this.deactivate();
+            return;
+        }
+        const wasActive = !!this.type;
+        const previousType = this.type;
+        this.type = parsed.type;
+        this.level = parsed.level;
+        this.lastValue = `${parsed.type}_x${parsed.level}`;
+        if (!wasActive) {
+            this.activate();
         } else {
-            stylesServiceInstance.setStyle("magnifier", this.styleMagnifier);
-            this.zoom = parseInt(value.replace(/\D/g, ""), 10);
-            this.initMagnifier();
+            this.applyType();
+            this.applyBrowserZoom();
+            if (this.type === MAGNIFIER_FOCUS && previousType !== MAGNIFIER_FOCUS) {
+                this.focusStartingElement();
+                this.enterPending();
+            } else if (this.type !== MAGNIFIER_FOCUS) {
+                this.pending = false;
+                stylesServiceInstance.removeStyle("magnifier-cursor");
+            }
+            this.render();
+        }
+        this.showBadge();
+        this.showTransitionHint(previousType);
+        if (this.isTouch()) {
+            this.showControls();
         }
     };
-    initMagnifier=() => {
-        if (!document.querySelector(`#${PREFIX}magnifier`)) {
-            this.setMagnifierElements();
+    parseValue=value => {
+        if (!value || value === DEFAULT_VALUE) {
+            return null;
         }
-        this.magnifier = document.querySelector(`#${PREFIX}magnifier`);
-        this.magnifierContent = document.querySelector(`#${PREFIX}magnifier-content`);
-        window.addEventListener("resize", this.handler, false);
+        const parts = value.split("_");
+        let type = parts[0];
+        let level = parseInt((parts[1] || parts[0] || "").replace(/\D/g, ""), 10);
+        if (!MAGNIFIER_TYPES.includes(type)) {
+            type = MAGNIFIER_MOUSE;
+        }
+        if (!level || Number.isNaN(level)) {
+            level = MAGNIFIER_RANGES[type].min;
+        }
+        return {
+            type: type,
+            level: this.clampLevel(type, level)
+        };
+    };
+    clampLevel=(type, level) => {
+        const range = MAGNIFIER_RANGES[type];
+        return Math.min(range.max, Math.max(range.min, level));
+    };
+    activate=() => {
+        stylesServiceInstance.setStyle("magnifier", this.style());
+        this.buildDom();
+        this.clientX = this.clientX || Math.round(window.innerWidth / 2);
+        this.clientY = this.clientY || Math.round(window.innerHeight / 2);
+        window.addEventListener("pointermove", this.handler, true);
+        window.addEventListener("pointerdown", this.handler, true);
+        window.addEventListener("click", this.handler, true);
+        window.addEventListener("keydown", this.handler, true);
+        window.addEventListener("wheel", this.handler, {
+            passive: false,
+            capture: true
+        });
+        window.addEventListener("contextmenu", this.handler, true);
+        window.addEventListener("focusin", this.handler, true);
+        window.addEventListener("focusout", this.handler, true);
         window.addEventListener("scroll", this.handler, true);
-        window.addEventListener("scrollend", this.handler, true);
-        window.addEventListener("pointerdown", this.handler);
-        window.addEventListener("pointerup", this.handler);
-        this.magnifierContent.style.transform = `scale(${this.zoom})`;
-        this.makeDraggable();
-        this.setPosition(this.magnifier, 250, 250);
-        this.syncContent();
-        this.bindDOMObserver();
-    };
-    setMagnifierElements=() => {
-        let fragment = document.createDocumentFragment();
-        const magnifier = document.createElement("div");
-        const magnifierContent = document.createElement("div");
-        const magnifierGlass = document.createElement("div");
-        magnifier.setAttribute("id", `${PREFIX}magnifier`);
-        magnifierContent.setAttribute("id", `${PREFIX}magnifier-content`);
-        magnifierGlass.setAttribute("id", `${PREFIX}magnifier-glass`);
-        magnifier.appendChild(magnifierContent);
-        magnifier.appendChild(magnifierGlass);
-        fragment.appendChild(magnifier);
-        document.body.insertBefore(fragment, document.querySelector(APP_NAME));
-    };
-    setPosition=(element, left, top) => {
-        element.style.left = `${left}px`;
-        element.style.top = `${top}px`;
-    };
-    syncContent=() => {
-        this.prepareContent();
-        this.syncViewport();
-        this.syncScrollBars();
-    };
-    prepareContent=() => {
-        this.magnifierContent.innerHTML = "";
-        const bodyOriginal = document.body;
-        const bodyCopy = bodyOriginal.cloneNode(true);
-        const color = bodyOriginal.style.backgroundColor;
-        if (color) {
-            this.magnifier.style.backgroundColor = color;
+        window.addEventListener("resize", this.handler, false);
+        this.pauseReadingGuide();
+        this.applyType();
+        if (this.type === MAGNIFIER_FOCUS) {
+            this.focusStartingElement();
+            this.enterPending();
         }
+        this.applyBrowserZoom();
+        this.cloneContent();
+        this.bindObserver();
+        this.render();
+    };
+    deactivate=() => {
+        if (!this.type) {
+            return;
+        }
+        this.type = null;
+        this.level = 0;
+        this.hidden = false;
+        this.focusedElement = null;
+        this.armedElement = null;
+        this.focusRange = null;
+        this.engaged = false;
+        this.stopExploration();
+        clearTimeout(this.badgeTimer);
+        clearTimeout(this.controlsTimer);
+        clearTimeout(this.cloneTimer);
+        clearTimeout(this.settleTimer);
+        this.clearTextFocusable();
+        window.removeEventListener("pointermove", this.handler, true);
+        window.removeEventListener("pointerdown", this.handler, true);
+        window.removeEventListener("click", this.handler, true);
+        window.removeEventListener("keydown", this.handler, true);
+        window.removeEventListener("wheel", this.handler, true);
+        window.removeEventListener("contextmenu", this.handler, true);
+        window.removeEventListener("focusin", this.handler, true);
+        window.removeEventListener("focusout", this.handler, true);
+        window.removeEventListener("scroll", this.handler, true);
+        window.removeEventListener("resize", this.handler, false);
+        this.topLayerCount = -1;
+        this.pending = false;
+        this.manualHints = false;
+        stylesServiceInstance.removeStyle("magnifier-cursor");
+        this.unbindObserver();
+        this.restoreBrowserZoom();
+        this.resumeReadingGuide();
+        this.root?.remove();
+        this.root = null;
+        this.viewport = null;
+        this.content = null;
+        stylesServiceInstance.removeStyle("magnifier");
+    };
+    step=delta => {
+        const next = this.nextStep(this.type, this.level + delta, delta);
+        if (next.type === this.type && next.level === this.level) {
+            return;
+        }
+        const previousType = this.type;
+        const typeChanged = next.type !== this.type;
+        this.type = next.type;
+        this.level = next.level;
+        if (typeChanged) {
+            this.applyType();
+            this.applyBrowserZoom();
+            this.showTransitionHint(previousType);
+        }
+        this.render();
+        this.showBadge();
+        if (this.isTouch()) {
+            this.showControls();
+        }
+        this.saveCustomValue();
+    };
+    nextStep=(type, level, delta) => {
+        const range = MAGNIFIER_RANGES[type];
+        if (level > range.max) {
+            if (type === MAGNIFIER_MOUSE) {
+                return {
+                    type: MAGNIFIER_FOCUS,
+                    level: MAGNIFIER_ENTRY_LEVEL[MAGNIFIER_FOCUS]
+                };
+            }
+            if (type === MAGNIFIER_FOCUS) {
+                return {
+                    type: MAGNIFIER_SCREEN,
+                    level: MAGNIFIER_ENTRY_LEVEL[MAGNIFIER_SCREEN]
+                };
+            }
+            return {
+                type: type,
+                level: range.max
+            };
+        }
+        if (level < range.min) {
+            if (type === MAGNIFIER_SCREEN) {
+                return {
+                    type: MAGNIFIER_FOCUS,
+                    level: MAGNIFIER_RANGES[MAGNIFIER_FOCUS].max
+                };
+            }
+            if (type === MAGNIFIER_FOCUS) {
+                return {
+                    type: MAGNIFIER_MOUSE,
+                    level: MAGNIFIER_RANGES[MAGNIFIER_MOUSE].max
+                };
+            }
+            return {
+                type: type,
+                level: range.min
+            };
+        }
+        return {
+            type: type,
+            level: level
+        };
+    };
+    saveCustomValue=() => {
+        const value = `${this.type}_x${this.level}`;
+        modeOfUseServiceInstance.getSetting("magnifier").then((result => {
+            const values = result?.values?.split(",") ?? [];
+            const index = values.indexOf(value);
+            if (index !== -1) {
+                modeOfUseServiceInstance.setSettingValue("magnifier", index, false);
+            } else {
+                modeOfUseServiceInstance.addSettingCustomValue("magnifier", 3, value).then((() => this.notifyCustomValue(this.type, this.level)));
+            }
+        }));
+    };
+    notifyCustomValue=(type, level) => {
+        const label = i18nServiceInstance.getMessage("magnifier_values", [ i18nServiceInstance.getMessage(type), i18nServiceInstance.getMessage(`x${level}`) ]);
+        if (label) {
+            localStorageServiceInstance.setItem("new-value-added-tooltip", JSON.stringify({
+                setting: "magnifier",
+                value: label
+            }));
+        }
+    };
+    applyBrowserZoom=() => {
+        const requestedType = this.type;
+        const extra = MAGNIFIER_BROWSER_ZOOM[requestedType] ?? 0;
+        if (!extra) {
+            stylesServiceInstance.removeStyle("magnifier-zoom");
+            this.cloneContentQueued();
+            return;
+        }
+        modeOfUseServiceInstance.getSetting("zoom").then((result => {
+            const current = result?.values?.split(",")[result.valueSelected];
+            this.baseBrowserZoom = !current || current === DEFAULT_VALUE ? 100 : Number(current);
+            if (this.type !== requestedType) {
+                return;
+            }
+            const zoomValue = this.baseBrowserZoom * (100 + extra) / 1e4;
+            const noZoomValue = 1 / zoomValue;
+            stylesServiceInstance.setStyle("magnifier-zoom", `\n\t\t\t\tbody {\n\t\t\t\t\tzoom: ${zoomValue};\n\t\t\t\t}\n\t\t\t\t${APP_NAME}, body > [id^=${PREFIX}], body::-webkit-scrollbar {\n\t\t\t\t\tzoom: ${noZoomValue} !important;\n\t\t\t\t}\n\t\t\t`);
+            this.cloneContentQueued();
+        }));
+    };
+    restoreBrowserZoom=() => {
+        stylesServiceInstance.removeStyle("magnifier-zoom");
+    };
+    pauseReadingGuide=() => {
+        modeOfUseServiceInstance.getSetting("readingGuide").then((result => {
+            const current = result?.values?.split(",")[result.valueSelected];
+            if (current && current !== DEFAULT_VALUE) {
+                this.pausedReadingGuide = current;
+                readingGuideServiceInstance.setReadingMaskGuide(DEFAULT_VALUE);
+            }
+        }));
+    };
+    resumeReadingGuide=() => {
+        if (this.pausedReadingGuide) {
+            readingGuideServiceInstance.setReadingMaskGuide(this.pausedReadingGuide);
+            this.pausedReadingGuide = null;
+        }
+    };
+    buildDom=() => {
+        document.querySelector(`#${MAGNIFIER_ROOT_ID}`)?.remove();
+        const root = document.createElement("div");
+        root.setAttribute("id", MAGNIFIER_ROOT_ID);
+        root.setAttribute("popover", "manual");
+        root.innerHTML = `\n\t\t\t<div class="${PREFIX}magnifier-viewport">\n\t\t\t\t<div class="${PREFIX}magnifier-content"></div>\n\t\t\t\t<span class="${PREFIX}magnifier-hint ${PREFIX}magnifier-hint--left"></span>\n\t\t\t\t<span class="${PREFIX}magnifier-hint ${PREFIX}magnifier-hint--right"></span>\n\t\t\t\t<span class="${PREFIX}magnifier-hint ${PREFIX}magnifier-hint--top"></span>\n\t\t\t\t<span class="${PREFIX}magnifier-hint ${PREFIX}magnifier-hint--bottom"></span>\n\t\t\t</div>\n\t\t\t<span class="${PREFIX}magnifier-edge ${PREFIX}magnifier-edge--top"></span>\n\t\t\t<span class="${PREFIX}magnifier-edge ${PREFIX}magnifier-edge--bottom"></span>\n\t\t\t<span class="${PREFIX}magnifier-edge ${PREFIX}magnifier-edge--left"></span>\n\t\t\t<span class="${PREFIX}magnifier-edge ${PREFIX}magnifier-edge--right"></span>\n\t\t\t<span class="${PREFIX}magnifier-badge"></span>\n\t\t\t<span class="${PREFIX}magnifier-bubble"></span>\n\t\t\t<span class="${PREFIX}magnifier-focus-badge">\n\t\t\t\t<span class="${PREFIX}magnifier-focus-badge__vocalize"></span>\n\t\t\t\t<span class="${PREFIX}magnifier-focus-badge__magnify"></span>\n\t\t\t</span>\n\t\t\t<span class="${PREFIX}magnifier-puck"></span>\n\t\t\t<div class="${PREFIX}magnifier-controls">\n\t\t\t\t<button type="button" class="${PREFIX}magnifier-controls__btn" data-step="-1">&minus;</button>\n\t\t\t\t<span class="${PREFIX}magnifier-controls__level"></span>\n\t\t\t\t<button type="button" class="${PREFIX}magnifier-controls__btn" data-step="1">+</button>\n\t\t\t</div>\n\t\t`;
+        document.body.appendChild(root);
+        this.root = root;
+        this.viewport = root.querySelector(`.${PREFIX}magnifier-viewport`);
+        this.content = root.querySelector(`.${PREFIX}magnifier-content`);
+        this.badge = root.querySelector(`.${PREFIX}magnifier-badge`);
+        this.bubble = root.querySelector(`.${PREFIX}magnifier-bubble`);
+        this.focusBadge = root.querySelector(`.${PREFIX}magnifier-focus-badge`);
+        this.puck = root.querySelector(`.${PREFIX}magnifier-puck`);
+        this.controls = root.querySelector(`.${PREFIX}magnifier-controls`);
+        this.hintLeft = root.querySelector(`.${PREFIX}magnifier-hint--left`);
+        this.hintRight = root.querySelector(`.${PREFIX}magnifier-hint--right`);
+        this.hintTop = root.querySelector(`.${PREFIX}magnifier-hint--top`);
+        this.hintBottom = root.querySelector(`.${PREFIX}magnifier-hint--bottom`);
+        [ "top", "bottom", "left", "right" ].forEach((side => {
+            this.edges[side] = root.querySelector(`.${PREFIX}magnifier-edge--${side}`);
+        }));
+        this.controls.querySelectorAll("button").forEach((button => {
+            button.addEventListener("click", this.handler);
+        }));
+    };
+    ensureTopLayer=() => {
+        const root = this.root;
+        if (!root || typeof root.showPopover !== "function") {
+            return;
+        }
+        let count = 0;
+        try {
+            count = document.querySelectorAll(`dialog[open], [popover]:popover-open:not(#${MAGNIFIER_ROOT_ID})`).length;
+        } catch (error) {
+            count = document.querySelectorAll("dialog[open]").length;
+        }
+        if (this.type !== MAGNIFIER_SCREEN && !this.pending) {
+            count = Math.max(count, 1);
+        }
+        if (count === this.topLayerCount) {
+            return;
+        }
+        this.topLayerCount = count;
+        try {
+            if (root.matches(":popover-open")) {
+                root.hidePopover();
+            }
+            if (count > 0) {
+                root.showPopover();
+            }
+        } catch (error) {}
+    };
+    applyType=() => {
+        if (!this.viewport) {
+            return;
+        }
+        this.root.setAttribute("data-type", this.type);
+        this.stopExploration();
+        this.applyTheme();
+        this.syncTextUnits();
+        if (this.type === MAGNIFIER_SCREEN) {
+            this.viewport.style.width = "100vw";
+            this.viewport.style.height = "100vh";
+            this.viewport.style.borderRadius = "0";
+        } else if (this.type === MAGNIFIER_FOCUS) {
+            this.viewport.style.width = `${Math.min(640, Math.round(window.innerWidth * .8))}px`;
+            this.viewport.style.height = `${Math.min(260, Math.round(window.innerHeight * .4))}px`;
+            this.viewport.style.borderRadius = "0.75rem";
+        } else {
+            const size = Math.min(MAGNIFIER_BUBBLE_SIZE, Math.round(window.innerWidth * .7));
+            this.viewport.style.width = `${size}px`;
+            this.viewport.style.height = `${size}px`;
+            this.viewport.style.borderRadius = "50%";
+        }
+    };
+    cloneContent=() => {
+        if (!this.content) {
+            return;
+        }
+        this.applyTheme();
+        const parent = this.root?.parentNode;
+        const next = this.root?.nextSibling;
+        if (parent) {
+            try {
+                if (this.root.matches(":popover-open")) {
+                    this.root.hidePopover();
+                }
+            } catch (error) {}
+            this.topLayerCount = -1;
+            parent.removeChild(this.root);
+        }
+        try {
+            this.buildClone();
+        } finally {
+            if (parent) {
+                parent.insertBefore(this.root, next);
+                this.observer?.takeRecords();
+                this.ensureTopLayer();
+            }
+        }
+    };
+    buildClone=() => {
+        const start = performance.now();
+        const bodyCopy = document.body.cloneNode(true);
         bodyCopy.style.cursor = "auto";
-        bodyCopy.style.paddingTop = "0px";
         bodyCopy.style.position = "relative";
         bodyCopy.setAttribute("unselectable", "on");
-        const canvasOriginal = bodyOriginal.querySelectorAll("canvas");
+        this.freezeOutOfFlowElements(bodyCopy);
+        this.copyMediaElements(bodyCopy);
+        const canvasOriginal = document.body.querySelectorAll("canvas");
         const canvasCopy = bodyCopy.querySelectorAll("canvas");
         if (canvasOriginal.length > 0 && canvasOriginal.length === canvasCopy.length) {
             for (let i = 0; i < canvasOriginal.length; i++) {
-                let ctx = canvasCopy[i].getContext("2d");
                 try {
-                    ctx?.drawImage(canvasOriginal[i], 0, 0);
-                } catch (error) {
-                    console.error(error);
+                    canvasCopy[i].getContext("2d")?.drawImage(canvasOriginal[i], 0, 0);
+                } catch (error) {}
+            }
+        }
+        [ "script", "audio", APP_NAME, `#${MAGNIFIER_ROOT_ID}`, `[id^=${PREFIX}]` ].forEach((selector => {
+            bodyCopy.querySelectorAll(selector).forEach((element => element.remove()));
+        }));
+        this.copyTopLayerElements(bodyCopy);
+        this.content.innerHTML = "";
+        this.content.appendChild(bodyCopy);
+        this.content.style.width = `${document.documentElement.scrollWidth}px`;
+        this.content.style.height = `${document.documentElement.scrollHeight}px`;
+        if (performance.now() - start > MAGNIFIER_SLOW_CLONE_MS && this.level > MAGNIFIER_SAFE_LEVEL) {
+            this.level = MAGNIFIER_SAFE_LEVEL;
+            this.showBadge();
+        }
+    };
+    freezeOutOfFlowElements=bodyCopy => {
+        const origin = this.documentOrigin();
+        const pairs = [];
+        const walk = (original, copy, depth) => {
+            if (!original || !copy || original.children.length !== copy.children.length) {
+                return;
+            }
+            for (let index = 0; index < original.children.length; index++) {
+                const child = original.children[index];
+                const childCopy = copy.children[index];
+                const position = getComputedStyle(child).position;
+                if (position === "fixed" || position === "sticky") {
+                    pairs.push([ child, childCopy ]);
+                }
+                if (depth > 1) {
+                    walk(child, childCopy, depth - 1);
                 }
             }
-        }
-        this.removeSelectors(bodyCopy, "script");
-        this.removeSelectors(bodyCopy, "audio");
-        this.removeSelectors(bodyCopy, "video");
-        this.removeSelectors(bodyCopy, APP_NAME);
-        this.removeSelectors(bodyCopy, `#${PREFIX}magnifier`);
-        this.magnifierContent.appendChild(bodyCopy);
-        this.magnifierContent.style.width = `${document.body.clientWidth}px`;
-        this.magnifierContent.style.height = `${document.body.clientHeight}px`;
-        this.magnifierBody = this.magnifierContent.querySelector("body");
-        this.magnifier?.classList.add(`${PREFIX}magnifier-ignore-class`);
-        this.magnifierContent?.classList.add(`${PREFIX}magnifier-ignore-class`);
-        this.magnifierBody?.classList.add(`${PREFIX}magnifier-ignore-class`);
-        const bodyCopyElements = this.magnifierBody.querySelectorAll("*");
-        bodyCopyElements.forEach((element => {
-            element.classList.add(`${PREFIX}magnifier-ignore-class`);
-        }));
+        };
+        walk(document.body, bodyCopy, MAGNIFIER_MAX_DEPTH);
+        pairs.forEach((([element, copy]) => this.placeInDocument(element, copy, bodyCopy, origin)));
     };
-    syncViewport=() => {
-        const x1 = this.magnifier?.offsetLeft;
-        const y1 = this.magnifier?.offsetTop;
-        const x2 = document.body.scrollLeft;
-        const y2 = document.body.scrollTop;
-        const left = -x1 * this.zoom - x2 * this.zoom - (this.zoom - 1) * (this.magnifierWidth / 2);
-        const top = -y1 * this.zoom - y2 * this.zoom - (this.zoom - 1) * (this.magnifierHeight / 2);
-        this.setPosition(this.magnifierContent, left, top);
+    documentOrigin=() => {
+        const rect = document.body.getBoundingClientRect();
+        return {
+            x: rect.left + (window.scrollX || document.documentElement.scrollLeft),
+            y: rect.top + (window.scrollY || document.documentElement.scrollTop)
+        };
     };
-    syncScrollBars=() => {
-        if (this.magnifierBody !== null) {
-            const x2 = window.scrollX || document.documentElement.scrollLeft;
-            const y2 = window.scrollY || document.documentElement.scrollTop;
-            this.setPosition(this.magnifierBody, -x2, -y2);
+    placeInDocument=(element, copy, bodyCopy, origin, zIndex = "") => {
+        const rect = element.getBoundingClientRect();
+        if (!rect.width || !rect.height) {
+            return;
         }
+        const left = rect.left + (window.scrollX || document.documentElement.scrollLeft) - origin.x;
+        const top = rect.top + (window.scrollY || document.documentElement.scrollTop) - origin.y;
+        const depth = zIndex || this.stackingOrder(element);
+        copy.style.cssText += `;position:absolute;left:${left}px;top:${top}px;width:${rect.width}px;height:${rect.height}px;margin:0;max-width:none;max-height:none;z-index:${depth};`;
+        bodyCopy.appendChild(copy);
     };
-    stopSyncScrollBars=() => {
-        if (this.magnifierBody !== null) {
-            this.magnifierBody = null;
-        }
-        if (this.magnifier !== null) {
-            this.magnifier = null;
-        }
-    };
-    removeSelectors=(container, selector) => {
-        const elements = container.querySelectorAll(selector);
-        if (elements.length > 0) {
-            for (let i = 0; i < elements.length; i++) {
-                elements[i].parentNode?.removeChild(elements[i]);
+    stackingOrder=element => {
+        let current = element;
+        let depth = 0;
+        while (current && depth < MAGNIFIER_MAX_DEPTH) {
+            const value = getComputedStyle(current).zIndex;
+            if (value && value !== "auto") {
+                return value;
             }
+            current = current.parentElement;
+            depth++;
         }
+        return "1";
     };
-    syncContentQueued=() => {
-        window.clearTimeout(this.syncTimeout);
-        this.syncTimeout = window.setTimeout(this.syncContent.bind(this), 100);
-    };
-    domChanged=() => {
-        this.syncContentQueued();
-    };
-    unBindDOMObserver=() => {
-        if (this.observerObj) {
-            this.observerObj.disconnect();
-            this.observerObj = null;
-        }
-    };
-    bindDOMObserver=() => {
-        this.observerObj = new MutationObserver((mutations => {
-            for (let i = 0; i < mutations.length; i++) {
-                this.magnifier = document.querySelector(`#${PREFIX}magnifier`);
-                if (!mutations[i].target?.parentElement?.classList?.contains(`${PREFIX}magnifier-ignore-class`) && !mutations[i].target?.firstChild?.parentElement?.classList?.contains(`${PREFIX}magnifier-ignore-class`)) {
-                    this.domChanged();
+    copyMediaElements=bodyCopy => {
+        const videosOriginal = Array.from(document.body.querySelectorAll("video"));
+        const videosCopy = Array.from(bodyCopy.querySelectorAll("video"));
+        videosOriginal.forEach(((video, index) => {
+            const copy = videosCopy[index];
+            const rect = video.getBoundingClientRect();
+            if (!copy || !rect.width || !rect.height) {
+                copy?.remove();
+                return;
+            }
+            const snapshot = document.createElement("canvas");
+            snapshot.width = Math.round(rect.width);
+            snapshot.height = Math.round(rect.height);
+            snapshot.style.cssText = `width:${rect.width}px;height:${rect.height}px;display:block;`;
+            try {
+                snapshot.getContext("2d")?.drawImage(video, 0, 0, snapshot.width, snapshot.height);
+            } catch (error) {
+                const poster = video.getAttribute("poster");
+                if (poster) {
+                    const image = document.createElement("img");
+                    image.src = poster;
+                    image.style.cssText = snapshot.style.cssText;
+                    copy.replaceWith(image);
+                    return;
                 }
             }
+            copy.replaceWith(snapshot);
         }));
-        this.observerObj.observe(document, {
+        const framesOriginal = Array.from(document.body.querySelectorAll("iframe, embed, object"));
+        const framesCopy = Array.from(bodyCopy.querySelectorAll("iframe, embed, object"));
+        framesOriginal.forEach(((frame, index) => {
+            const copy = framesCopy[index];
+            if (!copy) {
+                return;
+            }
+            const rect = frame.getBoundingClientRect();
+            const visible = rect.width > 0 && rect.height > 0 && rect.bottom > -MAGNIFIER_FRAME_MARGIN && rect.top < window.innerHeight + MAGNIFIER_FRAME_MARGIN;
+            if (!visible) {
+                const placeholder = document.createElement("div");
+                placeholder.style.cssText = `width:${rect.width}px;height:${rect.height}px;`;
+                copy.replaceWith(placeholder);
+                return;
+            }
+            copy.removeAttribute("allow");
+            copy.removeAttribute("allowfullscreen");
+            copy.setAttribute("tabindex", "-1");
+            copy.setAttribute("aria-hidden", "true");
+            copy.style.cssText += `;width:${rect.width}px;height:${rect.height}px;pointer-events:none;`;
+        }));
+    };
+    copyTopLayerElements=bodyCopy => {
+        const selector = "dialog[open], [popover]";
+        const origin = this.documentOrigin();
+        const originals = Array.from(document.body.querySelectorAll(selector));
+        const copies = Array.from(bodyCopy.querySelectorAll(selector));
+        originals.forEach(((element, index) => {
+            const copy = copies[index];
+            if (!copy) {
+                return;
+            }
+            copy.removeAttribute("popover");
+            copy.setAttribute("open", "");
+            copy.style.cssText += ";display:block;";
+            this.placeInDocument(element, copy, bodyCopy, origin, "2147483000");
+        }));
+    };
+    cloneContentQueued=(delay = MAGNIFIER_CLONE_DELAY) => {
+        clearTimeout(this.cloneTimer);
+        this.cloneTimer = setTimeout((() => {
+            this.cloneContent();
+            this.render();
+        }), delay);
+    };
+    cloneContentSoon=() => {
+        this.cloneContentQueued(MAGNIFIER_CLONE_FAST);
+        clearTimeout(this.settleTimer);
+        this.settleTimer = setTimeout((() => {
+            this.cloneContent();
+            this.render();
+        }), MAGNIFIER_CLONE_SETTLE);
+    };
+    bindObserver=() => {
+        this.observer = new MutationObserver((mutations => {
+            const outsideMagnifier = mutations.some((mutation => {
+                const target = mutation.target;
+                return !this.root?.contains(target);
+            }));
+            if (outsideMagnifier) {
+                this.ensureTopLayer();
+                this.cloneContentQueued();
+            }
+        }));
+        this.observer.observe(document.body, {
             childList: true,
             subtree: true,
+            characterData: true,
             attributes: true,
-            attributeFilter: [ "class", "width", "height", "style" ],
-            attributeOldValue: true,
-            characterDataOldValue: true
+            attributeFilter: [ "class", "style", "width", "height", "src", "value" ]
         });
     };
-    makeDraggable=() => {
-        this.magnifier.style.cursor = "move";
-        this.magnifier.addEventListener("pointermove", this.handler);
+    unbindObserver=() => {
+        this.observer?.disconnect();
+        this.observer = null;
     };
-    downHandler=event => {
-        this.magnifier = document.querySelector(`#${PREFIX}magnifier`);
-        const pageX = event.pageX || event.touches && event.touches[0].pageX;
-        const pageY = event.pageY || event.touches && event.touches[0].pageY;
-        this.ofs_x = this.magnifier?.getBoundingClientRect().left - this.magnifier?.offsetLeft;
-        this.ofs_y = this.magnifier?.getBoundingClientRect().top - this.magnifier?.offsetTop;
-        this.pos_x = pageX - (this.magnifier?.getBoundingClientRect().left + window.scrollX || document.documentElement.scrollLeft);
-        this.pos_y = pageY - (this.magnifier?.getBoundingClientRect().top + window.scrollY || document.documentElement.scrollTop);
-    };
-    moveHandler=event => {
-        if (this.magnifier !== null) {
-            const pageX = event.pageX || event.touches && event.touches[0].pageX;
-            const pageY = event.pageY || event.touches && event.touches[0].pageY;
-            const left = pageX - this.pos_x - this.ofs_x - (window.scrollX || document.documentElement.scrollLeft);
-            const top = pageY - this.pos_y - this.ofs_y - (window.scrollY || document.documentElement.scrollTop);
-            this.setPosition(this.magnifier, left, top);
-            this.syncViewport();
-        }
-    };
-    upHandler=() => {
-        if (this.magnifier !== null) {
-            this.magnifier = null;
-        }
-    };
-    resizeWindow=() => {
-        let timer;
-        if (timer) {
-            clearTimeout(timer);
-        }
-        timer = setTimeout((() => {
-            this.stopSyncScrollBars();
+    render=() => {
+        if (!this.type || !this.viewport || this.hidden) {
             return;
-        }), 100);
-        this.syncContent();
+        }
+        if (this.pending) {
+            this.viewport.style.display = "none";
+            this.updateFocusBadge();
+            this.ensureTopLayer();
+            return;
+        }
+        const scrollX = window.scrollX || document.documentElement.scrollLeft;
+        const scrollY = window.scrollY || document.documentElement.scrollTop;
+        let width = this.viewport.offsetWidth;
+        let height = this.viewport.offsetHeight;
+        let focalX = this.clientX + scrollX;
+        let focalY = this.clientY + scrollY;
+        let left = 0;
+        let top = 0;
+        if (this.type === MAGNIFIER_SCREEN) {
+            left = 0;
+            top = 0;
+        } else if (this.type === MAGNIFIER_FOCUS && this.focusedElement) {
+            const rect = this.anchorRect();
+            this.applyFocusSize(rect);
+            width = this.viewport.offsetWidth;
+            height = this.viewport.offsetHeight;
+            const startX = (width / 2 - width * .1) / this.level;
+            const startY = (height / 2 - height * .1) / this.level;
+            focalX = rect.left + scrollX + Math.min(startX, rect.width / 2) + this.exploreOffset;
+            focalY = rect.top + scrollY + Math.min(startY, rect.height / 2) + this.exploreOffsetY;
+            left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left + rect.width / 2 - width / 2));
+            top = Math.max(8, Math.min(window.innerHeight - height - 8, rect.top + rect.height / 2 - height / 2));
+        } else if (this.type === MAGNIFIER_FOCUS) {
+            left = Math.max(8, Math.min(window.innerWidth - width - 8, this.clientX - width / 2));
+            top = Math.max(8, Math.min(window.innerHeight - height - 8, this.clientY + 24));
+        } else {
+            left = this.clientX - width / 2;
+            top = this.clientY - height / 2;
+        }
+        this.viewport.style.left = `${Math.round(left)}px`;
+        this.viewport.style.top = `${Math.round(top)}px`;
+        this.viewport.style.display = "block";
+        const centerX = this.type === MAGNIFIER_SCREEN ? this.clientX : width / 2;
+        const centerY = this.type === MAGNIFIER_SCREEN ? this.clientY : height / 2;
+        const offsetX = Math.round(centerX - focalX * this.level);
+        const offsetY = Math.round(centerY - focalY * this.level);
+        this.content.style.left = "0px";
+        this.content.style.top = "0px";
+        this.content.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${this.level})`;
+        this.updateHints();
+        this.updateEdges();
+        this.updateFocusBadge();
+        this.ensureTopLayer();
     };
-    pointerIsInMagnifier=event => {
-        const {clientX: clientX, clientY: clientY} = event;
-        const {offsetLeft: offsetLeft, offsetTop: offsetTop} = this.magnifier;
-        return clientX > offsetLeft && clientX < offsetLeft + this.magnifierWidth && clientY > offsetTop && clientY < offsetTop + this.magnifierHeight;
+    enterPending=() => {
+        this.pending = true;
+        this.engaged = false;
+        this.stopExploration();
+        this.viewport.style.display = "none";
+        this.applyCursor();
+        this.updateFocusBadge();
     };
-    setMovingStyle=() => {
-        this.magnifier.style.pointerEvents = "auto";
-        this.magnifier.style.boxShadow = "0 0 20px 10px rgba(0,0,0, 0.25)";
+    enterZoomed=() => {
+        this.pending = false;
+        this.manualHints = false;
+        this.engaged = true;
+        stylesServiceInstance.removeStyle("magnifier-cursor");
+        this.cloneContent();
+        this.render();
+        this.startExploration();
+        this.focusBadge.style.display = "none";
     };
-    setStaticStyle=() => {
-        this.magnifier.style.pointerEvents = null;
-        this.magnifier.style.boxShadow = null;
+    focusStartingElement=() => {
+        const active = document.activeElement;
+        if (active && active !== document.body && active.tagName?.toLowerCase() !== APP_NAME && !this.root?.contains(active)) {
+            this.setFocusedElement(active);
+            return;
+        }
+        const candidates = Array.from(document.body.querySelectorAll(MAGNIFIER_ACTIONABLE_SELECTOR));
+        const first = candidates.find((element => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && element.tagName?.toLowerCase() !== APP_NAME && !this.root?.contains(element);
+        }));
+        if (first) {
+            this.setFocusedElement(first);
+            first.focus?.();
+        }
+    };
+    updateFocusBadge=() => {
+        if (!this.focusBadge) {
+            return;
+        }
+        if (!this.pending || !this.focusedElement || !document.contains(this.focusedElement)) {
+            this.focusBadge.style.display = "none";
+            return;
+        }
+        const rect = this.focusedElement.getBoundingClientRect();
+        if (!rect.width || !rect.height) {
+            this.focusBadge.style.display = "none";
+            return;
+        }
+        const speaking = readAloudServiceInstance.currentValue !== DEFAULT_VALUE;
+        this.focusBadge.setAttribute("data-vocalize", speaking ? "true" : "false");
+        this.focusBadge.setAttribute("data-inside", rect.top < MAGNIFIER_BADGE_HEIGHT + 8 ? "true" : "false");
+        this.focusBadge.style.display = "block";
+        this.focusBadge.style.left = `${Math.round(rect.left - MAGNIFIER_FRAME_PADDING)}px`;
+        this.focusBadge.style.top = `${Math.round(rect.top - MAGNIFIER_FRAME_PADDING)}px`;
+        this.focusBadge.style.width = `${Math.round(rect.width + 2 * MAGNIFIER_FRAME_PADDING)}px`;
+        this.focusBadge.style.height = `${Math.round(rect.height + 2 * MAGNIFIER_FRAME_PADDING)}px`;
+    };
+    applyTheme=() => {
+        this.root?.setAttribute("data-dark", this.isDarkBackground() ? "true" : "false");
+    };
+    isDarkBackground=() => {
+        const candidates = [ document.body, document.documentElement ];
+        for (let index = 0; index < candidates.length; index++) {
+            const parts = (getComputedStyle(candidates[index]).backgroundColor || "").match(/[\d.]+/g);
+            if (!parts || parts.length < 3 || parts.length > 3 && Number(parts[3]) === 0) {
+                continue;
+            }
+            return .299 * Number(parts[0]) + .587 * Number(parts[1]) + .114 * Number(parts[2]) < 128;
+        }
+        return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    };
+    syncTextUnits=() => {
+        if (this.type === MAGNIFIER_FOCUS && readAloudServiceInstance.state === "off") {
+            this.makeTextFocusable();
+            return;
+        }
+        this.clearTextFocusable();
+    };
+    makeTextFocusable=() => {
+        domServiceInstance.makeTextBlocksFocusable(MAGNIFIER_TEXT_FLAG);
+    };
+    clearTextFocusable=() => {
+        domServiceInstance.clearTextBlocksFocusable(MAGNIFIER_TEXT_FLAG);
+    };
+    applyCursor=() => {
+        if (!this.pending) {
+            stylesServiceInstance.removeStyle("magnifier-cursor");
+            return;
+        }
+        const speaking = readAloudServiceInstance.currentValue !== DEFAULT_VALUE;
+        const cursor = speaking ? MAGNIFIER_CURSOR_VOCALIZE : MAGNIFIER_CURSOR;
+        stylesServiceInstance.setStyle("magnifier-cursor", `\n\t\t\thtml, body, body * {\n\t\t\t\tcursor: url("${cursor}") 2 2, auto !important;\n\t\t\t}\n\t\t`);
+    };
+    anchorRect=() => {
+        if (this.focusRange) {
+            const rect = this.focusRange.getBoundingClientRect();
+            if (rect.width && rect.height) {
+                return rect;
+            }
+            this.focusRange = null;
+        }
+        return this.focusedElement.getBoundingClientRect();
+    };
+    applyFocusSize=rect => {
+        const maxWidth = window.innerWidth - 16;
+        const maxHeight = Math.round(window.innerHeight * .5);
+        const needed = Math.round(rect.width * this.level) + MAGNIFIER_FOCUS_PADDING;
+        const neededHeight = Math.round(rect.height * this.level) + MAGNIFIER_FOCUS_PADDING;
+        let width = Math.min(maxWidth, Math.max(MAGNIFIER_FOCUS_MIN_WIDTH, needed));
+        let height = Math.min(maxHeight, Math.max(MAGNIFIER_FOCUS_MIN_HEIGHT, neededHeight));
+        if (needed > maxWidth) {
+            width = maxWidth;
+            height = Math.min(maxHeight, Math.max(height, Math.round(rect.height * this.level * 1.8)));
+        }
+        this.viewport.style.width = `${width}px`;
+        this.viewport.style.height = `${height}px`;
+    };
+    updateHints=() => {
+        const show = this.type === MAGNIFIER_FOCUS && !this.pending && this.manualHints;
+        [ this.hintLeft, this.hintRight, this.hintTop, this.hintBottom ].forEach((hint => {
+            if (hint) {
+                hint.style.display = show ? "block" : "none";
+            }
+        }));
+    };
+    updateEdges=() => {
+        const scrollY = window.scrollY || document.documentElement.scrollTop;
+        const scrollX = window.scrollX || document.documentElement.scrollLeft;
+        const marginX = window.innerWidth * .12;
+        const marginY = window.innerHeight * .12;
+        const show = this.type === MAGNIFIER_SCREEN && !this.hidden;
+        const state = {
+            top: show && scrollY <= 0 && this.clientY <= marginY,
+            bottom: show && window.innerHeight + scrollY >= document.documentElement.scrollHeight - 2 && this.clientY >= window.innerHeight - marginY,
+            left: show && scrollX <= 0 && this.clientX <= marginX,
+            right: show && window.innerWidth + scrollX >= document.documentElement.scrollWidth - 2 && this.clientX >= window.innerWidth - marginX
+        };
+        Object.keys(state).forEach((side => {
+            if (this.edges[side]) {
+                this.edges[side].style.display = state[side] ? "block" : "none";
+            }
+        }));
+    };
+    showTransitionHint=previousType => {
+        if (!this.bubble || previousType === this.type) {
+            return;
+        }
+        const key = this.type === MAGNIFIER_FOCUS ? "magnifier_hint_focus" : this.type === MAGNIFIER_SCREEN ? "magnifier_hint_screen" : null;
+        const text = key ? i18nServiceInstance.getMessage(key) : null;
+        if (!text) {
+            return;
+        }
+        this.bubble.innerText = text;
+        this.bubble.style.display = "block";
+        this.bubble.style.left = `${Math.min(window.innerWidth - this.bubble.offsetWidth - 8, this.clientX + 18)}px`;
+        this.bubble.style.top = `${Math.min(window.innerHeight - this.bubble.offsetHeight - 8, this.clientY + 18)}px`;
+        clearTimeout(this.bubbleTimer);
+        this.bubbleTimer = setTimeout((() => {
+            if (this.bubble) {
+                this.bubble.style.display = "none";
+            }
+        }), MAGNIFIER_HINT_DELAY);
+        readAloudServiceInstance.speakText(text);
+    };
+    showBadge=() => {
+        if (!this.badge) {
+            return;
+        }
+        this.badge.innerText = `×${this.level}`;
+        this.badge.style.display = "block";
+        clearTimeout(this.badgeTimer);
+        this.badgeTimer = setTimeout((() => {
+            if (this.badge) {
+                this.badge.style.display = "none";
+            }
+        }), MAGNIFIER_BADGE_DELAY);
+    };
+    showControls=() => {
+        if (!this.controls) {
+            return;
+        }
+        this.controls.querySelector(`.${PREFIX}magnifier-controls__level`).innerText = `×${this.level}`;
+        this.controls.style.display = "flex";
+        clearTimeout(this.controlsTimer);
+        this.controlsTimer = setTimeout((() => {
+            if (this.controls) {
+                this.controls.style.display = "none";
+            }
+        }), MAGNIFIER_CONTROLS_DELAY);
+    };
+    hide=() => {
+        if (this.hidden || !this.type) {
+            return;
+        }
+        this.hidden = true;
+        this.engaged = false;
+        this.stopExploration();
+        this.viewport.style.display = "none";
+        this.puck.style.display = "block";
+        this.movePuck();
+    };
+    show=() => {
+        if (!this.hidden) {
+            return;
+        }
+        this.hidden = false;
+        this.puck.style.display = "none";
+        this.render();
+    };
+    movePuck=() => {
+        if (!this.hidden) {
+            return;
+        }
+        let left = this.clientX;
+        let top = this.clientY;
+        if (this.type === MAGNIFIER_FOCUS && this.focusedElement) {
+            const rect = this.focusedElement.getBoundingClientRect();
+            left = rect.left + rect.width / 2;
+            top = Math.max(20, rect.top - 20);
+        }
+        this.puck.style.left = `${Math.round(left - 18)}px`;
+        this.puck.style.top = `${Math.round(top - 18)}px`;
+    };
+    startExploration=() => {
+        this.stopExploration();
+        this.manualHints = false;
+        if (this.type !== MAGNIFIER_FOCUS || !this.focusedElement || this.pending) {
+            return;
+        }
+        const rect = this.anchorRect();
+        const overflow = (rect.width * this.level - this.viewport.offsetWidth) / this.level;
+        if (overflow <= 0) {
+            this.exploreOffset = 0;
+            this.manualHints = rect.height * this.level > this.viewport.offsetHeight;
+            this.render();
+            return;
+        }
+        const limit = overflow / 2;
+        this.exploreOffset = -limit;
+        this.explorePhase = "wait";
+        this.exploreStart = Date.now();
+        this.render();
+        this.exploreTimer = setInterval((() => {
+            const elapsed = Date.now() - this.exploreStart;
+            if (this.explorePhase === "wait") {
+                if (elapsed >= MAGNIFIER_EXPLORE_WAIT) {
+                    this.explorePhase = "forward";
+                    this.exploreStart = Date.now();
+                }
+                return;
+            }
+            if (this.explorePhase === "forward") {
+                const progress = Math.min(1, elapsed / MAGNIFIER_EXPLORE_FORWARD);
+                this.exploreOffset = -limit + 2 * limit * progress;
+                if (progress >= 1) {
+                    this.explorePhase = "back";
+                    this.exploreStart = Date.now();
+                }
+            } else if (this.explorePhase === "back") {
+                const progress = Math.min(1, elapsed / MAGNIFIER_EXPLORE_BACK);
+                this.exploreOffset = limit - 2 * limit * progress;
+                if (progress >= 1) {
+                    this.exploreOffset = -limit;
+                    this.manualHints = true;
+                    this.stopExploration();
+                }
+            }
+            this.render();
+        }), 40);
+    };
+    stopExploration=() => {
+        clearInterval(this.exploreTimer);
+        this.exploreTimer = null;
+        this.explorePhase = "";
+    };
+    setFocusedElement=(element, range = null) => {
+        if (!element || element === document.body || this.root?.contains(element) || element.tagName?.toLowerCase() === APP_NAME || element.closest?.(APP_NAME)) {
+            this.clearFocus();
+            return;
+        }
+        this.focusedElement = element;
+        this.focusRange = range;
+        this.exploreOffset = 0;
+        this.exploreOffsetY = 0;
+        this.show();
+        if (this.type === MAGNIFIER_FOCUS && !this.pending) {
+            this.cloneContent();
+        }
+        this.render();
+        if (!this.pending) {
+            this.startExploration();
+        }
+    };
+    clearFocus=() => {
+        this.focusedElement = null;
+        this.focusRange = null;
+        this.stopExploration();
+        if (this.focusBadge) {
+            this.focusBadge.style.display = "none";
+        }
+        if (this.viewport) {
+            this.viewport.style.display = "none";
+        }
+    };
+    wordRangeAtPoint=(x, y) => {
+        let node = null;
+        let offset = 0;
+        try {
+            const caretPosition = document.caretPositionFromPoint ? document.caretPositionFromPoint(x, y) : null;
+            if (caretPosition) {
+                node = caretPosition.offsetNode;
+                offset = caretPosition.offset;
+            } else if (document.caretRangeFromPoint) {
+                const caretRange = document.caretRangeFromPoint(x, y);
+                node = caretRange?.startContainer;
+                offset = caretRange?.startOffset ?? 0;
+            }
+        } catch (error) {
+            return null;
+        }
+        if (!node || node.nodeType !== Node.TEXT_NODE) {
+            return null;
+        }
+        const text = node.textContent || "";
+        let start = Math.min(offset, text.length);
+        let end = start;
+        while (start > 0 && !/\s/.test(text[start - 1])) {
+            start--;
+        }
+        while (end < text.length && !/\s/.test(text[end])) {
+            end++;
+        }
+        if (start === end) {
+            return null;
+        }
+        const range = document.createRange();
+        range.setStart(node, start);
+        range.setEnd(node, end);
+        return range;
+    };
+    isOwnUi=target => !!this.root?.contains(target) || target.tagName?.toLowerCase() === APP_NAME || !!target.closest?.(APP_NAME) || !!target.closest?.(`#${CONTAINER_BUTTONS_ID}`);
+    focusFromPoint=(target, x, y) => {
+        const actionable = target.closest(MAGNIFIER_ACTIONABLE_SELECTOR);
+        if (actionable) {
+            this.setFocusedElement(actionable);
+            return;
+        }
+        this.setFocusedElement(target, this.wordRangeAtPoint(x, y));
+    };
+    moveFocal=(deltaX, deltaY) => {
+        this.clientX = Math.max(0, Math.min(window.innerWidth, this.clientX + deltaX));
+        this.clientY = Math.max(0, Math.min(window.innerHeight, this.clientY + deltaY));
+        this.scrollAtEdges();
+        this.render();
+    };
+    scrollAtEdges=() => {
+        const marginX = window.innerWidth * .1;
+        const marginY = window.innerHeight * .1;
+        let scrollX = 0;
+        let scrollY = 0;
+        if (this.clientX <= marginX) {
+            scrollX = -MAGNIFIER_KEYBOARD_STEP;
+        } else if (this.clientX >= window.innerWidth - marginX) {
+            scrollX = MAGNIFIER_KEYBOARD_STEP;
+        }
+        if (this.clientY <= marginY) {
+            scrollY = -MAGNIFIER_KEYBOARD_STEP;
+        } else if (this.clientY >= window.innerHeight - marginY) {
+            scrollY = MAGNIFIER_KEYBOARD_STEP;
+        }
+        if (scrollX || scrollY) {
+            window.scrollBy(scrollX, scrollY);
+        }
+    };
+    activateFocalElement=() => {
+        const target = document.elementFromPoint(this.clientX, this.clientY);
+        if (target && !this.root?.contains(target)) {
+            target.focus?.();
+            target.click?.();
+        }
+    };
+    armClick=event => {
+        const target = event.target;
+        if (!this.type || !target || this.isOwnUi(target)) {
+            return;
+        }
+        if (this.pending) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.focusFromPoint(target, event.clientX, event.clientY);
+            this.focusedElement?.focus?.();
+            this.enterZoomed();
+            return;
+        }
+        const actionable = target.closest(MAGNIFIER_ACTIONABLE_SELECTOR);
+        if (this.type === MAGNIFIER_FOCUS && !this.hidden) {
+            const current = this.focusedElement;
+            const sameTarget = !!current && (current === (actionable || target) || current.contains(target));
+            if (!sameTarget) {
+                event.preventDefault();
+                event.stopPropagation();
+                this.focusFromPoint(target, event.clientX, event.clientY);
+                this.focusedElement?.focus?.();
+                this.enterZoomed();
+                return;
+            }
+            this.cloneContentSoon();
+            return;
+        }
+        if (!actionable) {
+            return;
+        }
+        const now = Date.now();
+        if (this.engaged && !this.hidden) {
+            this.cloneContentSoon();
+            return;
+        }
+        if (this.armedElement === actionable && now - this.armedAt < MAGNIFIER_ARM_DELAY) {
+            this.armedElement = null;
+            this.engaged = true;
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        this.armedElement = actionable;
+        this.armedAt = now;
+        this.engaged = true;
+        this.show();
+        if (this.type === MAGNIFIER_FOCUS) {
+            this.setFocusedElement(actionable);
+        } else {
+            this.render();
+        }
+    };
+    focusFromKeyboard=element => {
+        this.setFocusedElement(element);
+        this.updateFocusBadge();
+    };
+    isEditable=element => {
+        const tag = element?.tagName?.toLowerCase();
+        return tag === "input" || tag === "textarea" || tag === "select" || element?.isContentEditable;
     };
     createHandler=() => event => {
         switch (event.type) {
-          case "resize":
-            this.magnifierBody = this.magnifierContent.querySelector("body");
-            this.resizeWindow();
-            break;
-
-          case "scroll":
-            this.magnifierBody = this.magnifierContent.querySelector("body");
-            this.syncScrollBars();
-            break;
-
-          case "scrollend":
-            this.stopSyncScrollBars();
+          case "pointermove":
+            if (this.isOwnUi(event.target)) {
+                return;
+            }
+            this.clientX = event.clientX;
+            this.clientY = event.clientY;
+            if (this.hidden) {
+                this.movePuck();
+                return;
+            }
+            if (this.type === MAGNIFIER_SCREEN) {
+                this.scrollAtEdges();
+            }
+            if (this.type !== MAGNIFIER_FOCUS) {
+                this.render();
+            }
             break;
 
           case "pointerdown":
-            this.downHandler(event);
-            this.magnifierClickTimer = setTimeout((() => {
-                if (this.magnifier && this.pointerIsInMagnifier(event)) {
-                    document.body.style.userSelect = "none";
-                    this.setMovingStyle();
-                }
-            }), this.magnifierTransition);
-            break;
-
-          case "pointermove":
-            this.moveHandler(event);
-            break;
-
-          case "pointerup":
-            document.body.style.userSelect = null;
-            if (this.magnifier) {
-                this.setStaticStyle();
-                clearTimeout(this.magnifierClickTimer);
+            if (this.isOwnUi(event.target)) {
+                return;
             }
-            this.upHandler();
+            this.clientX = event.clientX;
+            this.clientY = event.clientY;
+            if (this.pending) {
+                return;
+            }
+            if (this.hidden) {
+                this.show();
+                return;
+            }
+            if (this.type === MAGNIFIER_FOCUS) {
+                this.focusFromPoint(event.target, event.clientX, event.clientY);
+            } else {
+                this.render();
+            }
+            if (this.isTouch()) {
+                this.showControls();
+            }
+            break;
+
+          case "focusin":
+            if (this.type === MAGNIFIER_FOCUS && (this.pending || !this.isTouch())) {
+                this.focusFromKeyboard(event.target);
+            }
+            break;
+
+          case "focusout":
+            if (this.type === MAGNIFIER_FOCUS) {
+                setTimeout((() => {
+                    const active = document.activeElement;
+                    if (!active || active === document.body) {
+                        this.clearFocus();
+                    }
+                }), 0);
+            }
+            break;
+
+          case "keydown":
+            this.keyHandler(event);
+            break;
+
+          case "wheel":
+            if (event.ctrlKey) {
+                event.preventDefault();
+                this.step(event.deltaY < 0 ? 1 : -1);
+            }
+            break;
+
+          case "contextmenu":
+            if (!this.root?.contains(event.target)) {
+                if (this.type === MAGNIFIER_FOCUS && !this.pending) {
+                    event.preventDefault();
+                    this.enterPending();
+                    return;
+                }
+                if (this.pending) {
+                    return;
+                }
+                event.preventDefault();
+                this.hidden ? this.show() : this.hide();
+            }
+            break;
+
+          case "scroll":
+            if (!this.hidden) {
+                this.render();
+                this.cloneContentQueued();
+            }
+            break;
+
+          case "resize":
+            this.applyType();
+            this.cloneContentQueued();
+            break;
+
+          case "click":
+            if (event.currentTarget?.dataset?.step) {
+                event.preventDefault();
+                this.step(Number(event.currentTarget.dataset.step));
+            } else {
+                this.armClick(event);
+            }
             break;
         }
     };
+    keyHandler=event => {
+        const target = event.target;
+        if (event.key === "Tab" && this.type === MAGNIFIER_FOCUS && !this.pending) {
+            this.enterPending();
+            return;
+        }
+        if (event.key === "Escape" || event.key === "GoBack" || event.key === "BrowserBack") {
+            if (this.pending) {
+                return;
+            }
+            if (this.type === MAGNIFIER_FOCUS) {
+                this.enterPending();
+                return;
+            }
+            this.hidden ? this.show() : this.hide();
+            return;
+        }
+        if (event.key === "Enter" && this.pending && this.type === MAGNIFIER_FOCUS) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.setFocusedElement(document.activeElement);
+            this.enterZoomed();
+            return;
+        }
+        if (this.isEditable(target) || this.root?.contains(target)) {
+            return;
+        }
+        switch (event.key) {
+          case "+":
+          case "=":
+            event.preventDefault();
+            this.step(1);
+            break;
+
+          case "-":
+            event.preventDefault();
+            this.step(-1);
+            break;
+
+          case "Enter":
+            if (this.hidden) {
+                event.preventDefault();
+                this.show();
+                this.activateFocalElement();
+            } else if (this.type === MAGNIFIER_SCREEN) {
+                event.preventDefault();
+                this.activateFocalElement();
+            }
+            break;
+
+          case "ArrowLeft":
+          case "ArrowRight":
+          case "ArrowUp":
+          case "ArrowDown":
+            {
+                const step = event.ctrlKey ? MAGNIFIER_KEYBOARD_FINE_STEP : MAGNIFIER_KEYBOARD_STEP;
+                if (this.type === MAGNIFIER_FOCUS && this.focusedElement) {
+                    event.preventDefault();
+                    this.stopExploration();
+                    this.manualHints = true;
+                    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                        this.exploreOffset += (event.key === "ArrowRight" ? step : -step) / this.level;
+                    } else {
+                        this.exploreOffsetY += (event.key === "ArrowDown" ? step : -step) / this.level;
+                    }
+                    this.render();
+                    return;
+                }
+                event.preventDefault();
+                this.moveFocal(event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0, event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0);
+                break;
+            }
+        }
+    };
+    style=() => `\n\t\t#${MAGNIFIER_ROOT_ID},\n\t\t#${MAGNIFIER_ROOT_ID} * {\n\t\t\tpointer-events: none;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} {\n\t\t\tdisplay: block;\n\t\t\tposition: fixed;\n\t\t\tinset: 0;\n\t\t\twidth: 100vw;\n\t\t\theight: 100vh;\n\t\t\tmax-width: none;\n\t\t\tmax-height: none;\n\t\t\tmargin: 0;\n\t\t\tpadding: 0;\n\t\t\tborder: 0;\n\t\t\tbackground: transparent;\n\t\t\tcolor: inherit;\n\t\t\toverflow: visible;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-viewport {\n\t\t\tposition: fixed;\n\t\t\tdisplay: none;\n\t\t\toverflow: hidden;\n\t\t\tbackground-color: white;\n\t\t\tborder: 2px solid black;\n\t\t\tbox-shadow: 0 0 16px 6px rgba(0, 0, 0, 0.25);\n\t\t\tz-index: 2147483646;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID}[data-type="${MAGNIFIER_SCREEN}"] .${PREFIX}magnifier-viewport {\n\t\t\tborder-width: 0;\n\t\t\tbox-shadow: none;\n\t\t\tleft: 0;\n\t\t\ttop: 0;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-content {\n\t\t\tposition: absolute;\n\t\t\ttop: 0;\n\t\t\tleft: 0;\n\t\t\toverflow: visible;\n\t\t\ttransform-origin: left top;\n\t\t\tuser-select: none;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-hint {\n\t\t\tposition: absolute;\n\t\t\tdisplay: none;\n\t\t\ttop: 50%;\n\t\t\twidth: 0;\n\t\t\theight: 0;\n\t\t\tmargin-top: -10px;\n\t\t\tborder-top: 10px solid transparent;\n\t\t\tborder-bottom: 10px solid transparent;\n\t\t\tfilter: drop-shadow(0 0 2px white);\n\t\t\tz-index: 2147483646;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-hint--left {\n\t\t\tleft: 4px;\n\t\t\tborder-right: 14px solid black;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-hint--right {\n\t\t\tright: 4px;\n\t\t\tborder-left: 14px solid black;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-hint--top,\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-hint--bottom {\n\t\t\tleft: 50%;\n\t\t\ttop: auto;\n\t\t\tmargin-top: 0;\n\t\t\tmargin-left: -10px;\n\t\t\tborder-top: 0;\n\t\t\tborder-bottom: 0;\n\t\t\tborder-left: 10px solid transparent;\n\t\t\tborder-right: 10px solid transparent;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-hint--top {\n\t\t\ttop: 4px;\n\t\t\tborder-bottom: 14px solid black;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-hint--bottom {\n\t\t\tbottom: 4px;\n\t\t\tborder-top: 14px solid black;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-edge {\n\t\t\tposition: fixed;\n\t\t\tdisplay: none;\n\t\t\tbackground-color: #d00;\n\t\t\tbox-shadow: 0 0 0 1px white;\n\t\t\tz-index: 2147483646;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-edge--top,\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-edge--bottom {\n\t\t\tleft: 0;\n\t\t\twidth: 100vw;\n\t\t\theight: ${MAGNIFIER_EDGE_SIZE}px;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-edge--left,\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-edge--right {\n\t\t\ttop: 0;\n\t\t\theight: 100vh;\n\t\t\twidth: ${MAGNIFIER_EDGE_SIZE}px;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-edge--top { top: 0; }\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-edge--bottom { bottom: 0; }\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-edge--left { left: 0; }\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-edge--right { right: 0; }\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-badge {\n\t\t\tposition: fixed;\n\t\t\tdisplay: none;\n\t\t\tright: 1rem;\n\t\t\ttop: 1rem;\n\t\t\tpadding: 0.25rem 0.75rem;\n\t\t\tborder-radius: 999px;\n\t\t\tbackground-color: black;\n\t\t\tcolor: white;\n\t\t\tfont: bold 1.25rem/1.4 sans-serif;\n\t\t\tz-index: 2147483646;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-focus-badge {\n\t\t\tposition: fixed;\n\t\t\tdisplay: none;\n\t\t\tbox-sizing: border-box;\n\t\t\tborder: 4px solid black;\n\t\t\tborder-radius: 0.75rem;\n\t\t\tbox-shadow: 0 0 0 3px white, inset 0 0 0 3px white;\n\t\t\tz-index: 2147483646;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-focus-badge__magnify,\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-focus-badge__vocalize {\n\t\t\tposition: absolute;\n\t\t\ttop: -${MAGNIFIER_BADGE_HEIGHT + 4}px;\n\t\t\twidth: ${MAGNIFIER_BADGE_WIDTH}px;\n\t\t\theight: ${MAGNIFIER_BADGE_HEIGHT}px;\n\t\t\tbackground-repeat: no-repeat;\n\t\t\tbackground-position: center;\n\t\t\tbackground-size: contain;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-focus-badge__magnify {\n\t\t\tright: -4px;\n\t\t\tbackground-image: url("${MAGNIFIER_BADGE_MAGNIFY}");\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-focus-badge[data-inside="true"] .${PREFIX}magnifier-focus-badge__magnify,\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-focus-badge[data-inside="true"] .${PREFIX}magnifier-focus-badge__vocalize {\n\t\t\ttop: 2px;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-focus-badge__vocalize {\n\t\t\tdisplay: none;\n\t\t\tleft: -4px;\n\t\t\tbackground-image: url("${MAGNIFIER_BADGE_VOCALIZE}");\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-focus-badge[data-vocalize="true"] .${PREFIX}magnifier-focus-badge__vocalize {\n\t\t\tdisplay: block;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID}[data-dark="true"] .${PREFIX}magnifier-focus-badge {\n\t\t\tborder-color: white;\n\t\t\tbox-shadow: 0 0 0 3px black, inset 0 0 0 3px black;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID}[data-dark="true"] .${PREFIX}magnifier-viewport {\n\t\t\tborder-color: white;\n\t\t\tbox-shadow: 0 0 0 3px black, 0 0 16px 6px rgba(0, 0, 0, 0.45);\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-bubble {\n\t\t\tposition: fixed;\n\t\t\tdisplay: none;\n\t\t\tmax-width: 22rem;\n\t\t\tpadding: 0.5rem 0.75rem;\n\t\t\tborder-radius: 0.5rem;\n\t\t\tbackground-color: rgba(0, 0, 0, 0.9);\n\t\t\tbox-shadow: 0 0 0 2px white;\n\t\t\tcolor: white;\n\t\t\tfont: 1rem/1.4 sans-serif;\n\t\t\twhite-space: pre-line;\n\t\t\tz-index: 2147483646;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-puck {\n\t\t\tposition: fixed;\n\t\t\tdisplay: none;\n\t\t\twidth: 36px;\n\t\t\theight: 36px;\n\t\t\tborder: 3px solid black;\n\t\t\tborder-radius: 50%;\n\t\t\tbackground-color: rgba(255, 255, 255, 0.9);\n\t\t\tbox-shadow: 0 0 0 2px white;\n\t\t\tz-index: 2147483646;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-puck::after {\n\t\t\tcontent: '';\n\t\t\tposition: absolute;\n\t\t\tleft: 24px;\n\t\t\ttop: 24px;\n\t\t\twidth: 14px;\n\t\t\theight: 3px;\n\t\t\tbackground-color: black;\n\t\t\ttransform: rotate(45deg);\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-controls {\n\t\t\tposition: fixed;\n\t\t\tdisplay: none;\n\t\t\tleft: 50%;\n\t\t\tbottom: 1.5rem;\n\t\t\ttransform: translateX(-50%);\n\t\t\talign-items: center;\n\t\t\tgap: 0.75rem;\n\t\t\tpadding: 0.5rem 0.75rem;\n\t\t\tborder-radius: 999px;\n\t\t\tbackground-color: rgba(0, 0, 0, 0.9);\n\t\t\tbox-shadow: 0 0 0 2px white;\n\t\t\tz-index: 2147483646;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-controls,\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-controls * {\n\t\t\tpointer-events: auto;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-controls__btn {\n\t\t\twidth: 48px;\n\t\t\theight: 48px;\n\t\t\tborder: 2px solid white;\n\t\t\tborder-radius: 50%;\n\t\t\tbackground-color: black;\n\t\t\tcolor: white;\n\t\t\tfont: bold 1.5rem/1 sans-serif;\n\t\t\tcursor: pointer;\n\t\t}\n\n\t\t#${MAGNIFIER_ROOT_ID} .${PREFIX}magnifier-controls__level {\n\t\t\tmin-width: 3ch;\n\t\t\tcolor: white;\n\t\t\ttext-align: center;\n\t\t\tfont: bold 1.25rem/1 sans-serif;\n\t\t}\n\t`;
 }
 
 "use strict";
@@ -4149,6 +5787,7 @@ class NavigationButtonsService {
     navigationButtonSet=DEFAULT_VALUE;
     delay=0;
     hoverTimeoutIds={};
+    repeatIntervalIds={};
     constructor() {
         if (navigationButtonsServiceIsInstantiated) {
             throw new Error("NavigationButtonsService is already instantiated.");
@@ -4158,6 +5797,17 @@ class NavigationButtonsService {
     }
     navigationButtonsList=[ "escape", "start", "previous", "next", "click" ];
     fullButtonsList=[ "escape", "start", "content", "previous", "next", "click" ];
+    mobileButtonsList=[ "previous", "next" ];
+    repeatableButtons=[ "previous", "next" ];
+    navTextFlag=`data-${PREFIX}nav-text`;
+    applyTextUnits=() => {
+        if (readAloudServiceInstance.state !== "off") {
+            domServiceInstance.clearTextBlocksFocusable(this.navTextFlag);
+            return;
+        }
+        domServiceInstance.makeTextBlocksFocusable(this.navTextFlag);
+    };
+    isMobile=() => window.matchMedia("(max-width: 36em), (pointer: coarse)").matches;
     currentList=this.navigationButtonsList;
     setNavigationButtons=value => {
         this.navigationButtonSet = value.split("_")[0];
@@ -4174,14 +5824,16 @@ class NavigationButtonsService {
             break;
 
           case "navigationSet":
-            this.currentList = this.navigationButtonsList;
+            this.currentList = this.isMobile() ? this.mobileButtonsList : this.navigationButtonsList;
             this.getFocusedElement();
+            this.applyTextUnits();
             this.addNavigationButtons();
             break;
 
           case "fullSet":
-            this.currentList = this.fullButtonsList;
+            this.currentList = this.isMobile() ? this.mobileButtonsList : this.fullButtonsList;
             this.getFocusedElement();
+            this.applyTextUnits();
             this.addNavigationButtons();
             if (this.delay <= 0) {
                 scrollTypeServiceInstance.setScrollType("scrollOnClick");
@@ -4205,6 +5857,8 @@ class NavigationButtonsService {
         }));
         document.removeEventListener("click", this.handlerNavigationButtons);
         document.removeEventListener("focusout", this.handlerNavigationButtons);
+        document.removeEventListener("focusin", this.handlerNavigationButtons);
+        domServiceInstance.clearTextBlocksFocusable(this.navTextFlag);
     };
     addNavigationButtons=() => {
         this.currentList.forEach((navigationButton => {
@@ -4217,21 +5871,20 @@ class NavigationButtonsService {
                     this.simulateKeyEvent(navigationButton);
                 }));
                 if (this.delay > 0) {
+                    const repeatable = this.repeatableButtons.includes(navigationButton);
                     btnNav.addEventListener("mouseenter", (() => {
-                        if (this.hoverTimeoutIds[navigationButton]) {
-                            clearTimeout(this.hoverTimeoutIds[navigationButton]);
-                        }
+                        this.clearHover(navigationButton);
                         this.hoverTimeoutIds[navigationButton] = window.setTimeout((() => {
                             this.simulateKeyEvent(navigationButton);
                             this.hoverTimeoutIds[navigationButton] = null;
+                            if (repeatable) {
+                                this.repeatIntervalIds[navigationButton] = window.setInterval((() => {
+                                    this.simulateKeyEvent(navigationButton);
+                                }), this.delay);
+                            }
                         }), this.delay);
                     }));
-                    btnNav.addEventListener("mouseleave", (() => {
-                        if (this.hoverTimeoutIds[navigationButton]) {
-                            clearTimeout(this.hoverTimeoutIds[navigationButton]);
-                            this.hoverTimeoutIds[navigationButton] = null;
-                        }
-                    }));
+                    btnNav.addEventListener("mouseleave", (() => this.clearHover(navigationButton)));
                 }
             }
         }));
@@ -4255,6 +5908,7 @@ class NavigationButtonsService {
             break;
 
           case "start":
+            this.currentFocusElt = null;
             restartTopLeftServiceInstance.setRestartTopLeft();
             break;
 
@@ -4277,9 +5931,20 @@ class NavigationButtonsService {
         const newFocusElt = focusableElements[newIndex];
         newFocusElt?.focus();
         this.currentFocusElt = newFocusElt;
+        readAloudServiceInstance.speakFocused(newFocusElt);
+    };
+    clearHover=name => {
+        if (this.hoverTimeoutIds[name]) {
+            clearTimeout(this.hoverTimeoutIds[name]);
+            this.hoverTimeoutIds[name] = null;
+        }
+        if (this.repeatIntervalIds[name]) {
+            clearInterval(this.repeatIntervalIds[name]);
+            this.repeatIntervalIds[name] = null;
+        }
     };
     getFocusedElement=() => {
-        document.addEventListener("focus", this.handlerNavigationButtons);
+        document.addEventListener("focusin", this.handlerNavigationButtons);
     };
     simulateKeydownEscape=() => {
         var event = new KeyboardEvent("keydown", {
@@ -4293,9 +5958,14 @@ class NavigationButtonsService {
         document.dispatchEvent(event);
     };
     createHandlerNavigationButtons=() => event => {
-        if (event.type === "focusout") {
-            this.currentFocusElt = event.currentTarget;
+        if (event.type !== "focusin") {
+            return;
         }
+        const target = event.target;
+        if (!target || target === document.body || target.closest?.(APP_NAME) || target.closest?.(`#${CONTAINER_BUTTONS_ID}`)) {
+            return;
+        }
+        this.currentFocusElt = target;
     };
     getDelay=delay => {
         if (delay !== "clicAction") {
@@ -4313,10 +5983,37 @@ class ReadAloudService extends BodySelectorService {
     handler;
     tooltipReadAloud;
     readAloudTooltipId=`${PREFIX}read-aloud-tooltip`;
+    readAloudFlashId=`${PREFIX}read-aloud-flash`;
     readAloudSpan=`${PREFIX}read-aloud-span`;
-    regexWord=/\S+\s*[.,!?]*/g;
-    regexSentence=/[^\.!\?]+[\.!\?]+["']?|.+$/g;
-    classReadAloud=`\n\t\t#${this.readAloudTooltipId} {\n\t\t\tposition: fixed;\n\t\t\tbackground-color: rgba(0, 0, 0, 0.7);\n\t\t\tcolor: white;\n\t\t\tborder: 1px solid currentColor;\n\t\t\twidth: fit-content;\n\t\t\tpadding: 1em;\n\t\t\tpointer-events: none;\n\t\t\tz-index: calc(infinity);\n\t\t\ttransform: translate(75px, 50%);\n\t\t}\n\n\t\th1, h2, h3, h4, h5, h6,\n\t\tp, ul, ol, dl, blockquote,\n\t\tpre, td, th,\n\t\tinput, textarea, legend {\n\t\t\tcursor: url('data:image/svg+xml;utf8,<svg width="24" height="24" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg"><path fill="black" d="M114.821 60.554c0 33.882-26.402 56.278-56.846 56.278-6.216 0-21.82-2.872-25.265-5.743C26.394 117.406 9.168 122 9.168 122c-.374-.298.176-1.564 1.067-3.613 1.913-4.401 5.396-12.415 4.675-22.229C6.87 85.822 4 74.911 4 60.554 4 30.108 28.105 6 58.55 6c32.73 0 56.271 24.693 56.271 54.554Zm-28.55 4.38a3.532 3.532 0 1 1 0-7.064 3.532 3.532 0 0 1 0 7.063Zm-27.075 0a3.532 3.532 0 1 1 0-7.064 3.532 3.532 0 0 1 0 7.063Zm-30.607-3.532a3.532 3.532 0 1 0 7.063 0 3.532 3.532 0 0 0-7.063 0Z" stroke="white" stroke-width="6"/></svg>') 24 24, text !important;\n\t\t}\n\t`;
+    readAloudUnit=`${PREFIX}read-aloud-unit`;
+    speakingClass=`${PREFIX}read-aloud-speaking`;
+    state="off";
+    currentValue=DEFAULT_VALUE;
+    speakingElement=null;
+    lastSpokenTarget=null;
+    lastSpeechEnd=0;
+    lastPointerTime=0;
+    lastPointerTarget=null;
+    blockNextClick=false;
+    duration="onDemand";
+    currentUtterance=null;
+    speakTimer=null;
+    speakToken=0;
+    flashTimer=null;
+    blockClickTimer=null;
+    applyToken=0;
+    regexWord=/\s+|\S+/g;
+    regexSentenceEnd=/[.!?…](\s|$)/;
+    structuralParents="select, optgroup, datalist, table, thead, tbody, tfoot, tr, ul, ol, dl, svg, math, video, audio, picture, iframe, object, map, template, noscript";
+    blockElements=[ "ADDRESS", "ARTICLE", "ASIDE", "BLOCKQUOTE", "BR", "DD", "DETAILS", "DIALOG", "DIV", "DL", "DT", "FIELDSET", "FIGCAPTION", "FIGURE", "FOOTER", "FORM", "H1", "H2", "H3", "H4", "H5", "H6", "HEADER", "HR", "LI", "MAIN", "NAV", "OL", "P", "PRE", "SECTION", "TABLE", "TD", "TH", "TR", "UL" ];
+    imageSelector='img, picture, figure, svg, [role="img"]';
+    nativelyFocusableSelector="a[href], area[href], button, input, select, textarea, summary, [tabindex]";
+    textBlockSelector="h1, h2, h3, h4, h5, h6, p, li, dt, dd, blockquote, figcaption, caption, td, th";
+    textBlockMax=600;
+    focusableSelector='a[href], area[href], button, input, select, textarea, summary, [tabindex], [role="button"], [role="link"], [role="tab"], [role="menuitem"], [aria-expanded], [aria-controls], [onclick]';
+    textSelector=`h1, h2, h3, h4, h5, h6, [aria-expanded], summary,\n\t\tp, li, dt, dd, blockquote, pre, td, th,\n\t\tfigcaption, caption, legend, label, span, strong, em, b, i, q, cite, abbr, time,\n\t\tinput, textarea, img`;
+    actionableSelector='a[href], area[href], button, select, summary, details, input, textarea, [role="button"], [role="link"], [role="menuitem"], [role="tab"], [role="combobox"], [tabindex]:not([tabindex="-1"])';
+    cursorReadAloud=`url('data:image/svg+xml;utf8,<svg width="28" height="28" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg"><path fill="black" d="M114.821 60.554c0 33.882-26.402 56.278-56.846 56.278-6.216 0-21.82-2.872-25.265-5.743C26.394 117.406 9.168 122 9.168 122c-.374-.298.176-1.564 1.067-3.613 1.913-4.401 5.396-12.415 4.675-22.229C6.87 85.822 4 74.911 4 60.554 4 30.108 28.105 6 58.55 6c32.73 0 56.271 24.693 56.271 54.554Zm-28.55 4.38a3.532 3.532 0 1 1 0-7.064 3.532 3.532 0 0 1 0 7.063Zm-27.075 0a3.532 3.532 0 1 1 0-7.064 3.532 3.532 0 0 1 0 7.063Zm-30.607-3.532a3.532 3.532 0 1 0 7.063 0 3.532 3.532 0 0 0-7.063 0Z" stroke="white" stroke-width="12" paint-order="stroke"/></svg>') 14 14, pointer`;
     constructor() {
         super();
         if (readAloudServiceIsInstantiated) {
@@ -4326,117 +6023,641 @@ class ReadAloudService extends BodySelectorService {
         this.handler = this.createHandler();
     }
     setReadAloud=value => {
-        if (speechSynthesis.speaking) speechSynthesis.cancel();
-        this.resetBody();
-        if (value === DEFAULT_VALUE) {
-            this.resetReadAloud();
-        } else {
-            switch (value) {
-              case "word":
-                this.setBodyToSpeech(this.regexWord);
-                break;
-
-              case "sentence":
-                this.setBodyToSpeech(this.regexSentence);
-                break;
-
-              case "all":
-                document.addEventListener("focusin", this.handler);
-                break;
-
-              default:
-                break;
-            }
-            this.setTooltip();
-            document.addEventListener("pointerdown", this.handler);
-            document.addEventListener("keydown", this.handler);
-            document.addEventListener("contextmenu", this.handler);
+        const spansNeeded = value === "word" || value === "sentence";
+        if (value === this.currentValue && (!spansNeeded || document.querySelector(`.${this.readAloudSpan}`))) {
+            return;
         }
+        this.currentValue = value;
+        this.applyToken++;
+        this.stopSpeech();
+        this.resetBody();
+        if (value === DEFAULT_VALUE || !value) {
+            this.state = "off";
+            this.resetReadAloud();
+            return;
+        }
+        switch (value) {
+          case "word":
+            this.setBodyToSentences(this.readAloudUnit, (() => this.setBodyToWords((() => this.makeFocusUnits()))));
+            break;
+
+          case "sentence":
+            this.setBodyToSentences(this.readAloudSpan, (() => this.makeFocusUnits()));
+            break;
+
+          default:
+            break;
+        }
+        this.state = "suspended";
+        this.speakingElement = null;
+        this.loadDuration();
+        if (value !== "word" && value !== "sentence") {
+            this.makeFocusUnits();
+        }
+        this.setTooltip();
+        this.showScopeFlash(value);
+        document.addEventListener("pointerdown", this.handler, true);
+        document.addEventListener("click", this.handler, true);
+        document.addEventListener("keydown", this.handler, true);
+        document.addEventListener("contextmenu", this.handler);
+        document.addEventListener("focusin", this.handler);
+        magnifierServiceInstance.syncTextUnits();
     };
-    setBodyToSpeech=regex => {
-        const bodyChildren = this.getBodyElements();
-        bodyChildren.forEach((child => {
+    processInChunks=(items, callback, onDone) => {
+        const token = this.applyToken;
+        const size = 80;
+        let index = 0;
+        const run = () => {
+            if (token !== this.applyToken) {
+                return;
+            }
+            const end = Math.min(index + size, items.length);
+            for (;index < end; index++) {
+                callback(items[index]);
+            }
+            if (index < items.length) {
+                setTimeout(run, 0);
+                return;
+            }
+            onDone?.();
+        };
+        run();
+    };
+    setBodyToWords=onDone => {
+        this.processInChunks(Array.from(this.getBodyElements()), (child => {
             const textNodes = this.getTextNodes(child);
             textNodes.forEach((node => {
                 const text = node.nodeValue;
                 if (text && !this.isAlreadyEdited(node, this.readAloudSpan)) {
                     const parent = node.parentNode;
-                    if (parent && !BODY_ELEMENTS_FILTER.split(",").includes(parent.nodeName.toLowerCase())) {
-                        const fragment = this.createFragmentForText(text, regex);
+                    if (parent && !BODY_ELEMENTS_FILTER.split(",").includes(parent.nodeName.toLowerCase()) && !this.isFlexOrGrid(parent)) {
+                        const fragment = this.createFragmentForWords(text);
                         parent.insertBefore(fragment, node);
                         parent.removeChild(node);
                     }
                 }
             }));
-        }));
+        }), onDone);
     };
-    createFragmentForText(text, regex) {
-        const fragment = document.createDocumentFragment();
-        const items = text.match(regex);
-        if (items?.length > 0) {
-            items?.forEach(((item, index) => {
+    setBodyToSentences=(className = this.readAloudSpan, onDone) => {
+        this.processInChunks(Array.from(this.getBodyElements()), (element => {
+            if (element.closest(`.${className}`) || element.matches(this.structuralParents) || this.isFlexOrGrid(element)) {
+                return;
+            }
+            this.groupSentences(element, className);
+        }), onDone);
+    };
+    groupSentences=(element, className = this.readAloudSpan) => {
+        let group = [];
+        const flush = () => {
+            const text = group.map((node => node.textContent)).join("").trim();
+            if (group.length > 0 && text !== "") {
                 const span = document.createElement("span");
-                span.classList.add(this.readAloudSpan);
-                span.textContent = item;
-                fragment.appendChild(span);
-                if (index < items.length - 1) {
-                    fragment.appendChild(document.createTextNode(" "));
+                span.classList.add(className);
+                group[0].parentNode?.insertBefore(span, group[0]);
+                group.forEach((node => span.appendChild(node)));
+            }
+            group = [];
+        };
+        Array.from(element.childNodes).forEach((node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+                let current = node;
+                while (current) {
+                    const match = this.regexSentenceEnd.exec(current.nodeValue);
+                    if (!match) {
+                        group.push(current);
+                        break;
+                    }
+                    const rest = current.splitText(match.index + match[0].length);
+                    group.push(current);
+                    flush();
+                    current = rest.nodeValue.trim() === "" ? null : rest;
                 }
-            }));
-        }
+                return;
+            }
+            if (node.nodeType !== Node.ELEMENT_NODE) {
+                return;
+            }
+            if (this.blockElements.includes(node.nodeName)) {
+                flush();
+                return;
+            }
+            group.push(node);
+        }));
+        flush();
+    };
+    createFragmentForWords(text) {
+        const fragment = document.createDocumentFragment();
+        const items = text.match(this.regexWord) ?? [];
+        items.forEach((item => {
+            if (item.trim() === "") {
+                fragment.appendChild(document.createTextNode(item));
+                return;
+            }
+            const span = document.createElement("span");
+            span.classList.add(this.readAloudSpan);
+            span.textContent = item;
+            fragment.appendChild(span);
+        }));
         return fragment;
     }
     resetBody=() => {
-        this.tooltipReadAloud?.remove();
-        this.resetToDefaultBody([ this.readAloudSpan, TEXT_COLOR_SPAN_CLASS ]);
+        this.removeTooltip();
+        document.querySelectorAll(`.${this.readAloudSpan}`).forEach((span => {
+            span.replaceWith(...Array.from(span.childNodes));
+        }));
+        document.querySelectorAll(`.${this.readAloudUnit}`).forEach((span => {
+            span.replaceWith(...Array.from(span.childNodes));
+        }));
+        this.clearFocusUnits();
+        this.resetToDefaultBody([ TEXT_COLOR_SPAN_CLASS ]);
+    };
+    loadDuration=() => {
+        modeOfUseServiceInstance.getSetting("readAloudDuration").then((result => {
+            this.duration = result?.values?.split(",")[result.valueSelected] || "onDemand";
+        }));
+    };
+    setDuration=value => {
+        this.duration = value || "onDemand";
+    };
+    makeFocusUnits=() => {
+        this.clearFocusUnits();
+        switch (this.currentValue) {
+          case "word":
+            this.markSpansFocusable(this.readAloudUnit);
+            break;
+
+          case "sentence":
+            this.markSpansFocusable(this.readAloudSpan);
+            break;
+
+          case "paragraph":
+            this.markBlocksFocusable();
+            break;
+
+          case "all":
+            this.markZonesFocusable();
+            break;
+
+          default:
+            break;
+        }
+    };
+    clearFocusUnits=() => {
+        document.querySelectorAll("[data-cplus-untab]").forEach((element => {
+            const child = element;
+            const previous = child.dataset.cplusUntab;
+            if (previous === "none") {
+                child.removeAttribute("tabindex");
+            } else {
+                child.setAttribute("tabindex", previous);
+            }
+            delete child.dataset.cplusUntab;
+        }));
+        document.querySelectorAll("[data-cplus-tabindex]").forEach((element => {
+            element.removeAttribute("tabindex");
+            delete element.dataset.cplusTabindex;
+            delete element.dataset.cplusZone;
+        }));
+    };
+    hasReadableText=element => /[\p{L}\p{N}]/u.test(element.textContent || "");
+    markUnit=(element, isZone = false) => {
+        element.setAttribute("tabindex", "0");
+        element.dataset.cplusTabindex = "true";
+        if (isZone) {
+            element.dataset.cplusZone = "true";
+        }
+    };
+    markSpansFocusable=className => {
+        const spans = Array.from(document.querySelectorAll(`.${className}`));
+        let count = 0;
+        for (let index = 0; index < spans.length && count < TEXT_BLOCK_MAX; index++) {
+            const span = spans[index];
+            if (span.hasAttribute("tabindex") || this.isInsideApp(span) || span.parentElement?.closest(`.${className}`) || span.closest(TEXT_BLOCK_FOCUSABLE_SELECTOR) || span.querySelector(TEXT_BLOCK_FOCUSABLE_SELECTOR) || !this.hasReadableText(span)) {
+                continue;
+            }
+            this.markUnit(span);
+            count++;
+        }
+    };
+    markBlocksFocusable=() => {
+        const elements = Array.from(document.body.querySelectorAll(this.textBlockSelector));
+        let count = 0;
+        for (let index = 0; index < elements.length && count < TEXT_BLOCK_MAX; index++) {
+            const element = elements[index];
+            if (element.hasAttribute("tabindex") || this.isInsideApp(element) || !element.textContent?.trim()) {
+                continue;
+            }
+            if (element.querySelector(TEXT_BLOCK_FOCUSABLE_SELECTOR)) {
+                if (!this.isFlexOrGrid(element)) {
+                    this.wrapMixedBlock(element, this.readAloudUnit);
+                }
+                continue;
+            }
+            this.markUnit(element);
+            count++;
+        }
+        this.markSpansFocusable(this.readAloudUnit);
+    };
+    wrapMixedBlock=(element, className) => {
+        let group = [];
+        const flush = () => {
+            const text = group.map((node => node.textContent)).join("");
+            if (group.length > 0 && /[\p{L}\p{N}]/u.test(text)) {
+                const span = document.createElement("span");
+                span.classList.add(className);
+                group[0].parentNode?.insertBefore(span, group[0]);
+                group.forEach((node => span.appendChild(node)));
+            }
+            group = [];
+        };
+        Array.from(element.childNodes).forEach((node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+                group.push(node);
+                return;
+            }
+            if (node.nodeType !== Node.ELEMENT_NODE) {
+                return;
+            }
+            const child = node;
+            if (child.classList.contains(className) || child.matches(TEXT_BLOCK_FOCUSABLE_SELECTOR) || child.querySelector(TEXT_BLOCK_FOCUSABLE_SELECTOR) || this.blockElements.includes(child.nodeName)) {
+                flush();
+                return;
+            }
+            group.push(node);
+        }));
+        flush();
+    };
+    markZonesFocusable=() => {
+        const candidates = Array.from(document.body.querySelectorAll(ZONE_SELECTOR));
+        const zones = candidates.filter((element => !this.isInsideApp(element) && this.isZone(element)));
+        const leaves = zones.filter((zone => !zones.some((other => other !== zone && zone.contains(other)))));
+        leaves.slice(0, TEXT_BLOCK_MAX).forEach((zone => {
+            if (!zone.hasAttribute("tabindex")) {
+                this.markUnit(zone, true);
+            }
+            this.untabInside(zone);
+        }));
+    };
+    untabInside=zone => {
+        zone.querySelectorAll(ZONE_UNTAB_SELECTOR).forEach((element => {
+            const child = element;
+            if (child.dataset.cplusUntab || this.isInsideApp(child)) {
+                return;
+            }
+            child.dataset.cplusUntab = child.getAttribute("tabindex") ?? "none";
+            child.setAttribute("tabindex", "-1");
+        }));
+    };
+    isZone=element => {
+        if (!element.textContent?.trim() || element.querySelectorAll(`${TEXT_BLOCK_SELECTOR}, a[href], button`).length < 2) {
+            return false;
+        }
+        const rect = element.getBoundingClientRect();
+        if (!rect.width || !rect.height) {
+            return false;
+        }
+        if (ZONE_LANDMARKS.includes(element.tagName)) {
+            return true;
+        }
+        const style = getComputedStyle(element);
+        const painted = style.backgroundColor !== "rgba(0, 0, 0, 0)" && style.backgroundColor !== "transparent";
+        const framed = style.borderTopWidth !== "0px" || style.borderBottomWidth !== "0px" || style.boxShadow !== "none";
+        return painted || framed;
+    };
+    speakFocused=element => {
+        if (this.state === "off" || !element || this.duration === "always") {
+            return;
+        }
+        const target = this.resolveSpeakTarget(element);
+        if (target) {
+            this.speak(target);
+        }
     };
     resetReadAloud=() => {
+        this.state = "off";
+        this.speakingElement = null;
+        this.lastSpokenTarget = null;
+        this.blockNextClick = false;
+        document.documentElement.classList.remove(this.speakingClass);
         stylesServiceInstance.removeStyle("read-aloud");
+        document.querySelector(`#${this.readAloudFlashId}`)?.remove();
         document.removeEventListener("pointermove", this.handler);
-        document.removeEventListener("pointerdown", this.handler);
-        document.removeEventListener("keydown", this.handler);
+        document.removeEventListener("pointerdown", this.handler, true);
+        document.removeEventListener("click", this.handler, true);
+        document.removeEventListener("keydown", this.handler, true);
         document.removeEventListener("contextmenu", this.handler);
         document.removeEventListener("focusin", this.handler);
     };
     setTooltip=() => {
-        const fragment = document.createDocumentFragment();
+        this.removeTooltip();
         const tooltip = document.createElement("div");
         tooltip.setAttribute("id", this.readAloudTooltipId);
-        tooltip.textContent = i18nServiceInstance.getMessage("readAloud_tooltip");
-        fragment.appendChild(tooltip);
-        document.body.insertBefore(fragment, document.body.firstChild);
-        stylesServiceInstance.setStyle("read-aloud", this.classReadAloud);
+        tooltip.textContent = this.isTouchDevice() ? i18nServiceInstance.getMessage("readAloud_tooltip_mobile") : i18nServiceInstance.getMessage("readAloud_tooltip");
+        document.body.insertBefore(tooltip, document.body.firstChild);
+        stylesServiceInstance.setStyle("read-aloud", this.getStyle());
         this.tooltipReadAloud = document.querySelector(`#${this.readAloudTooltipId}`);
         document.addEventListener("pointermove", this.handler);
     };
-    getInnerText=element => element.classList.contains(`${PREFIX}colored-text`) ? element.parentElement.innerText : element.innerText;
+    showScopeFlash=value => {
+        document.querySelector(`#${this.readAloudFlashId}`)?.remove();
+        const flash = document.createElement("div");
+        flash.setAttribute("id", this.readAloudFlashId);
+        flash.setAttribute("role", "status");
+        flash.textContent = i18nServiceInstance.getMessage(`readAloud_scope_${value}`) || i18nServiceInstance.getMessage(`readAloud_${value}`) || value;
+        document.body.appendChild(flash);
+        clearTimeout(this.flashTimer);
+        this.flashTimer = setTimeout((() => {
+            flash.remove();
+        }), 2e3);
+    };
+    isTouchDevice=() => window.matchMedia("(pointer: coarse)").matches;
+    isImage=element => !!element?.matches?.(this.imageSelector);
+    getImageText=element => {
+        const image = element.matches("img") ? element : element.querySelector("img");
+        const alternative = image?.getAttribute("alt") || element.getAttribute("aria-label") || image?.getAttribute("aria-label") || element.getAttribute("title") || image?.getAttribute("title") || element.querySelector("title")?.textContent;
+        if (alternative?.trim()) {
+            return alternative;
+        }
+        const caption = element.closest("figure")?.querySelector("figcaption")?.textContent || element.querySelector("figcaption")?.textContent;
+        if (caption?.trim()) {
+            return caption;
+        }
+        return i18nServiceInstance.getMessage("readAloud_noDescription") || "absence de description";
+    };
+    getInnerText=element => {
+        if (this.isImage(element)) {
+            return this.getImageText(element);
+        }
+        if (element.classList?.contains(`${PREFIX}colored-text`)) {
+            return element.parentElement.innerText;
+        }
+        return element.innerText || element.value || element.getAttribute("aria-label") || element.getAttribute("alt") || element.getAttribute("title") || "";
+    };
+    removeTooltip=() => {
+        this.tooltipReadAloud?.remove();
+        document.querySelector(`#${this.readAloudTooltipId}`)?.remove();
+        this.tooltipReadAloud = null;
+        document.removeEventListener("pointermove", this.handler);
+    };
+    isInsideApp=element => {
+        if (!(element instanceof HTMLElement)) {
+            return false;
+        }
+        return !!element.closest(APP_NAME) || element.tagName.toLowerCase() === APP_NAME || !!element.closest(`#${CONTAINER_BUTTONS_ID}`);
+    };
+    getActionable=element => element?.closest?.(this.actionableSelector);
+    resolveSpeakTarget=element => {
+        if (this.currentValue === "all") {
+            if (element?.matches?.('input, select, textarea, [contenteditable="true"]')) {
+                return null;
+            }
+            const zone = element?.closest?.("[data-cplus-zone]");
+            if (zone) {
+                return zone;
+            }
+        }
+        const span = element?.closest?.(`.${this.readAloudSpan}`);
+        if (span) {
+            const actionable = this.getActionable(element);
+            if (actionable && !this.spanHasTextOutsideActionables(span)) {
+                return actionable;
+            }
+            return span;
+        }
+        const image = element?.closest?.(this.imageSelector);
+        if (image) {
+            return image;
+        }
+        let current = element;
+        let depth = 0;
+        while (current && depth < 3) {
+            const wrapsSpans = current.matches?.(this.textSelector) && !!current.querySelector?.(`.${this.readAloudSpan}`);
+            if (this.hasOwnText(current) || wrapsSpans || this.getActionable(current) === current) {
+                return current;
+            }
+            current = current.parentElement;
+            depth++;
+        }
+        return null;
+    };
+    spanHasTextOutsideActionables=span => {
+        const clone = span.cloneNode(true);
+        clone.querySelectorAll(this.actionableSelector).forEach((node => node.remove()));
+        return clone.textContent.trim() !== "";
+    };
+    isFlexOrGrid=element => {
+        if (!element?.nodeType || element.nodeType !== Node.ELEMENT_NODE) {
+            return false;
+        }
+        return [ "flex", "inline-flex", "grid", "inline-grid" ].includes(window.getComputedStyle(element).display);
+    };
+    hasOwnText=element => Array.from(element?.childNodes ?? []).some((node => node.nodeType === Node.TEXT_NODE && node.nodeValue.trim() !== ""));
+    speakText=text => {
+        if (this.currentValue === DEFAULT_VALUE || !text) {
+            return;
+        }
+        if (speechSynthesis.speaking || speechSynthesis.pending) {
+            speechSynthesis.cancel();
+        }
+        const utterance = new SpeechSynthesisUtterance(text.replace(/\n/g, " "));
+        utterance.lang = document.documentElement.lang || navigator.language || "fr-FR";
+        speechSynthesis.speak(utterance);
+    };
+    speak=element => {
+        const text = this.getInnerText(element)?.trim();
+        if (!text) {
+            return;
+        }
+        const wasSpeaking = speechSynthesis.speaking || speechSynthesis.pending;
+        if (wasSpeaking) {
+            speechSynthesis.cancel();
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = document.documentElement.lang || navigator.language || "fr-FR";
+        utterance.onend = () => {
+            if (this.currentUtterance === utterance) {
+                this.stopSpeech();
+            }
+        };
+        utterance.onerror = utterance.onend;
+        this.giveFocus(element);
+        this.speakingElement = element;
+        this.currentUtterance = utterance;
+        this.state = "on";
+        document.documentElement.classList.add(this.speakingClass);
+        const token = ++this.speakToken;
+        clearTimeout(this.speakTimer);
+        if (!wasSpeaking) {
+            speechSynthesis.speak(utterance);
+            return;
+        }
+        this.speakTimer = setTimeout((() => {
+            if (token === this.speakToken && this.currentUtterance === utterance) {
+                speechSynthesis.speak(utterance);
+            }
+        }), 150);
+    };
+    giveFocus=element => {
+        const target = element?.closest?.(this.focusableSelector);
+        if (!target || document.activeElement === target || this.isInsideApp(target) || document.activeElement && target.contains(document.activeElement)) {
+            return;
+        }
+        if (!target.matches(this.nativelyFocusableSelector) && !target.hasAttribute("tabindex")) {
+            target.setAttribute("tabindex", "-1");
+            target.dataset.cplusTabindex = "true";
+        }
+        target.focus({
+            preventScroll: true
+        });
+    };
+    stopSpeech=(armActivationWindow = true) => {
+        clearTimeout(this.speakTimer);
+        this.speakToken++;
+        this.currentUtterance = null;
+        if (speechSynthesis.speaking || speechSynthesis.pending) {
+            speechSynthesis.cancel();
+        }
+        this.lastSpokenTarget = armActivationWindow ? this.speakingElement : null;
+        this.lastSpeechEnd = Date.now();
+        this.speakingElement = null;
+        document.documentElement.classList.remove(this.speakingClass);
+        if (this.state === "on") {
+            this.state = "suspended";
+        }
+    };
+    blockActivation=event => {
+        this.blockNextClick = true;
+        event.preventDefault();
+        event.stopPropagation();
+        clearTimeout(this.blockClickTimer);
+        this.blockClickTimer = setTimeout((() => {
+            this.blockNextClick = false;
+        }), 500);
+    };
+    isSpokenElement=(element, speakTarget) => {
+        if (!this.speakingElement) {
+            return false;
+        }
+        return this.speakingElement === speakTarget || this.speakingElement.contains(element) || !!speakTarget?.contains(this.speakingElement);
+    };
+    onActivationGesture=(event, element) => {
+        const speakTarget = this.resolveSpeakTarget(element);
+        if (!speakTarget) {
+            this.stopSpeech(false);
+            return;
+        }
+        if (this.state === "on") {
+            if (this.isSpokenElement(element, speakTarget)) {
+                this.stopSpeech();
+                return;
+            }
+            this.stopSpeech();
+            this.blockActivation(event);
+            if (speakTarget) {
+                this.speak(speakTarget);
+            }
+            return;
+        }
+        if (this.lastSpokenTarget && Date.now() - this.lastSpeechEnd < 1e3 && (this.lastSpokenTarget === speakTarget || this.lastSpokenTarget.contains(element))) {
+            this.lastSpokenTarget = null;
+            return;
+        }
+        this.blockActivation(event);
+        this.speak(speakTarget);
+    };
     createHandler=() => event => {
+        const target = event.target;
+        if (this.state === "off") {
+            return;
+        }
         switch (event.type) {
           case "pointermove":
+            if (!this.tooltipReadAloud) {
+                return;
+            }
             this.tooltipReadAloud.style.left = `${event.pageX - (window.scrollX || document.documentElement.scrollLeft)}px`;
             this.tooltipReadAloud.style.top = `${event.pageY - (window.scrollY || document.documentElement.scrollTop)}px`;
             break;
 
           case "pointerdown":
-            if (speechSynthesis.speaking) speechSynthesis.cancel();
-            speechSynthesis.speak(new SpeechSynthesisUtterance(this.getInnerText(event.target)));
+            if (this.isInsideApp(target)) {
+                return;
+            }
+            this.removeTooltip();
+            this.lastPointerTime = Date.now();
+            this.lastPointerTarget = target;
+            if (event.button === 2) {
+                this.stopSpeech();
+                return;
+            }
+            this.onActivationGesture(event, target);
+            break;
+
+          case "click":
+            if (this.isInsideApp(target)) {
+                return;
+            }
+            if (this.blockNextClick) {
+                this.blockNextClick = false;
+                event.preventDefault();
+                event.stopPropagation();
+                event.stopImmediatePropagation();
+            }
             break;
 
           case "keydown":
             if (event.key === "Escape" || event.key === "Esc") {
-                if (speechSynthesis.speaking) speechSynthesis.cancel();
+                this.removeTooltip();
+                this.stopSpeech();
+                return;
+            }
+            if (event.key === "Enter") {
+                const focused = document.activeElement;
+                if (!focused || this.isInsideApp(focused)) {
+                    return;
+                }
+                this.removeTooltip();
+                this.onActivationGesture(event, focused);
             }
             break;
 
           case "contextmenu":
-            if (speechSynthesis.speaking) speechSynthesis.cancel();
+            this.removeTooltip();
+            this.stopSpeech();
             break;
 
           case "focusin":
-            if (speechSynthesis.speaking) speechSynthesis.cancel();
-            speechSynthesis.speak(new SpeechSynthesisUtterance(document.activeElement.innerText));
+            const focusedElement = document.activeElement;
+            if (!focusedElement || this.isInsideApp(focusedElement)) {
+                return;
+            }
+            if (this.lastPointerTarget && Date.now() - this.lastPointerTime < 700 && (this.lastPointerTarget === focusedElement || focusedElement.contains(this.lastPointerTarget) || this.lastPointerTarget.contains(focusedElement))) {
+                return;
+            }
+            this.removeTooltip();
+            this.stopSpeech();
+            if (this.duration !== "always") {
+                return;
+            }
+            const speakTarget = this.resolveSpeakTarget(focusedElement);
+            if (speakTarget) {
+                this.speak(speakTarget);
+            }
             break;
         }
+    };
+    getStyle=() => {
+        const notSpeaking = `html:not(.${this.speakingClass})`;
+        return `\n\t\t\t#${this.readAloudTooltipId} {\n\t\t\t\tposition: fixed;\n\t\t\t\twhite-space: pre-line;\n\t\t\t\tbackground-color: rgba(0, 0, 0, 0.8);\n\t\t\t\tcolor: white;\n\t\t\t\tborder: 1px solid currentColor;\n\t\t\t\twidth: fit-content;\n\t\t\t\tpadding: 1em;\n\t\t\t\tpointer-events: none;\n\t\t\t\tz-index: calc(infinity);\n\t\t\t\ttransform: translate(75px, 50%);\n\t\t\t}\n\n\t\t\t#${this.readAloudFlashId} {\n\t\t\t\tposition: fixed;\n\t\t\t\tleft: 50%;\n\t\t\t\tbottom: 2em;\n\t\t\t\ttransform: translateX(-50%);\n\t\t\t\tbackground-color: #000;\n\t\t\t\tcolor: #fff;\n\t\t\t\tborder: 3px solid #fff;\n\t\t\t\tborder-radius: .5em;\n\t\t\t\tpadding: .75em 1.25em;\n\t\t\t\tfont-size: 1.125em;\n\t\t\t\tpointer-events: none;\n\t\t\t\tz-index: calc(infinity);\n\t\t\t}\n\n\t\t\t${notSpeaking} :is(${this.textSelector}),\n\t\t\t${notSpeaking} :is(${this.actionableSelector}) {\n\t\t\t\tcursor: ${this.cursorReadAloud} !important;\n\t\t\t}\n\n\t\t\t${notSpeaking} [data-cplus-tabindex]:focus,\n\t\t\t${notSpeaking} :is(${this.actionableSelector}):focus-visible,\n\t\t\t${notSpeaking} :is(${this.textSelector}):focus-visible {\n\t\t\t\toutline: 4px solid #000 !important;\n\t\t\t\toutline-offset: 3px !important;\n\t\t\t\tbox-shadow: 0 0 0 8px #fff !important;\n\t\t\t}\n\n\t\t\t${this.getActionableHoverStyle()}\n\t\t`;
+    };
+    getActionableHoverStyle=() => {
+        const current = clearlyLinksServiceInstance?.currentValue;
+        const selector = `:is(${this.actionableSelector}):hover, :is(${this.actionableSelector}):focus-visible`;
+        if (current === "bold_underline") {
+            return `\n\t\t\t\t${selector} {\n\t\t\t\t\tfont-weight: bold !important;\n\t\t\t\t\ttext-decoration: none !important;\n\t\t\t\t\tborder: 2px solid currentColor !important;\n\t\t\t\t}\n\t\t\t`;
+        }
+        return `\n\t\t\t${selector} {\n\t\t\t\tfont-weight: bold !important;\n\t\t\t\ttext-decoration: underline !important;\n\t\t\t}\n\t\t`;
     };
 }
 
@@ -4452,8 +6673,8 @@ class ReadingGuideService {
     maskTopEltID=`${PREFIX}mask-guide__top-elt`;
     maskBottomEltID=`${PREFIX}mask-guide__bottom-elt`;
     closeTextID=`${PREFIX}mask-guide__close-text`;
-    classRuleGuide=`\n\t\t#${this.horizontalGuideID} {\n\t\t\tborder-top: 4px solid black;\n\t\t\tborder-bottom: 4px solid white;\n\t\t\tbackground: black;\n\t\t\theight: 1px;\n\t\t\twidth: 100%;\n\t\t\tposition: fixed;\n\t\t\tleft: 0;\n\t\t\tz-index: calc(infinity);\n\t\t}\n\t`;
-    classMaskGuide=`\n\t\t#${this.maskTopEltID},\n\t\t#${this.maskBottomEltID} {\n\t\t\tbackground: rgba(0, 0, 0, 0.5) !important;\n\t\t\tposition: fixed;\n\t\t\tleft: 0;\n\t\t\tright: 0;\n\t\t\tz-index: calc(infinity);\n\t\t}\n\t\t#${this.maskTopEltID} {\n\t\t\ttop: 0;\n\t\t}\n\t\t#${this.maskBottomEltID} {\n\t\t\tbottom: 0;\n\t\t}\n\n\t\t#${this.closeTextID} {\n\t\t\tbackground: rgba(255, 255, 255, 0.4) !important;\n\t\t\tpadding: 0.25em 1em;\n\t\t\tposition: fixed;\n\t\t\tleft: 0;\n\t\t\tline-height: 2em;\n\t\t\ttransform: translate(0, -100%);\n\t\t\tz-index: calc(infinity);\n\t\t}\n\t`;
+    classRuleGuide=`\n\t\t#${this.horizontalGuideID} {\n\t\t\tpointer-events: none;\n\t\t\tborder-top: 4px solid black;\n\t\t\tborder-bottom: 4px solid white;\n\t\t\tbackground: black;\n\t\t\theight: 1px;\n\t\t\twidth: 100%;\n\t\t\tposition: fixed;\n\t\t\tleft: 0;\n\t\t\tz-index: calc(infinity);\n\t\t}\n\t`;
+    classMaskGuide=`\n\t\t#${this.maskTopEltID},\n\t\t#${this.maskBottomEltID} {\n\t\t\t/* The masks are purely visual: they must never capture clicks or taps,\n\t\t\t   otherwise the page (and any modal dialog) becomes unusable. */\n\t\t\tpointer-events: none;\n\t\t\tbackground: rgba(0, 0, 0, 0.5) !important;\n\t\t\tposition: fixed;\n\t\t\tleft: 0;\n\t\t\tright: 0;\n\t\t\tz-index: calc(infinity);\n\t\t}\n\t\t#${this.maskTopEltID} {\n\t\t\ttop: 0;\n\t\t}\n\t\t#${this.maskBottomEltID} {\n\t\t\tbottom: 0;\n\t\t}\n\n\t\t#${this.closeTextID} {\n\t\t\tpointer-events: none;\n\t\t\tbackground: rgba(255, 255, 255, 0.4) !important;\n\t\t\tpadding: 0.25em 1em;\n\t\t\tposition: fixed;\n\t\t\tleft: 0;\n\t\t\tline-height: 2em;\n\t\t\ttransform: translate(0, -100%);\n\t\t\tz-index: calc(infinity);\n\t\t}\n\t`;
     classAlternatingLinesGuide=`\n\t${PAGE_P_MARKUP_SELECTOR} {\n\t\tbackground: repeating-linear-gradient(\n\t\t\tto bottom,\n\t\t\trgba(255, 255, 255, 0.4) 0 1lh,\n\t\t\trgba(0, 0, 0, 0.2) 1lh 2lh\n\t\t)\n\t}\n\t`;
     constructor() {
         if (readingGuideServiceIsInstantiated) {
@@ -4506,10 +6727,14 @@ class ReadingGuideService {
             const maskBottomElt = document.createElement("div");
             maskTopElt.setAttribute("id", `${this.maskTopEltID}`);
             maskBottomElt.setAttribute("id", `${this.maskBottomEltID}`);
+            const middle = window.innerHeight / 2;
+            maskTopElt.style.height = `${Math.max(0, middle - this.sizeGuide)}px`;
+            maskBottomElt.style.height = `${Math.max(0, window.innerHeight - middle - this.sizeGuide)}px`;
             document.body.insertBefore(maskTopElt, document.querySelector(APP_NAME));
             document.body.insertBefore(maskBottomElt, document.querySelector(APP_NAME));
         }
-        document.addEventListener("mousemove", this.handler);
+        document.addEventListener("pointermove", this.handler);
+        document.addEventListener("pointerdown", this.handler);
     };
     resetGuide=() => {
         this.guideType = "";
@@ -4518,7 +6743,8 @@ class ReadingGuideService {
         document.querySelector(`#${this.maskTopEltID}`)?.remove();
         document.querySelector(`#${this.maskBottomEltID}`)?.remove();
         document.querySelector(`#${this.closeTextID}`)?.remove();
-        document.removeEventListener("mousemove", this.handler);
+        document.removeEventListener("pointermove", this.handler);
+        document.removeEventListener("pointerdown", this.handler);
         this.removePagePMarkupElementsFlag();
     };
     setPagePMarkupElementsFlag=() => {
@@ -4539,15 +6765,28 @@ class ReadingGuideService {
     };
     createHandler=() => event => {
         switch (event.type) {
-          case "mousemove":
+          case "pointermove":
+          case "pointerdown":
+            const y = event.clientY;
             if (this.guideType === "rule") {
-                document.querySelector(`#${PREFIX}horizontal-guide-elt`).style.top = `${event.y + 2}px`;
+                const guide = document.querySelector(`#${this.horizontalGuideID}`);
+                if (guide) {
+                    guide.style.top = `${y + 2}px`;
+                }
             } else if (this.guideType === "mask") {
-                document.querySelector(`#${this.maskTopEltID}`).style.height = `${event.y - this.sizeGuide}px`;
-                document.querySelector(`#${this.maskBottomEltID}`).style.height = `${window.innerHeight - event.y - this.sizeGuide}px`;
-                document.querySelector(`#${this.closeTextID}`).style.top = `${event.y - this.sizeGuide}px`;
+                const maskTop = document.querySelector(`#${this.maskTopEltID}`);
+                const maskBottom = document.querySelector(`#${this.maskBottomEltID}`);
+                const closeText = document.querySelector(`#${this.closeTextID}`);
+                if (maskTop) {
+                    maskTop.style.height = `${Math.max(0, y - this.sizeGuide)}px`;
+                }
+                if (maskBottom) {
+                    maskBottom.style.height = `${Math.max(0, window.innerHeight - y - this.sizeGuide)}px`;
+                }
+                if (closeText) {
+                    closeText.style.top = `${y - this.sizeGuide}px`;
+                }
             }
-            event.stopPropagation();
             break;
         }
     };
@@ -4779,7 +7018,7 @@ let scrollTypeServiceIsInstantiated = false;
 
 class ScrollTypeService {
     btnState="";
-    scrollSteps=100;
+    scrollSteps=50;
     scrollTimer=50;
     scrollDelay=0;
     hoverTimeoutIds={};
@@ -5412,7 +7651,7 @@ Object.freeze(pauseServiceInstance);
 
 const template = document.createElement("template");
 
-template.innerHTML = `\n<div data-bs-theme="light" style="display:none">\n\t<button type="button" class="btn btn-icon btn-primary btn-lg sc-confort-plus" id="confort" data-i18n-title="mainButton">\n\t\t<span class="visually-hidden" data-i18n="mainButton"></span>\n\t\t<app-icon data-size="3em" data-name="Accessibility"></app-icon>\n\t\t<span id="pause-indicator" class="sc-confort-plus-pause-icon">\n\t\t\t<app-icon data-size="2em" data-name="Pause"></app-icon>\n\t\t</span>\n\t</button>\n\t<app-toolbar class="bg-body position-fixed top-0 end-0" id="${PREFIX}toolbar"></app-toolbar>\n</div>\n`;
+template.innerHTML = `\n<div data-bs-theme="light" style="display:none">\n\t<button type="button" class="btn btn-icon btn-primary btn-lg sc-confort-plus" id="confort" data-i18n-title="mainButton">\n\t\t<span class="visually-hidden" data-i18n="mainButton"></span>\n\t\t<app-icon data-size="3em" data-name="Accessibility"></app-icon>\n\t\t<span class="sc-confort-plus-move-arrows" aria-hidden="true">\n\t\t\t<svg class="sc-confort-plus-move-arrow sc-confort-plus-move-arrow--up" viewBox="0 0 20 14" focusable="false"><polygon points="10,1 19,13 1,13" fill="#000" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/></svg>\n\t\t\t<svg class="sc-confort-plus-move-arrow sc-confort-plus-move-arrow--down" viewBox="0 0 20 14" focusable="false"><polygon points="10,1 19,13 1,13" fill="#000" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/></svg>\n\t\t\t<svg class="sc-confort-plus-move-arrow sc-confort-plus-move-arrow--left" viewBox="0 0 20 14" focusable="false"><polygon points="10,1 19,13 1,13" fill="#000" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/></svg>\n\t\t\t<svg class="sc-confort-plus-move-arrow sc-confort-plus-move-arrow--right" viewBox="0 0 20 14" focusable="false"><polygon points="10,1 19,13 1,13" fill="#000" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/></svg>\n\t\t</span>\n\t\t<span id="pause-indicator" class="sc-confort-plus-pause-icon">\n\t\t\t<app-icon data-size="2em" data-name="Pause"></app-icon>\n\t\t</span>\n\t</button>\n\t<app-toolbar class="bg-body position-fixed top-0 end-0" id="${PREFIX}toolbar"></app-toolbar>\n</div>\n`;
 
 class AppComponent extends HTMLElement {
     confortPlusBtn=null;
@@ -5463,13 +7702,38 @@ class AppComponent extends HTMLElement {
         this.confortPlusBtn.addEventListener("click", this.handler);
         window.addEventListener("keydown", this.handleKeyDown);
         window.addEventListener("keyup", this.handleKeyUp);
+        this.shadowRoot?.addEventListener("keydown", this.handleToolbarTab);
     }
     disconnectedCallback() {
         this.confortPlusToolbar?.removeEventListener("closeEvent", this.handler);
         this.confortPlusBtn?.removeEventListener("click", this.handler);
         window.removeEventListener("keydown", this.handleKeyDown);
         window.removeEventListener("keyup", this.handleKeyUp);
+        this.shadowRoot?.removeEventListener("keydown", this.handleToolbarTab);
     }
+    handleToolbarTab=event => {
+        if (event.key !== "Tab" || this.confortPlusToolbar?.classList.contains("close")) {
+            return;
+        }
+        const focusables = this.getToolbarFocusables();
+        if (focusables.length === 0) {
+            return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const current = event.composedPath()[0];
+        if (!event.shiftKey && current === last) {
+            event.preventDefault();
+            first.focus();
+        } else if (event.shiftKey && current === first) {
+            event.preventDefault();
+            last.focus();
+        }
+    };
+    getToolbarFocusables=() => {
+        const elements = Array.from(this.confortPlusToolbar?.querySelectorAll(TOOLBAR_FOCUSABLE_SELECTOR) ?? []);
+        return elements.filter((element => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length > 0));
+    };
     handleKeyDown=event => {
         this.pressedKeys.add(event.key);
         if (event.shiftKey && this.pressedKeys.has("R") && this.pressedKeys.has("A") && this.pressedKeys.has("Z")) {
@@ -5511,9 +7775,19 @@ class AppComponent extends HTMLElement {
         dragDropServiceInstance.disable();
         this.setContainerButtonsPosition(BTN_RIGHT_POS_OPEN);
         this.confortPlusToolbar.classList.remove("close");
+        this.closeBtn = this?.shadowRoot?.getElementById("close-toolbar");
         this.confortPlusBtn.classList.add("d-none");
-        this.closeBtn?.focus();
+        this.focusCloseBtn();
         localStorageServiceInstance.setItem("is-opened", "true");
+    };
+    focusCloseBtn=() => {
+        [ 0, 120, 350 ].forEach((delay => {
+            setTimeout((() => {
+                if (this.shadowRoot?.activeElement !== this.closeBtn) {
+                    this.closeBtn?.focus();
+                }
+            }), delay);
+        }));
     };
     hideToolbar=() => {
         this.setContainerButtonsPosition(BTN_RIGHT_POS_DEFAULT);
@@ -5574,7 +7848,10 @@ class AbstractSetting extends HTMLElement {
     }
     attributeChangedCallback(name, oldValue, newValue) {
         if ("data-values" === name) {
-            this.activesValues = JSON.parse(newValue);
+            this.activesValues = safeJsonParse(newValue);
+            if (!this.activesValues) {
+                return;
+            }
             this.setSettingBtn(this.activesValues);
             if (this.callback) {
                 this.callback(this.activesValues?.values.split(",")[this.activesValues?.valueSelected]);
@@ -5816,7 +8093,7 @@ tmplMagnifier.innerHTML = `\n<div class="d-flex align-items-center gap-2 h-100">
 
 class MagnifierComponent extends AbstractSetting {
     activesValues={
-        values: "noModifications,zoom2,zoom5",
+        values: DEFAULT_VALUE + ",mouse_x2,focus_x5",
         valueSelected: 0
     };
     constructor() {
@@ -6207,10 +8484,10 @@ class BtnSettingComponent extends HTMLElement {
                 const currentIndex = this.index + 1;
                 content = i18nServiceInstance.getMessage("multiclic", [ currentValueLabel, String(currentIndex), String(settingsNumber), nextValueLabel, String(nextValueIndex + 1) ]);
             }
-            const labelParts = content.split(" — ");
+            const labelParts = content?.split(" — ") ?? [];
             const tooltipValue = this.querySelector(".sc-btn-setting__tooltip-value");
-            tooltipValue.innerHTML = labelParts && labelParts.length > 1 ? `<span class="fw-bold">${labelParts[0]}</span>` : content;
-            this.btnLabel.innerHTML = content;
+            tooltipValue.innerHTML = labelParts.length > 1 ? `<span class="fw-bold">${labelParts[0]}</span>` : content ?? "";
+            this.btnLabel.innerHTML = content ?? "";
         }
     };
     setIndex=index => {
@@ -6288,7 +8565,7 @@ class BtnSettingComponent extends HTMLElement {
     checkForPendingTooltip=() => {
         localStorageServiceInstance.getItem("new-value-added-tooltip").then((result => {
             if (result) {
-                const notification = JSON.parse(result);
+                const notification = safeJsonParse(result);
                 if (stringServiceInstance.normalizeSettingCamelCase(notification.setting) === this.name) {
                     this.showNewValueTooltip(notification.value);
                     localStorageServiceInstance.removeItem("new-value-added-tooltip");
@@ -6417,10 +8694,14 @@ class HeaderComponent extends HTMLElement {
         this.closeBtn?.dispatchEvent(clickCloseEvent);
     };
     prevButtonEvent=() => {
+        const previousRoute = routeServiceInstance.historyRoute[routeServiceInstance.historyRoute.length - 1];
+        if (!previousRoute) {
+            return;
+        }
         let clickEvent = new CustomEvent("changeRoute", {
             bubbles: true,
             detail: {
-                route: routeServiceInstance.historyRoute[routeServiceInstance.historyRoute.length - 1]
+                route: previousRoute
             }
         });
         this.prevBtn?.dispatchEvent(clickEvent);
@@ -6852,7 +9133,7 @@ class ColorProfileRuleComponent extends HTMLElement {
     }
     attributeChangedCallback(name, oldValue, newValue) {
         if (name === "data-rule" && newValue) {
-            this.rule = JSON.parse(newValue);
+            this.rule = safeJsonParse(newValue);
         }
         this.renderRule();
     }
@@ -7263,10 +9544,16 @@ class SelectEditValueComponent extends HTMLElement {
             switch (event.currentTarget) {
               case this.btnPrevValue:
                 this.moveEditValue(this.currentIndex - 1);
+                if (this.btnPrevValue?.disabled) {
+                    this.btnNextValue?.focus();
+                }
                 break;
 
               case this.btnNextValue:
                 this.moveEditValue(this.currentIndex + 1);
+                if (this.btnNextValue?.disabled) {
+                    this.btnPrevValue?.focus();
+                }
                 break;
             }
         }
@@ -7318,8 +9605,12 @@ class SelectModeComponent extends HTMLElement {
         this.descriptionElement = this.querySelector("label > span");
         this.inputElement.id = stringServiceInstance.normalizeID(this.label);
         this.inputElement.value = this.label;
+        this.inputElement.name = `modes-${stringServiceInstance.normalizeID(this.label)}`;
         this.inputElement.checked = this.checked;
         this.inputElement.disabled = this.disabled;
+        this.inputElement.tabIndex = this.disabled ? -1 : 0;
+        this.submitBtnElement.disabled = this.disabled;
+        this.inputElement?.addEventListener("keydown", this.handleKey);
         this.submitBtnElement.innerText = i18nServiceInstance.getMessage(this.active ? "resetThisMode" : "validateThisMode");
         this.submitBtnElement.title = this.active ? i18nServiceInstance.getMessage("resetThisModeTitle") : "";
         this.labelElement?.setAttribute("for", stringServiceInstance.normalizeID(this.label));
@@ -7330,6 +9621,19 @@ class SelectModeComponent extends HTMLElement {
             this.setActiveState();
         }
     }
+    disconnectedCallback() {
+        this.inputElement?.removeEventListener("keydown", this.handleKey);
+    }
+    handleKey=event => {
+        if (event.key !== "Enter" || this.disabled) {
+            return;
+        }
+        event.preventDefault();
+        this.inputElement.checked = true;
+        this.inputElement?.dispatchEvent(new Event("change", {
+            bubbles: true
+        }));
+    };
     setActiveState=() => {
         let span = document.createElement("span");
         span.classList.add("fs-5", "text");
@@ -7989,12 +10293,16 @@ customElements.define("app-edit-link-style", EditLinkStyleComponent);
 
 const editMagnifierLayout = document.createElement("template");
 
-editMagnifierLayout.innerHTML = `\n\t<form>\n\t\t<app-select-edit-value data-name="magnifier"></app-select-edit-value>\n\t</form>\n`;
+editMagnifierLayout.innerHTML = `\n\t<form class="d-flex flex-column gap-4 text-center">\n\t\t<app-select-edit-value id="${PREFIX}select-magnifier-type" data-name="magnifierType" data-label="true"></app-select-edit-value>\n\t\t<app-select-edit-value id="${PREFIX}select-magnifier-level" data-name="magnifierLevel" data-label="true"></app-select-edit-value>\n\t</form>\n`;
 
 class EditMagnifierComponent extends HTMLElement {
-    selectMagnifierElement=null;
+    selectTypeElement=null;
+    selectLevelElement=null;
     settingValues=null;
-    magnifierValues=[ DEFAULT_VALUE, "zoom2", "zoom5", "zoom10", "zoom15" ];
+    typeValue="none";
+    levelValue=2;
+    ready=false;
+    magnifierTypes=[ "none", MAGNIFIER_MOUSE, MAGNIFIER_FOCUS, MAGNIFIER_SCREEN ];
     handler;
     constructor() {
         super();
@@ -8002,29 +10310,67 @@ class EditMagnifierComponent extends HTMLElement {
         this.handler = this.createHandler();
     }
     connectedCallback() {
-        this.selectMagnifierElement = this.querySelector("app-select-edit-value");
-        this.selectMagnifierElement.addEventListener("editSettingMagnifier", this.handler);
-        this.selectMagnifierElement.setAttribute("data-setting-values", this.magnifierValues.join(","));
-        this.querySelector("form").addEventListener("change", this.handler);
+        this.selectTypeElement = this.querySelector(`#${PREFIX}select-magnifier-type`);
+        this.selectLevelElement = this.querySelector(`#${PREFIX}select-magnifier-level`);
+        this.selectTypeElement.addEventListener("editSettingMagnifierType", this.handler);
+        this.selectLevelElement.addEventListener("editSettingMagnifierLevel", this.handler);
+        this.selectTypeElement.setAttribute("data-setting-values", this.magnifierTypes.join(","));
         modeOfUseServiceInstance.getSetting("magnifier").then((result => {
-            this.settingValues = result.values.split(",");
-            const currentIndex = this.magnifierValues.findIndex((i => i === this.settingValues[result.valueSelected]));
-            this.selectMagnifierElement.setAttribute("data-index", currentIndex.toString());
+            this.settingValues = result?.values?.split(",") ?? [];
+            const currentValue = this.settingValues[result?.valueSelected];
+            const parsed = magnifierServiceInstance.parseValue(currentValue);
+            this.typeValue = parsed ? parsed.type : "none";
+            this.levelValue = parsed ? parsed.level : MAGNIFIER_RANGES[MAGNIFIER_MOUSE].min;
+            this.setLevelValues();
+            this.selectTypeElement.setAttribute("data-index", this.magnifierTypes.indexOf(this.typeValue).toString());
+            this.ready = true;
         }));
     }
-    setMagnifier=value => {
-        let newSettingIndex = this.settingValues.indexOf(value);
+    levelsForType=type => {
+        const range = MAGNIFIER_RANGES[type] ?? MAGNIFIER_RANGES[MAGNIFIER_MOUSE];
+        const levels = [];
+        for (let level = range.min; level <= range.max; level++) {
+            levels.push(`x${level}`);
+        }
+        return levels;
+    };
+    setLevelValues=() => {
+        if (this.typeValue === "none") {
+            this.selectLevelElement.style.display = "none";
+            return;
+        }
+        this.selectLevelElement.style.display = "";
+        const levels = this.levelsForType(this.typeValue);
+        const clamped = magnifierServiceInstance.clampLevel(this.typeValue, this.levelValue);
+        this.levelValue = clamped;
+        this.selectLevelElement.setAttribute("data-setting-values", levels.join(","));
+        this.selectLevelElement.moveEditValue(levels.indexOf(`x${clamped}`));
+    };
+    setMagnifier=() => {
+        const value = this.typeValue === "none" ? DEFAULT_VALUE : `${this.typeValue}_x${this.levelValue}`;
+        const newSettingIndex = this.settingValues.indexOf(value);
         if (newSettingIndex !== -1) {
             modeOfUseServiceInstance.setSettingValue("magnifier", newSettingIndex, true);
         } else {
-            modeOfUseServiceInstance.addSettingCustomValue("magnifier", 3, value);
+            modeOfUseServiceInstance.addSettingCustomValue("magnifier", 3, value).then((() => magnifierServiceInstance.notifyCustomValue(this.typeValue, this.levelValue)));
         }
         magnifierServiceInstance.setMagnifier(value);
     };
     createHandler=() => event => {
         switch (event.type) {
-          case "editSettingMagnifier":
-            this.setMagnifier(event.detail.newValue);
+          case "editSettingMagnifierType":
+            this.typeValue = event.detail.newValue;
+            this.setLevelValues();
+            if (this.ready) {
+                this.setMagnifier();
+            }
+            break;
+
+          case "editSettingMagnifierLevel":
+            this.levelValue = Number(event.detail.newValue?.replace(/\D/g, ""));
+            if (this.ready) {
+                this.setMagnifier();
+            }
             break;
         }
     };
@@ -8148,12 +10494,16 @@ customElements.define("app-edit-navigation-auto", EditNavigationAutoComponent);
 
 const editReadAloudLayout = document.createElement("template");
 
-editReadAloudLayout.innerHTML = `\n\t<form>\n\t\t<app-select-edit-value data-name="readAloud"></app-select-edit-value>\n\t</form>\n`;
+editReadAloudLayout.innerHTML = `\n\t<form>\n\t\t<p class="fs-5 fw-bold mb-0" data-i18n="readAloud_scope_label"></p>\n\t\t<app-select-edit-value data-name="readAloud"></app-select-edit-value>\n\n\t\t<div id="${PREFIX}read-aloud-duration" class="mt-3">\n\t\t\t<p class="fs-5 fw-bold mb-0" data-i18n="readAloud_duration_label"></p>\n\t\t\t<app-select-edit-value data-name="readAloudDuration"></app-select-edit-value>\n\t\t</div>\n\t</form>\n`;
 
 class EditReadAloudComponent extends HTMLElement {
     selectReadAloudElement=null;
+    selectDurationElement=null;
+    durationContainer=null;
     settingValues=null;
+    durationValues=null;
     readAloudValues=[ DEFAULT_VALUE, "word", "sentence", "paragraph", "all" ];
+    readAloudDurationValues=[ "onDemand", "always" ];
     handler;
     constructor() {
         super();
@@ -8161,15 +10511,28 @@ class EditReadAloudComponent extends HTMLElement {
         this.handler = this.createHandler();
     }
     connectedCallback() {
-        this.selectReadAloudElement = this.querySelector("app-select-edit-value");
+        this.selectReadAloudElement = this.querySelector('app-select-edit-value[data-name="readAloud"]');
+        this.selectDurationElement = this.querySelector('app-select-edit-value[data-name="readAloudDuration"]');
+        this.durationContainer = this.querySelector(`#${PREFIX}read-aloud-duration`);
         this.selectReadAloudElement.addEventListener("editSettingReadAloud", this.handler);
+        this.selectDurationElement.addEventListener("editSettingReadAloudDuration", this.handler);
         this.selectReadAloudElement.setAttribute("data-setting-values", this.readAloudValues.join(","));
+        this.selectDurationElement.setAttribute("data-setting-values", this.readAloudDurationValues.join(","));
         modeOfUseServiceInstance.getSetting("readAloud").then((result => {
             this.settingValues = result.values.split(",");
             const currentIndex = this.readAloudValues.findIndex((i => i === this.settingValues[result.valueSelected]));
             this.selectReadAloudElement.setAttribute("data-index", currentIndex.toString());
+            this.toggleDuration(this.settingValues[result.valueSelected]);
+        }));
+        modeOfUseServiceInstance.getSetting("readAloudDuration").then((result => {
+            this.durationValues = result?.values?.split(",") || this.readAloudDurationValues;
+            const currentIndex = Math.max(0, this.readAloudDurationValues.indexOf(this.durationValues[result?.valueSelected ?? 0]));
+            this.selectDurationElement.setAttribute("data-index", currentIndex.toString());
         }));
     }
+    toggleDuration=value => {
+        this.durationContainer?.classList.toggle("d-none", !value || value === DEFAULT_VALUE);
+    };
     setReadAloud=value => {
         let newSettingIndex = this.settingValues.indexOf(value);
         if (newSettingIndex !== -1) {
@@ -8177,12 +10540,24 @@ class EditReadAloudComponent extends HTMLElement {
         } else {
             modeOfUseServiceInstance.addSettingCustomValue("readAloud", 3, value);
         }
+        this.toggleDuration(value);
         readAloudServiceInstance.setReadAloud(value);
+    };
+    setDuration=value => {
+        const newSettingIndex = (this.durationValues || this.readAloudDurationValues).indexOf(value);
+        if (newSettingIndex !== -1) {
+            modeOfUseServiceInstance.setSettingValue("readAloudDuration", newSettingIndex);
+        }
+        readAloudServiceInstance.setDuration(value);
     };
     createHandler=() => event => {
         switch (event.type) {
           case "editSettingReadAloud":
             this.setReadAloud(event.detail.newValue);
+            break;
+
+          case "editSettingReadAloudDuration":
+            this.setDuration(event.detail.newValue);
             break;
         }
     };
@@ -8591,11 +10966,19 @@ class HomeComponent extends HTMLElement {
     }
     attributeChangedCallback(name, oldValue, newValue) {
         if ("data-modes" === name) {
-            let selectedMode = modeOfUseServiceInstance.getSelectedMode(JSON.parse(newValue));
-            let selectedModeName = Object.entries(JSON.parse(selectedMode))[0][0];
+            const modes = safeJsonParse(newValue);
+            if (!modes) {
+                return;
+            }
+            let selectedMode = modeOfUseServiceInstance.getSelectedMode(modes);
+            const parsedMode = safeJsonParse(selectedMode);
+            if (!parsedMode) {
+                return;
+            }
+            let selectedModeName = Object.entries(parsedMode)[0][0];
             this.modeName.innerText = i18nServiceInstance.getMessage(`${selectedModeName}Name`);
             this.modeIcon?.setAttribute("data-name", selectedModeName);
-            this.currentModeSettings = JSON.stringify(Object.entries(JSON.parse(selectedMode))[0][1]);
+            this.currentModeSettings = JSON.stringify(Object.entries(parsedMode)[0][1]);
             this.currentMode.setAttribute("data-settings", this.currentModeSettings);
             localStorageServiceInstance.getItem("is-paused").then((isPaused => {
                 if (isPaused) {
@@ -8703,7 +11086,11 @@ class ModeComponent extends HTMLElement {
     }
     attributeChangedCallback(name, oldValue, newValue) {
         if ("data-settings" === name && newValue) {
-            this.displaySettings(JSON.parse(newValue));
+            const settings = safeJsonParse(newValue);
+            if (!settings) {
+                return;
+            }
+            this.displaySettings(settings);
         }
         if ("data-pause" === name) {
             this.disableSettings(newValue === "true");
@@ -8759,13 +11146,19 @@ class ModesComponent extends HTMLElement {
         this.selectModeForm = this.querySelector("form");
         this.selectModeZone = this.querySelector("#select-mode-zone");
         this.selectModeForm?.addEventListener("submit", this.handler);
+        this.selectModeZone?.addEventListener("change", this.handler);
     }
     disconnectedCallback() {
         this.selectModeForm?.removeEventListener("submit", this.handler);
+        this.selectModeZone?.removeEventListener("change", this.handler);
     }
     attributeChangedCallback(name, oldValue, newValue) {
         if ("data-modes" === name) {
-            this.displayListMode(JSON.parse(newValue));
+            const modes = safeJsonParse(newValue);
+            if (!modes?.modes) {
+                return;
+            }
+            this.displayListMode(modes);
         }
     }
     displayListMode=json => {
@@ -8780,13 +11173,28 @@ class ModesComponent extends HTMLElement {
             radioModeList = radioModeList + radioMode;
         }));
         this.selectModeZone.innerHTML = radioModeList;
+        setTimeout((() => this.querySelector("input:checked")?.focus()));
     };
     createHandler=() => event => {
         switch (event.type) {
           case "submit":
             this.selectModeFormEvent(event);
             break;
+
+          case "change":
+            this.keepSingleChoice(event.target);
+            break;
         }
+    };
+    keepSingleChoice=input => {
+        if (!input?.checked) {
+            return;
+        }
+        this.selectModeZone?.querySelectorAll('input[type="radio"]').forEach((other => {
+            if (other !== input) {
+                other.checked = false;
+            }
+        }));
     };
     selectModeFormEvent=event => {
         event.preventDefault();
@@ -8835,18 +11243,26 @@ class SettingsComponent extends HTMLElement {
     }
     attributeChangedCallback(name, oldValue, newValue) {
         if ("data-modes" === name) {
+            const modes = safeJsonParse(newValue);
+            if (!modes) {
+                return;
+            }
             this.openOrHideCategories(newValue);
-            this.selectedMode = JSON.parse(newValue).selectedMode;
-            let mode = modeOfUseServiceInstance.getSelectedMode(JSON.parse(newValue));
+            this.selectedMode = modes.selectedMode;
+            let mode = modeOfUseServiceInstance.getSelectedMode(modes);
+            const parsedMode = safeJsonParse(mode);
+            if (!parsedMode) {
+                return;
+            }
             let elements = this.querySelectorAll(".c-settings__category");
-            const settings = Object.entries(JSON.parse(mode))[0][1];
+            const settings = Object.entries(parsedMode)[0][1];
             elements.forEach((element => {
                 element.setAttribute("data-settings", JSON.stringify(settings));
             }));
         }
     }
     openOrHideCategories=mode => {
-        categoriesServiceInstance.openMainCategory(JSON.parse(mode).selectedMode).then((result => {
+        categoriesServiceInstance.openMainCategory(safeJsonParse(mode)?.selectedMode).then((result => {
             result.forEach((accordion => {
                 this.querySelector(accordion.name).setAttribute("data-open", (!accordion.open).toString());
             }));
@@ -8910,10 +11326,13 @@ class AbstractCategory extends HTMLElement {
     }
     attributeChangedCallback(name, oldValue, newValue) {
         if ("data-settings" === name) {
-            this.displaySettings(JSON.parse(newValue));
+            const settings = safeJsonParse(newValue);
+            if (settings) {
+                this.displaySettings(settings);
+            }
         }
         if ("data-open" === name) {
-            this.addAriaAndCollapsedClass(this._triggerArray, JSON.parse(newValue));
+            this.addAriaAndCollapsedClass(this._triggerArray, safeJsonParse(newValue, false));
         }
     }
     addAriaAndCollapsedClass=(triggerArray, isOpen) => {
@@ -9089,6 +11508,9 @@ class ToolbarComponent extends HTMLElement {
         }
     };
     setCurrentPage=page => {
+        if (!page || !this.json) {
+            return;
+        }
         setTimeout((() => {
             let currentPage = this.querySelector(`app-${page}`);
             if (currentPage) {
@@ -9117,6 +11539,8 @@ class ToolbarComponent extends HTMLElement {
     };
     changeRouteEvent=event => {
         let newRoute = event.detail.route;
+        const previousRoute = routeServiceInstance.currentRoute;
+        const previousSetting = this.querySelector(`app-${PAGE_EDIT_SETTING}`)?.getAttribute("data-setting");
         this.header?.focus();
         if (event.detail.mode) {
             this.json.selectedMode = event.detail.mode;
@@ -9128,9 +11552,36 @@ class ToolbarComponent extends HTMLElement {
             const editSettingElement = this.querySelector(`app-${PAGE_EDIT_SETTING}`);
             editSettingElement?.setAttribute("data-setting", event.detail.setting);
         }
+        if (newRoute === PAGE_SETTINGS && previousRoute === PAGE_EDIT_SETTING) {
+            this.restoreSettingFocus(previousSetting);
+        }
+    };
+    restoreSettingFocus=setting => {
+        if (!setting) {
+            return;
+        }
+        setTimeout((() => {
+            const settingElement = this.querySelector(`app-btn-setting[data-name="${setting}"]`);
+            const button = settingElement?.querySelector("button");
+            if (!button) {
+                return;
+            }
+            if (button.getClientRects().length === 0) {
+                settingElement.closest(".accordion-item")?.querySelector("button.accordion-button")?.click();
+            }
+            setTimeout((() => {
+                button.focus();
+                button.scrollIntoView({
+                    block: "center"
+                });
+            }), 50);
+        }));
     };
     storageEvent=() => {
         localStorageServiceInstance.getItem(JSON_NAME).then((result => {
+            if (!result || Object.keys(result).length === 0) {
+                return;
+            }
             this.json = result;
             this.setCurrentPage(routeServiceInstance.currentRoute);
         }));
@@ -9144,3 +11595,14 @@ customElements.define("app-toolbar", ToolbarComponent);
 const appRootElt = document.createElement(APP_NAME);
 
 document.body.prepend(appRootElt);
+
+window.cplus = {
+    readAloud: readAloudServiceInstance,
+    colorContrast: colorContrastServiceInstance,
+    clickFacilite: clickFaciliteServiceInstance,
+    clearlyLinks: clearlyLinksServiceInstance,
+    magnifier: magnifierServiceInstance,
+    dragDrop: dragDropServiceInstance,
+    route: routeServiceInstance,
+    storage: localStorageServiceInstance
+};

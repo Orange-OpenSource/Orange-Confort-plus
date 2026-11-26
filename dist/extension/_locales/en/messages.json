@@ -514,22 +514,10 @@
 		"message": "Magnifier"
 	},
 	"setting_magnifier_instruction": {
-		"message": "To zoom in temporarily."
+		"message": "To magnify an area, the focused element or the whole screen."
 	},
 	"magnifier_noModifications": {
 		"message": "no magnifier"
-	},
-	"magnifier_zoom2": {
-		"message": "×2"
-	},
-	"magnifier_zoom5": {
-		"message": "×5"
-	},
-	"magnifier_zoom10": {
-		"message": "×10"
-	},
-	"magnifier_zoom15": {
-		"message": "×15"
 	},
 	"setting_readAloud": {
 		"message": "Read aloud"
@@ -538,7 +526,7 @@
 		"message": "To have text read aloud on request."
 	},
 	"readAloud_tooltip": {
-		"message": "Click to vocalize, press Esc or right_click to stop."
+		"message": "Click to read aloud,\npress Esc or right-click to stop."
 	},
 	"readAloud_noModifications": {
 		"message": "no vocalization"
@@ -1213,5 +1201,196 @@
 	},
 	"lightBgColor": {
 		"message": "Color (light background)"
+	},
+	"readAloud_scope_word": {
+		"message": "Word"
+	},
+	"readAloud_scope_sentence": {
+		"message": "Sentence"
+	},
+	"readAloud_scope_paragraph": {
+		"message": "Paragraph"
+	},
+	"readAloud_scope_all": {
+		"message": "Whole page"
+	},
+	"readAloud_noDescription": {
+		"message": "no description"
+	},
+	"readAloud_tooltip_mobile": {
+		"message": "Tap to vocalize, tap an empty area to stop, tap again to activate"
+	},
+	"mouse": {
+		"message": "mouse magnifier"
+	},
+	"focus": {
+		"message": "focus magnifier"
+	},
+	"screen": {
+		"message": "full-screen magnifier"
+	},
+	"magnifier_values": {
+		"message": "$TYPE$ $LEVEL$",
+		"placeholders": {
+			"type": {
+				"content": "$1"
+			},
+			"level": {
+				"content": "$2"
+			}
+		}
+	},
+	"magnifierType_label": {
+		"message": "Magnifier type"
+	},
+	"magnifierLevel_label": {
+		"message": "Zoom level"
+	},
+	"magnifierType_none": {
+		"message": "no magnifier"
+	},
+	"magnifierType_mouse": {
+		"message": "mouse magnifier"
+	},
+	"magnifierType_focus": {
+		"message": "focus magnifier"
+	},
+	"magnifierType_screen": {
+		"message": "full-screen magnifier"
+	},
+	"x2": {
+		"message": "×2"
+	},
+	"magnifierLevel_x2": {
+		"message": "×2"
+	},
+	"x3": {
+		"message": "×3"
+	},
+	"magnifierLevel_x3": {
+		"message": "×3"
+	},
+	"x4": {
+		"message": "×4"
+	},
+	"magnifierLevel_x4": {
+		"message": "×4"
+	},
+	"x5": {
+		"message": "×5"
+	},
+	"magnifierLevel_x5": {
+		"message": "×5"
+	},
+	"x6": {
+		"message": "×6"
+	},
+	"magnifierLevel_x6": {
+		"message": "×6"
+	},
+	"x7": {
+		"message": "×7"
+	},
+	"magnifierLevel_x7": {
+		"message": "×7"
+	},
+	"x8": {
+		"message": "×8"
+	},
+	"magnifierLevel_x8": {
+		"message": "×8"
+	},
+	"x9": {
+		"message": "×9"
+	},
+	"magnifierLevel_x9": {
+		"message": "×9"
+	},
+	"x10": {
+		"message": "×10"
+	},
+	"magnifierLevel_x10": {
+		"message": "×10"
+	},
+	"x11": {
+		"message": "×11"
+	},
+	"magnifierLevel_x11": {
+		"message": "×11"
+	},
+	"x12": {
+		"message": "×12"
+	},
+	"magnifierLevel_x12": {
+		"message": "×12"
+	},
+	"x13": {
+		"message": "×13"
+	},
+	"magnifierLevel_x13": {
+		"message": "×13"
+	},
+	"x14": {
+		"message": "×14"
+	},
+	"magnifierLevel_x14": {
+		"message": "×14"
+	},
+	"x15": {
+		"message": "×15"
+	},
+	"magnifierLevel_x15": {
+		"message": "×15"
+	},
+	"x16": {
+		"message": "×16"
+	},
+	"magnifierLevel_x16": {
+		"message": "×16"
+	},
+	"x17": {
+		"message": "×17"
+	},
+	"magnifierLevel_x17": {
+		"message": "×17"
+	},
+	"x18": {
+		"message": "×18"
+	},
+	"magnifierLevel_x18": {
+		"message": "×18"
+	},
+	"x19": {
+		"message": "×19"
+	},
+	"magnifierLevel_x19": {
+		"message": "×19"
+	},
+	"x20": {
+		"message": "×20"
+	},
+	"magnifierLevel_x20": {
+		"message": "×20"
+	},
+	"magnifier_shortcut": {
+		"message": "Magnifier: Ctrl + Shift + Z to turn on or off."
+	},
+	"magnifier_hint_focus": {
+		"message": "Move around with\nthe Tab key\nand Shift+Tab"
+	},
+	"magnifier_hint_screen": {
+		"message": "Move around with\nthe mouse or\nthe Arrow keys"
+	},
+	"readAloud_scope_label": {
+		"message": "Scope:"
+	},
+	"readAloud_duration_label": {
+		"message": "Duration:"
+	},
+	"readAloudDuration_onDemand": {
+		"message": "On request (Click, Enter)"
+	},
+	"readAloudDuration_always": {
+		"message": "Every time (Click, Tab)"
 	}
 }

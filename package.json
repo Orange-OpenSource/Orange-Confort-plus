@@ -1,7 +1,7 @@
 {
 	"name": "orange-confort-plus",
 	"description": "Enhance user experience on web sites",
-	"version": "5.4.0",
+	"version": "5.5.1",
 	"homepage": "https://confort-plus.orange.com/",
 	"author": "Orange SA",
 	"config": {
@@ -88,7 +88,14 @@
 		"preload:firefox": "npm run mv:manifest:firefox",
 		"load:firefox": "cross-env-shell web-ext run --source-dir ./dist/extension --start-url=$npm_package_config_page --browser-console",
 		"preload:chrome": "npm run mv:manifest:chrome",
-		"load:chrome": "cross-env-shell web-ext run --source-dir ./dist/extension --start-url=$npm_package_config_page --target chromium --devtools"
+		"load:chrome": "cross-env-shell web-ext run --source-dir ./dist/extension --start-url=$npm_package_config_page --target chromium --devtools",
+		"package:android": "npm run build && npm run zip:android",
+		"zip:android": "npm run mv:manifest:firefox && web-ext build -s dist/extension -a ./ -n orange-confort-plus-$npm_package_version-android.xpi --overwrite-dest",
+		"zip:firefox-pc": "npm run mv:manifest:firefox && web-ext build -s dist/extension -a ./ -n orange-confort-plus-$npm_package_version-firefox.xpi --overwrite-dest",
+		"zip:chrome-edge": "npm run mv:manifest:chrome && web-ext build -s dist/extension -a ./ -n orange-confort-plus-$npm_package_version-chrome-edge.zip --overwrite-dest",
+		"package:all": "npm run build && npm run zip:android && npm run zip:firefox-pc && npm run zip:chrome-edge",
+		"run:android": "npm run mv:manifest:firefox && web-ext run -t firefox-android --firefox-apk org.mozilla.fenix --source-dir ./dist/extension",
+		"sign:android": "npm run mv:manifest:firefox && web-ext sign -s dist/extension --channel=unlisted"
 	},
 	"devDependencies": {
 		"@types/chrome": "^0.0.270",

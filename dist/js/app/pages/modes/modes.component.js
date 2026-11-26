@@ -23,13 +23,19 @@ class ModesComponent extends HTMLElement {
         this.selectModeForm = this.querySelector('form');
         this.selectModeZone = this.querySelector('#select-mode-zone');
         this.selectModeForm?.addEventListener('submit', this.handler);
+        this.selectModeZone?.addEventListener('change', this.handler);
     }
     disconnectedCallback() {
         this.selectModeForm?.removeEventListener('submit', this.handler);
+        this.selectModeZone?.removeEventListener('change', this.handler);
     }
     attributeChangedCallback(name, oldValue, newValue) {
         if ('data-modes' === name) {
-            this.displayListMode(JSON.parse(newValue));
+            const modes = safeJsonParse(newValue);
+            if (!modes?.modes) {
+                return;
+            }
+            this.displayListMode(modes);
         }
     }
     displayListMode = (json) => {
@@ -44,6 +50,8 @@ class ModesComponent extends HTMLElement {
             radioModeList = radioModeList + radioMode;
         });
         this.selectModeZone.innerHTML = radioModeList;
+        /* A l'arrivee, le focus est pose sur le mode deplie (celui en cours ou le mode par defaut) */
+        setTimeout(() => this.querySelector('input:checked')?.focus());
     };
     createHandler = () => {
         return (event) => {
@@ -51,8 +59,22 @@ class ModesComponent extends HTMLElement {
                 case 'submit':
                     this.selectModeFormEvent(event);
                     break;
+                case 'change':
+                    this.keepSingleChoice(event.target);
+                    break;
             }
         };
+    };
+    /* Un seul mode coche a la fois, les modes n'etant plus regroupes par un nom commun */
+    keepSingleChoice = (input) => {
+        if (!input?.checked) {
+            return;
+        }
+        this.selectModeZone?.querySelectorAll('input[type="radio"]').forEach((other) => {
+            if (other !== input) {
+                other.checked = false;
+            }
+        });
     };
     selectModeFormEvent = (event) => {
         event.preventDefault();

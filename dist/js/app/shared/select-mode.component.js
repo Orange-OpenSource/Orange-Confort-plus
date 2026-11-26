@@ -41,8 +41,16 @@ class SelectModeComponent extends HTMLElement {
         this.descriptionElement = this.querySelector('label > span');
         this.inputElement.id = stringServiceInstance.normalizeID(this.label);
         this.inputElement.value = this.label;
+        /* Un nom propre a chaque mode : dans un groupe de boutons radio, seul le mode coche serait
+           atteignable a la tabulation. L'exclusivite est retablie par la page des modes d'usage. */
+        this.inputElement.name = `modes-${stringServiceInstance.normalizeID(this.label)}`;
         this.inputElement.checked = this.checked;
         this.inputElement.disabled = this.disabled;
+        /* Chaque mode selectionnable est atteignable a la tabulation (et non le seul mode coche,
+           comportement habituel d'un groupe de boutons radio). */
+        this.inputElement.tabIndex = this.disabled ? -1 : 0;
+        this.submitBtnElement.disabled = this.disabled;
+        this.inputElement?.addEventListener('keydown', this.handleKey);
         this.submitBtnElement.innerText = i18nServiceInstance.getMessage(this.active ? 'resetThisMode' : 'validateThisMode');
         this.submitBtnElement.title = this.active ? i18nServiceInstance.getMessage('resetThisModeTitle') : '';
         this.labelElement?.setAttribute('for', stringServiceInstance.normalizeID(this.label));
@@ -53,6 +61,18 @@ class SelectModeComponent extends HTMLElement {
             this.setActiveState();
         }
     }
+    disconnectedCallback() {
+        this.inputElement?.removeEventListener('keydown', this.handleKey);
+    }
+    /* Entree deplie le mode focalise, sans valider le formulaire */
+    handleKey = (event) => {
+        if (event.key !== 'Enter' || this.disabled) {
+            return;
+        }
+        event.preventDefault();
+        this.inputElement.checked = true;
+        this.inputElement?.dispatchEvent(new Event('change', { bubbles: true }));
+    };
     setActiveState = () => {
         let span = document.createElement('span');
         span.classList.add('fs-5', 'text');

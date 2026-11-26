@@ -514,22 +514,10 @@
 		"message": "Lupa"
 	},
 	"setting_magnifier_instruction": {
-		"message": "Aby powiększyć punktowo"
+		"message": "Aby powiększyć obszar, element z fokusem lub cały ekran."
 	},
 	"magnifier_noModifications": {
 		"message": "bez lupy"
-	},
-	"magnifier_zoom2": {
-		"message": "×2"
-	},
-	"magnifier_zoom5": {
-		"message": "×5"
-	},
-	"magnifier_zoom10": {
-		"message": "×10"
-	},
-	"magnifier_zoom15": {
-		"message": "×15"
 	},
 	"setting_readAloud": {
 		"message": "Czytać na głos"
@@ -538,7 +526,7 @@
 		"message": "Aby przeczytać tekst na żądanie"
 	},
 	"readAloud_tooltip": {
-		"message": "Kliknij, aby zwerbalizować, naciśnij Escape lub kliknij prawym przyciskiem myszy, aby zatrzymać werbalizację."
+		"message": "Kliknij, aby odczytać,\nnaciśnij Esc lub kliknij prawym przyciskiem, aby zatrzymać."
 	},
 	"readAloud_noModifications": {
 		"message": "bez werbalizacji"
@@ -1213,5 +1201,196 @@
 	},
 	"lightBgColor": {
 		"message": "Kolor (jasne tło)"
+	},
+	"readAloud_scope_word": {
+		"message": "Słowo"
+	},
+	"readAloud_scope_sentence": {
+		"message": "Zdanie"
+	},
+	"readAloud_scope_paragraph": {
+		"message": "Akapit"
+	},
+	"readAloud_scope_all": {
+		"message": "Cała strona"
+	},
+	"readAloud_noDescription": {
+		"message": "brak opisu"
+	},
+	"readAloud_tooltip_mobile": {
+		"message": "Dotknij, aby odczytać, dotknij pustego miejsca, aby zatrzymać, dotknij ponownie, aby uruchomić"
+	},
+	"mouse": {
+		"message": "lupa myszy"
+	},
+	"focus": {
+		"message": "lupa fokusu"
+	},
+	"screen": {
+		"message": "powiększenie ekranu"
+	},
+	"magnifier_values": {
+		"message": "$TYPE$ $LEVEL$",
+		"placeholders": {
+			"type": {
+				"content": "$1"
+			},
+			"level": {
+				"content": "$2"
+			}
+		}
+	},
+	"magnifierType_label": {
+		"message": "Rodzaj lupy"
+	},
+	"magnifierLevel_label": {
+		"message": "Poziom powiększenia"
+	},
+	"magnifierType_none": {
+		"message": "bez lupy"
+	},
+	"magnifierType_mouse": {
+		"message": "lupa myszy"
+	},
+	"magnifierType_focus": {
+		"message": "lupa fokusu"
+	},
+	"magnifierType_screen": {
+		"message": "powiększenie ekranu"
+	},
+	"x2": {
+		"message": "×2"
+	},
+	"magnifierLevel_x2": {
+		"message": "×2"
+	},
+	"x3": {
+		"message": "×3"
+	},
+	"magnifierLevel_x3": {
+		"message": "×3"
+	},
+	"x4": {
+		"message": "×4"
+	},
+	"magnifierLevel_x4": {
+		"message": "×4"
+	},
+	"x5": {
+		"message": "×5"
+	},
+	"magnifierLevel_x5": {
+		"message": "×5"
+	},
+	"x6": {
+		"message": "×6"
+	},
+	"magnifierLevel_x6": {
+		"message": "×6"
+	},
+	"x7": {
+		"message": "×7"
+	},
+	"magnifierLevel_x7": {
+		"message": "×7"
+	},
+	"x8": {
+		"message": "×8"
+	},
+	"magnifierLevel_x8": {
+		"message": "×8"
+	},
+	"x9": {
+		"message": "×9"
+	},
+	"magnifierLevel_x9": {
+		"message": "×9"
+	},
+	"x10": {
+		"message": "×10"
+	},
+	"magnifierLevel_x10": {
+		"message": "×10"
+	},
+	"x11": {
+		"message": "×11"
+	},
+	"magnifierLevel_x11": {
+		"message": "×11"
+	},
+	"x12": {
+		"message": "×12"
+	},
+	"magnifierLevel_x12": {
+		"message": "×12"
+	},
+	"x13": {
+		"message": "×13"
+	},
+	"magnifierLevel_x13": {
+		"message": "×13"
+	},
+	"x14": {
+		"message": "×14"
+	},
+	"magnifierLevel_x14": {
+		"message": "×14"
+	},
+	"x15": {
+		"message": "×15"
+	},
+	"magnifierLevel_x15": {
+		"message": "×15"
+	},
+	"x16": {
+		"message": "×16"
+	},
+	"magnifierLevel_x16": {
+		"message": "×16"
+	},
+	"x17": {
+		"message": "×17"
+	},
+	"magnifierLevel_x17": {
+		"message": "×17"
+	},
+	"x18": {
+		"message": "×18"
+	},
+	"magnifierLevel_x18": {
+		"message": "×18"
+	},
+	"x19": {
+		"message": "×19"
+	},
+	"magnifierLevel_x19": {
+		"message": "×19"
+	},
+	"x20": {
+		"message": "×20"
+	},
+	"magnifierLevel_x20": {
+		"message": "×20"
+	},
+	"magnifier_shortcut": {
+		"message": "Lupa: Ctrl + Shift + Z, aby włączyć lub wyłączyć."
+	},
+	"magnifier_hint_focus": {
+		"message": "Poruszaj się\nklawiszem Tab\ni Shift+Tab"
+	},
+	"magnifier_hint_screen": {
+		"message": "Poruszaj się\nmyszą lub\nklawiszami strzałek"
+	},
+	"readAloud_scope_label": {
+		"message": "Zakres:"
+	},
+	"readAloud_duration_label": {
+		"message": "Czas trwania:"
+	},
+	"readAloudDuration_onDemand": {
+		"message": "Na żądanie (Kliknięcie, Enter)"
+	},
+	"readAloudDuration_always": {
+		"message": "Za każdym razem (Kliknięcie, Tab)"
 	}
 }

@@ -132,11 +132,11 @@ class BtnSettingComponent extends HTMLElement {
 				]);
 			}
 
-			const labelParts = content.split(' — ');
+			const labelParts = content?.split(' — ') ?? [];
 
 			const tooltipValue: HTMLElement = this.querySelector('.sc-btn-setting__tooltip-value');
-			tooltipValue.innerHTML = labelParts && labelParts.length > 1 ? `<span class="fw-bold">${labelParts[0]}</span>` : content;
-			this.btnLabel.innerHTML = content;
+			tooltipValue.innerHTML = labelParts.length > 1 ? `<span class="fw-bold">${labelParts[0]}</span>` : (content ?? '');
+			this.btnLabel.innerHTML = content ?? '';
 		}
 	}
 
@@ -230,7 +230,7 @@ class BtnSettingComponent extends HTMLElement {
 	checkForPendingTooltip = (): void => {
 		localStorageServiceInstance.getItem('new-value-added-tooltip').then((result: any) => {
 			if (result) {
-				const notification = JSON.parse(result);
+				const notification = safeJsonParse(result);
 				if (stringServiceInstance.normalizeSettingCamelCase(notification.setting) === this.name) {
 					this.showNewValueTooltip(notification.value);
 					localStorageServiceInstance.removeItem('new-value-added-tooltip');

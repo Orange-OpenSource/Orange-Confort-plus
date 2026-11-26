@@ -37,6 +37,11 @@ class RouteService {
 	/* Navigate to the defined route in parameter */
 	navigate = (newRoute: string, shouldLoad = false, root: HTMLElement): void => {
 		this.toolbar = root;
+
+		if (!this.routes.includes(newRoute)) {
+			return;
+		}
+
 		if (shouldLoad) {
 			this.loadRoute(newRoute, this.toolbar);
 			this.setCurrentRoute(newRoute, this.toolbar);
@@ -101,6 +106,10 @@ class RouteService {
 	}
 
 	setCurrentRoute = (route: string, root: HTMLElement) => {
+		if (!this.routes.includes(route)) {
+			return;
+		}
+
 		this.setHistoryAndHeader(route, root);
 		this.currentRoute = route;
 		localStorageServiceInstance.setItem('current-route', route);

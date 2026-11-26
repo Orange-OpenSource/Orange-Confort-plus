@@ -42,7 +42,12 @@ abstract class AbstractSetting extends HTMLElement {
 
 	attributeChangedCallback(name: string, oldValue: string, newValue: string): void {
 		if ('data-values' === name) {
-			this.activesValues = JSON.parse(newValue);
+			this.activesValues = safeJsonParse(newValue);
+
+			if (!this.activesValues) {
+				return;
+			}
+
 			this.setSettingBtn(this.activesValues);
 			if (this.callback) {
 				this.callback(this.activesValues?.values.split(',')[this.activesValues?.valueSelected]);

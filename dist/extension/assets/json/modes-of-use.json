@@ -1,5 +1,5 @@
 {
-	"version": "1.0.49",
+	"version": "1.0.53",
 	"modes": [
 		{
 			"facilePlus": [
@@ -61,7 +61,7 @@
 				},
 				{
 					"magnifier": {
-						"values": "noModifications,zoom2,zoom5",
+						"values": "noModifications,mouse_x2,focus_x5",
 						"valueSelected": 0,
 						"isTool": true,
 						"order": 1
@@ -73,6 +73,14 @@
 						"valueSelected": 1,
 						"isTool": true,
 						"order": 2
+					}
+				},
+				{
+					"readAloudDuration": {
+						"values": "onDemand,always",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
 					}
 				},
 				{
@@ -163,26 +171,26 @@
 						"order": null
 					}
 				},
-			{
-				"readingPage": {
-					"values": "noModifications,onlyContent110IvoryBlack",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 6
+				{
+					"readingPage": {
+						"values": "noModifications,onlyContent110IvoryBlack",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 6
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,lightBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
 				}
-			},
-			{
-				"colorRead": {
-					"values": "noModifications,splitSyllables_word,lightBgColor_word",
-					"valueSelected": 0,
-					"isTool": false,
-					"order": null
-				}
-			}
-		]
-	},
-	{
-		"visionPlus": [
+			]
+		},
+		{
+			"visionPlus": [
 				{
 					"fontFamily": {
 						"values": "noModifications,AccessibleDfA,Luciole",
@@ -241,7 +249,7 @@
 				},
 				{
 					"magnifier": {
-						"values": "noModifications,zoom2,zoom5",
+						"values": "noModifications,mouse_x4,focus_x5",
 						"valueSelected": 0,
 						"isTool": true,
 						"order": 1
@@ -256,8 +264,16 @@
 					}
 				},
 				{
+					"readAloudDuration": {
+						"values": "onDemand,always",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
+				},
+				{
 					"focusAspect": {
-						"values": "noModifications,big_white,huge_white",
+						"values": "noModifications,big_black,huge_black",
 						"valueSelected": 1,
 						"isTool": true,
 						"order": 13
@@ -265,7 +281,7 @@
 				},
 				{
 					"scrollAspect": {
-						"values": "noModifications,big_white,huge_white",
+						"values": "noModifications,big_black,huge_black",
 						"valueSelected": 1,
 						"isTool": true,
 						"order": 11
@@ -273,7 +289,7 @@
 				},
 				{
 					"colorContrast": {
-						"values": "noModifications,ivory_black,white_blue",
+						"values": "noModifications,reinforcedContrasts,ivory_black",
 						"valueSelected": 1,
 						"isTool": true,
 						"order": 5
@@ -281,7 +297,7 @@
 				},
 				{
 					"cursorAspect": {
-						"values": "noModifications,bigCursor_white,hugeCursor_green",
+						"values": "noModifications,bigCursor_black,hugeCursor_black",
 						"valueSelected": 1,
 						"isTool": true,
 						"order": 9
@@ -289,7 +305,7 @@
 				},
 				{
 					"linkStyle": {
-						"values": "noModifications,lightblue_orange_lightgreen,yellow_orange_lightgreen",
+						"values": "noModifications,darkblue_orange_brown,yellow_orange_lightgreen",
 						"valueSelected": 1,
 						"isTool": true,
 						"order": 7
@@ -343,26 +359,26 @@
 						"order": null
 					}
 				},
-			{
-				"readingPage": {
-					"values": "noModifications,onlyContent110IvoryBlack",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 3
+				{
+					"readingPage": {
+						"values": "noModifications,onlyContent110IvoryBlack",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 3
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,darkBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
 				}
-			},
-			{
-				"colorRead": {
-					"values": "noModifications,splitSyllables_word,darkBgColor_word",
-					"valueSelected": 0,
-					"isTool": false,
-					"order": null
-				}
-			}
-		]
-	},
-	{
-		"visionPlusPlus": [
+			]
+		},
+		{
+			"visionPlusPlus": [
 				{
 					"fontFamily": {
 						"values": "noModifications,AccessibleDfA,Luciole",
@@ -421,7 +437,7 @@
 				},
 				{
 					"magnifier": {
-						"values": "noModifications,zoom5,zoom10",
+						"values": "noModifications,focus_x7,screen_x9",
 						"valueSelected": 0,
 						"isTool": true,
 						"order": 1
@@ -433,6 +449,14 @@
 						"valueSelected": 1,
 						"isTool": true,
 						"order": 4
+					}
+				},
+				{
+					"readAloudDuration": {
+						"values": "onDemand,always",
+						"valueSelected": 1,
+						"isTool": false,
+						"order": null
 					}
 				},
 				{
@@ -524,25 +548,25 @@
 					}
 				},
 				{
-				"readingPage": {
-					"values": "noModifications,onlyContent110IvoryBlack",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 3
+					"readingPage": {
+						"values": "noModifications,onlyContent110IvoryBlack",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 3
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,darkBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
 				}
-			},
-			{
-				"colorRead": {
-					"values": "noModifications,splitSyllables_word,darkBgColor_word",
-					"valueSelected": 0,
-					"isTool": false,
-					"order": null
-				}
-			}
-		]
-	},
-	{
-		"lecturePlus": [
+			]
+		},
+		{
+			"lecturePlus": [
 				{
 					"fontFamily": {
 						"values": "noModifications,AccessibleDfA,Luciole",
@@ -601,7 +625,7 @@
 				},
 				{
 					"magnifier": {
-						"values": "noModifications,zoom5,zoom10",
+						"values": "noModifications,mouse_x2,focus_x5",
 						"valueSelected": 0,
 						"isTool": false,
 						"order": null
@@ -613,6 +637,14 @@
 						"valueSelected": 1,
 						"isTool": true,
 						"order": 1
+					}
+				},
+				{
+					"readAloudDuration": {
+						"values": "onDemand,always",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
 					}
 				},
 				{
@@ -634,7 +666,7 @@
 				{
 					"colorContrast": {
 						"values": "noModifications,reinforcedContrasts,black_ivory",
-						"valueSelected": 2,
+						"valueSelected": 1,
 						"isTool": true,
 						"order": 8
 					}
@@ -704,25 +736,25 @@
 					}
 				},
 				{
-				"readingPage": {
-					"values": "noModifications,onlyContent110IvoryBlack",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 4
+					"readingPage": {
+						"values": "noModifications,onlyContent110IvoryBlack",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 4
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_sentence,lightBgColor_sentence",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 2
+					}
 				}
-			},
-			{
-				"colorRead": {
-					"values": "noModifications,splitSyllables_sentence,lightBgColor_sentence",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 2
-				}
-			}
-		]
-	},
-	{
-		"lecturePlusPlus": [
+			]
+		},
+		{
+			"lecturePlusPlus": [
 				{
 					"fontFamily": {
 						"values": "noModifications,AccessibleDfA,Luciole",
@@ -781,7 +813,7 @@
 				},
 				{
 					"magnifier": {
-						"values": "noModifications,zoom2,zoom5",
+						"values": "noModifications,mouse_x2,focus_x5",
 						"valueSelected": 0,
 						"isTool": false,
 						"order": null
@@ -793,6 +825,14 @@
 						"valueSelected": 2,
 						"isTool": true,
 						"order": 1
+					}
+				},
+				{
+					"readAloudDuration": {
+						"values": "onDemand,always",
+						"valueSelected": 1,
+						"isTool": false,
+						"order": null
 					}
 				},
 				{
@@ -884,25 +924,25 @@
 					}
 				},
 				{
-				"readingPage": {
-					"values": "noModifications,onlyContent110IvoryBlack",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 4
+					"readingPage": {
+						"values": "noModifications,onlyContent110IvoryBlack",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 4
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,colorSyllables_paragraph,lightBgColor_paragraph",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 2
+					}
 				}
-			},
-			{
-				"colorRead": {
-					"values": "noModifications,colorSyllables_paragraph,lightBgColor_paragraph",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 2
-				}
-			}
-		]
-	},
-	{
-		"pointagePlus": [
+			]
+		},
+		{
+			"pointagePlus": [
 				{
 					"fontFamily": {
 						"values": "noModifications,AccessibleDfA,Luciole",
@@ -961,7 +1001,7 @@
 				},
 				{
 					"magnifier": {
-						"values": "noModifications,zoom2,zoom5",
+						"values": "noModifications,mouse_x2,focus_x5",
 						"valueSelected": 0,
 						"isTool": false,
 						"order": null
@@ -970,6 +1010,14 @@
 				{
 					"readAloud": {
 						"values": "noModifications,word,paragraph",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
+				},
+				{
+					"readAloudDuration": {
+						"values": "onDemand,always",
 						"valueSelected": 0,
 						"isTool": false,
 						"order": null
@@ -1067,22 +1115,22 @@
 					"readingPage": {
 						"values": "noModifications,onlyContent110IvoryBlack",
 						"valueSelected": 0,
-					"isTool": true,
-					"order": 5
+						"isTool": true,
+						"order": 5
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,lightBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
 				}
-			},
-			{
-				"colorRead": {
-					"values": "noModifications,splitSyllables_word,lightBgColor_word",
-					"valueSelected": 0,
-					"isTool": false,
-					"order": null
-				}
-			}
-		]
-	},
-	{
-		"moteurPlus": [
+			]
+		},
+		{
+			"moteurPlus": [
 				{
 					"fontFamily": {
 						"values": "noModifications,AccessibleDfA,Luciole",
@@ -1141,7 +1189,7 @@
 				},
 				{
 					"magnifier": {
-						"values": "noModifications,zoom2,zoom5",
+						"values": "noModifications,mouse_x2,focus_x5",
 						"valueSelected": 0,
 						"isTool": false,
 						"order": null
@@ -1150,6 +1198,14 @@
 				{
 					"readAloud": {
 						"values": "noModifications,word,paragraph",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
+				},
+				{
+					"readAloudDuration": {
+						"values": "onDemand,always",
 						"valueSelected": 0,
 						"isTool": false,
 						"order": null
@@ -1221,7 +1277,7 @@
 				},
 				{
 					"navigationButtons": {
-						"values": "noModifications,scrollSet_pointingDelay2,fullSet_pointingDelay2",
+						"values": "noModifications,scrollSet_clicAction,fullSet_clicAction",
 						"valueSelected": 1,
 						"isTool": true,
 						"order": 1
@@ -1244,25 +1300,25 @@
 					}
 				},
 				{
-				"readingPage": {
-					"values": "noModifications,onlyContent110IvoryBlack",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 4
+					"readingPage": {
+						"values": "noModifications,onlyContent110IvoryBlack",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 4
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,lightBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
 				}
-			},
-			{
-				"colorRead": {
-					"values": "noModifications,splitSyllables_word,lightBgColor_word",
-					"valueSelected": 0,
-					"isTool": false,
-					"order": null
-				}
-			}
-		]
-	},
-	{
-		"calmePlus": []
+			]
+		},
+		{
+			"calmePlus": []
 		},
 		{
 			"langueDesSignes": []

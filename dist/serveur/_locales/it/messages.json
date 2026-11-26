@@ -514,22 +514,10 @@
 		"message": "Lente d’ingrandimento"
 	},
 	"setting_magnifier_instruction": {
-		"message": "Per ingrandire puntualmente."
+		"message": "Per ingrandire un'area, l'elemento attivo o tutto lo schermo."
 	},
 	"magnifier_noModifications": {
 		"message": "senza lente"
-	},
-	"magnifier_zoom2": {
-		"message": "×2"
-	},
-	"magnifier_zoom5": {
-		"message": "×5"
-	},
-	"magnifier_zoom10": {
-		"message": "×10"
-	},
-	"magnifier_zoom15": {
-		"message": "×15"
 	},
 	"setting_readAloud": {
 		"message": "Leggere ad alta voce"
@@ -538,7 +526,7 @@
 		"message": "Per farsi leggere il testo su richiesta."
 	},
 	"readAloud_tooltip": {
-		"message": "Clicca per vocalizzare, premi Esc o clic destro per interrompere la vocalizzazione."
+		"message": "Clicca per la lettura ad alta voce,\npremi Esc o fai clic destro per fermare."
 	},
 	"readAloud_noModifications": {
 		"message": "senza vocalizzazione"
@@ -1198,5 +1186,196 @@
 	},
 	"lightBgColor": {
 		"message": "Colora (sfondo chiaro)"
+	},
+	"readAloud_scope_word": {
+		"message": "Parola"
+	},
+	"readAloud_scope_sentence": {
+		"message": "Frase"
+	},
+	"readAloud_scope_paragraph": {
+		"message": "Paragrafo"
+	},
+	"readAloud_scope_all": {
+		"message": "Tutta la pagina"
+	},
+	"readAloud_noDescription": {
+		"message": "nessuna descrizione"
+	},
+	"readAloud_tooltip_mobile": {
+		"message": "Tocca per vocalizzare, tocca un’area vuota per fermare, tocca di nuovo per attivare"
+	},
+	"mouse": {
+		"message": "lente del mouse"
+	},
+	"focus": {
+		"message": "lente del focus"
+	},
+	"screen": {
+		"message": "ingranditore schermo"
+	},
+	"magnifier_values": {
+		"message": "$TYPE$ $LEVEL$",
+		"placeholders": {
+			"type": {
+				"content": "$1"
+			},
+			"level": {
+				"content": "$2"
+			}
+		}
+	},
+	"magnifierType_label": {
+		"message": "Tipo di lente"
+	},
+	"magnifierLevel_label": {
+		"message": "Livello di zoom"
+	},
+	"magnifierType_none": {
+		"message": "senza lente"
+	},
+	"magnifierType_mouse": {
+		"message": "lente del mouse"
+	},
+	"magnifierType_focus": {
+		"message": "lente del focus"
+	},
+	"magnifierType_screen": {
+		"message": "ingranditore schermo"
+	},
+	"x2": {
+		"message": "×2"
+	},
+	"magnifierLevel_x2": {
+		"message": "×2"
+	},
+	"x3": {
+		"message": "×3"
+	},
+	"magnifierLevel_x3": {
+		"message": "×3"
+	},
+	"x4": {
+		"message": "×4"
+	},
+	"magnifierLevel_x4": {
+		"message": "×4"
+	},
+	"x5": {
+		"message": "×5"
+	},
+	"magnifierLevel_x5": {
+		"message": "×5"
+	},
+	"x6": {
+		"message": "×6"
+	},
+	"magnifierLevel_x6": {
+		"message": "×6"
+	},
+	"x7": {
+		"message": "×7"
+	},
+	"magnifierLevel_x7": {
+		"message": "×7"
+	},
+	"x8": {
+		"message": "×8"
+	},
+	"magnifierLevel_x8": {
+		"message": "×8"
+	},
+	"x9": {
+		"message": "×9"
+	},
+	"magnifierLevel_x9": {
+		"message": "×9"
+	},
+	"x10": {
+		"message": "×10"
+	},
+	"magnifierLevel_x10": {
+		"message": "×10"
+	},
+	"x11": {
+		"message": "×11"
+	},
+	"magnifierLevel_x11": {
+		"message": "×11"
+	},
+	"x12": {
+		"message": "×12"
+	},
+	"magnifierLevel_x12": {
+		"message": "×12"
+	},
+	"x13": {
+		"message": "×13"
+	},
+	"magnifierLevel_x13": {
+		"message": "×13"
+	},
+	"x14": {
+		"message": "×14"
+	},
+	"magnifierLevel_x14": {
+		"message": "×14"
+	},
+	"x15": {
+		"message": "×15"
+	},
+	"magnifierLevel_x15": {
+		"message": "×15"
+	},
+	"x16": {
+		"message": "×16"
+	},
+	"magnifierLevel_x16": {
+		"message": "×16"
+	},
+	"x17": {
+		"message": "×17"
+	},
+	"magnifierLevel_x17": {
+		"message": "×17"
+	},
+	"x18": {
+		"message": "×18"
+	},
+	"magnifierLevel_x18": {
+		"message": "×18"
+	},
+	"x19": {
+		"message": "×19"
+	},
+	"magnifierLevel_x19": {
+		"message": "×19"
+	},
+	"x20": {
+		"message": "×20"
+	},
+	"magnifierLevel_x20": {
+		"message": "×20"
+	},
+	"magnifier_shortcut": {
+		"message": "Lente: Ctrl + Maiusc + Z per attivare o disattivare."
+	},
+	"magnifier_hint_focus": {
+		"message": "Spostati con\nil tasto Tab\ne Maiusc+Tab"
+	},
+	"magnifier_hint_screen": {
+		"message": "Spostati con\nil mouse o\ni tasti freccia"
+	},
+	"readAloud_scope_label": {
+		"message": "Ambito:"
+	},
+	"readAloud_duration_label": {
+		"message": "Durata:"
+	},
+	"readAloudDuration_onDemand": {
+		"message": "Su richiesta (Clic, Invio)"
+	},
+	"readAloudDuration_always": {
+		"message": "Ogni volta (Clic, Tab)"
 	}
 }

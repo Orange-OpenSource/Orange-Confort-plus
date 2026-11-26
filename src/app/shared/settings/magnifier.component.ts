@@ -7,7 +7,7 @@ tmplMagnifier.innerHTML = `
 `;
 
 class MagnifierComponent extends AbstractSetting {
-	activesValues = { values: "noModifications,zoom2,zoom5", valueSelected: 0 };
+	activesValues = { values: DEFAULT_VALUE + ",mouse_x2,focus_x5", valueSelected: 0 };
 
 	constructor() {
 		super();
