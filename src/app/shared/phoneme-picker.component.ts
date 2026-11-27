@@ -2,7 +2,7 @@ const phonemePickerLayout: HTMLTemplateElement = document.createElement('templat
 phonemePickerLayout.innerHTML = `
 <div class="${PREFIX}color-picker-card ${PREFIX}phoneme-picker-card card border-black">
 	<div class="${PREFIX}color-picker-header card-header d-flex align-items-center gap-2">
-		<button type="button" class="${PREFIX}color-picker-back ${PREFIX}phoneme-picker-back align-self-stretch d-inline-flex align-items-center border-0 border-end rounded-0 bg-transparent text-reset px-2">
+		<button type="button" class="${PREFIX}color-picker-back ${PREFIX}phoneme-picker-back align-self-stretch d-inline-flex align-items-center border-0 border-end rounded-0 text-reset px-2">
 			<span class="d-inline-flex" aria-hidden="true">
 				<app-icon data-name="Form_Chevron_left" data-size="1em"></app-icon>
 			</span>
@@ -82,7 +82,7 @@ class PhonemePickerComponent extends HTMLElement {
 	};
 
 	private formatExample = (rule: ProcessFormatRule): string => {
-		return Array.isArray(rule.example) ? rule.example.join(', ') : (rule.example ?? '');
+		return colorReadServiceInstance.getRuleExample(rule);
 	};
 
 	private render = (): void => {
@@ -111,7 +111,7 @@ class PhonemePickerComponent extends HTMLElement {
 			option.classList.add(
 				`${PREFIX}phoneme-picker-option`,
 				'd-flex', 'align-items-center', 'justify-content-between', 'gap-2',
-				'w-100', 'border-0', 'bg-transparent', 'text-reset', 'text-start', 'px-2', 'py-1', 'fs-7'
+				'w-100', 'border-0', 'text-reset', 'text-start', 'px-2', 'py-1', 'fs-7'
 			);
 			option.dataset.index = String(index);
 

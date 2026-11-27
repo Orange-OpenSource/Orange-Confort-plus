@@ -86,7 +86,14 @@ const COLOR_READ_IGNORE_INTERACTIVE_SELECTOR =
  * Un lien sans `href` (ancre nommée) est traité comme du texte.
  */
 const COLOR_READ_ACTIONABLE_SELECTOR =
-	'a[href], button, [role="button"], summary, [onclick]';
+	'a[href], button, label, summary, [onclick], ' +
+	'[role="button"], [role="link"], [role="tab"], [role="menuitem"], ' +
+	'[role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], ' +
+	'[role="radio"], [role="switch"], [role="option"]';
+
+/** Nœuds texte jamais colorés : contenu non affiché, de formulaire ou déjà coloré. */
+const COLOR_READ_SKIP_TEXT_SELECTOR =
+	`svg, script, style, noscript, textarea, select, option, [contenteditable="true"], [${COLOR_READ_SECTION_ATTR}]`;
 
 /**
  * Remplace `instanceof Element` / `instanceof HTMLElement`, qui renvoient false
@@ -101,11 +108,6 @@ class ColorReadService {
 	private options: SetColorOptions = {};
 	private abortCtrl: AbortController | null = null;
 
-	private blockSnapshots = new WeakMap<
-		HTMLElement,
-		{ innerHTML: string; styleAttr: string | null }
-	>();
-	private activeBlocks = new Set<HTMLElement>();
 	private activeSections = new Set<HTMLElement>();
 	private splitElements = new Set<HTMLElement>();
 
@@ -226,6 +228,14 @@ class ColorReadService {
 			return rule.phonemes.join('|');
 		}
 		return rule?.phonetics ?? '';
+	};
+
+	/** Exemple affiché pour une règle ; `exampleKey` désigne un libellé traduit. */
+	getRuleExample = (rule: ProcessFormatRule): string => {
+		if (rule?.exampleKey) {
+			return i18nServiceInstance.getMessage(rule.exampleKey);
+		}
+		return Array.isArray(rule?.example) ? rule.example.join(', ') : (rule?.example ?? '');
 	};
 
 	/** Palette de couleurs proposées pour un profil. */
@@ -399,11 +409,6 @@ class ColorReadService {
 			span.innerHTML = user.toHTML(original, span);
 			user.postProcessHTML(span);
 		}
-
-		for (const block of Array.from(this.activeBlocks)) {
-			block.innerHTML = user.toHTML(block.textContent ?? '', block);
-			user.postProcessHTML(block);
-		}
 	};
 
 	private parseSettingValue(value: string): {
@@ -481,7 +486,7 @@ class ColorReadService {
 	}
 
 	private hasActiveAlteration(): boolean {
-		return this.activeSections.size > 0 || this.activeBlocks.size > 0;
+		return this.activeSections.size > 0;
 	}
 
 	/**
@@ -581,13 +586,8 @@ class ColorReadService {
 		}
 	}
 
-	/** Le bloc est déjà coloré, en entier ou par nœuds texte hors liens et boutons. */
+	/** Le bloc est déjà coloré, hors liens et boutons. */
 	private isBlockColored(block: HTMLElement): boolean {
-		for (const active of Array.from(this.activeBlocks)) {
-			if (active.contains(block)) {
-				return true;
-			}
-		}
 		for (const span of Array.from(this.activeSections)) {
 			if (block.contains(span) && !span.closest(COLOR_READ_ACTIONABLE_SELECTOR)) {
 				return true;
@@ -622,11 +622,6 @@ class ColorReadService {
 	}
 
 	private isActionableColored(el: HTMLElement): boolean {
-		for (const block of Array.from(this.activeBlocks)) {
-			if (block.contains(el)) {
-				return true;
-			}
-		}
 		for (const span of Array.from(this.activeSections)) {
 			if (el.contains(span) || span.contains(el)) {
 				return true;
@@ -644,10 +639,7 @@ class ColorReadService {
 		const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
 		let n: Text | null = walker.nextNode() as Text | null;
 		while (n) {
-			if (
-				n.data.trim() &&
-				!n.parentElement?.closest(`svg, script, style, [${COLOR_READ_SECTION_ATTR}]`)
-			) {
+			if (this.isColorableText(n)) {
 				textNodes.push(n);
 			}
 			n = walker.nextNode() as Text | null;
@@ -656,7 +648,7 @@ class ColorReadService {
 		for (const textNode of textNodes) {
 			const range = document.createRange();
 			range.selectNode(textNode);
-			this.transformRange(range, profileUser, true);
+			this.wrapTextRange(range, profileUser, true);
 		}
 		const actionables = Array.from(
 			el.querySelectorAll<HTMLElement>(COLOR_READ_ACTIONABLE_SELECTOR),
@@ -670,9 +662,8 @@ class ColorReadService {
 		}
 	}
 
-	/** Un bloc contenant un lien ou un bouton est coloré sans perdre ses éléments actionnables. */
-	private containsActionable(el: HTMLElement): boolean {
-		return el.querySelector(COLOR_READ_ACTIONABLE_SELECTOR) !== null;
+	private isColorableText(n: Text): boolean {
+		return !!n.data.trim() && !n.parentElement?.closest(COLOR_READ_SKIP_TEXT_SELECTOR);
 	}
 
 	private getCaretRangeFromPoint(x: number, y: number): Range | null {
@@ -826,20 +817,37 @@ class ColorReadService {
 		return this.rangeForSubstring(block, bounds.start, bounds.end);
 	}
 
+	/** La plage ne couvre qu'un nœud texte : l'envelopper ne déplace aucun élément. */
 	private wrapRange(range: Range, span: HTMLElement): boolean {
 		try {
 			range.surroundContents(span);
 			return true;
 		} catch {
-			try {
-				const contents = range.extractContents();
-				span.appendChild(contents);
-				range.insertNode(span);
-				return true;
-			} catch {
-				return false;
-			}
+			return false;
 		}
+	}
+
+	/** Sous-plages limitées chacune à un nœud texte colorable, dans l'ordre du document. */
+	private splitRangeByTextNodes(range: Range): Range[] {
+		const ranges: Range[] = [];
+		const walker = document.createTreeWalker(
+			range.commonAncestorContainer,
+			NodeFilter.SHOW_TEXT,
+			null,
+		);
+		let n: Text | null = walker.nextNode() as Text | null;
+		while (n) {
+			if (range.intersectsNode(n) && this.isColorableText(n)) {
+				const sub = document.createRange();
+				sub.setStart(n, n === range.startContainer ? range.startOffset : 0);
+				sub.setEnd(n, n === range.endContainer ? range.endOffset : n.length);
+				if (!sub.collapsed && sub.toString().trim()) {
+					ranges.push(sub);
+				}
+			}
+			n = walker.nextNode() as Text | null;
+		}
+		return ranges;
 	}
 
 	private restoreDescendantSections(root: HTMLElement): void {
@@ -853,10 +861,31 @@ class ColorReadService {
 		}
 	}
 
-	private transformRange(range: Range, profileUser?: UserProfile, isPart = false): void {
+	/**
+	 * Colore un mot ou une phrase. Une plage qui traverse des éléments (lien, mise en forme…)
+	 * est colorée nœud texte par nœud texte, sans déplacer ni perdre ces éléments.
+	 */
+	private transformRange(range: Range): void {
 		if (!this.lcAvailable()) {
 			return;
 		}
+		const user = this.resolveProfile().asUserProfile();
+		const isSingleText =
+			range.startContainer === range.endContainer &&
+			range.startContainer.nodeType === Node.TEXT_NODE;
+		if (isSingleText) {
+			if (this.isColorableText(range.startContainer as Text)) {
+				this.wrapTextRange(range, user, false);
+			}
+			return;
+		}
+		for (const sub of this.splitRangeByTextNodes(range)) {
+			this.wrapTextRange(sub, user, false);
+		}
+	}
+
+	/** Enveloppe une plage limitée à un nœud texte dans une section colorée. */
+	private wrapTextRange(range: Range, user: UserProfile, isPart: boolean): void {
 		const text = range.toString();
 		const span = document.createElement('span');
 		span.setAttribute(COLOR_READ_SECTION_ATTR, this.scope);
@@ -867,7 +896,6 @@ class ColorReadService {
 		if (!this.wrapRange(range, span)) {
 			return;
 		}
-		const user = profileUser ?? this.resolveProfile().asUserProfile();
 		span.innerHTML = user.toHTML(text, span);
 		const sty = user.style || '';
 		if (sty) {
@@ -883,27 +911,10 @@ class ColorReadService {
 			return;
 		}
 		this.restoreDescendantSections(el);
-		if (this.containsActionable(el)) {
-			this.transformTextNodes(el);
-			return;
-		}
-		if (!this.blockSnapshots.has(el)) {
-			this.blockSnapshots.set(el, {
-				innerHTML: el.innerHTML,
-				styleAttr: el.getAttribute('style'),
-			});
-		}
-		const text = el.textContent ?? '';
-		const profile = this.resolveProfile();
-		const user = profile.asUserProfile();
-		el.innerHTML = user.toHTML(text, el);
-		const sty = user.style || '';
-		if (sty) {
-			const prev = el.getAttribute('style') || '';
-			el.setAttribute('style', prev ? `${prev};${sty}` : sty);
-		}
-		user.postProcessHTML(el);
-		this.activeBlocks.add(el);
+		this.transformTextNodes(el);
+		// Contour de survol porté par le bloc, ses sections étant des parties.
+		el.setAttribute(COLOR_READ_SPLIT_ATTR, '');
+		this.splitElements.add(el);
 	}
 
 	private transformAllBlocks(): void {
@@ -915,32 +926,15 @@ class ColorReadService {
 		const profile = this.resolveProfile();
 		const user = profile.asUserProfile();
 		for (const node of nodes) {
-			if (!isColorReadElement(node)) {
+			if (!isColorReadElement(node) || node.closest(APP_NAME)) {
 				continue;
 			}
-			if (node.closest(APP_NAME)) {
+			// Bloc contenu dans un autre bloc éligible : déjà couvert par son ancêtre.
+			if (node.parentElement?.closest(selector)) {
 				continue;
 			}
 			this.restoreDescendantSections(node);
-			if (this.containsActionable(node)) {
-				this.transformTextNodes(node, user);
-				continue;
-			}
-			if (!this.blockSnapshots.has(node)) {
-				this.blockSnapshots.set(node, {
-					innerHTML: node.innerHTML,
-					styleAttr: node.getAttribute('style'),
-				});
-			}
-			const text = node.textContent ?? '';
-			node.innerHTML = user.toHTML(text, node);
-			const sty = user.style || '';
-			if (sty) {
-				const prev = node.getAttribute('style') || '';
-				node.setAttribute('style', prev ? `${prev};${sty}` : sty);
-			}
-			user.postProcessHTML(node);
-			this.activeBlocks.add(node);
+			this.transformTextNodes(node, user);
 		}
 	}
 
@@ -953,27 +947,9 @@ class ColorReadService {
 		this.activeSections.delete(span);
 	}
 
-	private restoreElement(el: HTMLElement): void {
-		const snap = this.blockSnapshots.get(el);
-		if (!snap) {
-			return;
-		}
-		el.innerHTML = snap.innerHTML;
-		if (snap.styleAttr === null) {
-			el.removeAttribute('style');
-		} else {
-			el.setAttribute('style', snap.styleAttr);
-		}
-		this.blockSnapshots.delete(el);
-		this.activeBlocks.delete(el);
-	}
-
 	private restoreAll(): void {
 		for (const span of Array.from(this.activeSections)) {
 			this.restoreSection(span);
-		}
-		for (const block of Array.from(this.activeBlocks)) {
-			this.restoreElement(block);
 		}
 		for (const el of Array.from(this.splitElements)) {
 			el.removeAttribute(COLOR_READ_SPLIT_ATTR);
@@ -1026,13 +1002,10 @@ class ColorReadService {
 				novice_reader: false,
 				SYLLABES_LC: true,
 			},
+			// Interligne et espacement seulement : la couleur, la taille et la largeur restent celles de la page.
 			format: {
-				font: ' ',
-				color: '#111111',
-				background: '#ffffff',
 				line_spacing: 200,
 				scale_width: 150,
-				height: 20,
 			},
 			process: [{ separator, function: 'syllabes' }],
 		} as Record<string, unknown>);
@@ -1054,14 +1027,10 @@ class ColorReadService {
 				novice_reader: true,
 				SYLLABES_LC: true,
 			},
+			// Interligne et espacement seulement : la couleur, la taille et la largeur restent celles de la page.
 			format: {
-				font_name: ' ',
-				color: '#111111',
-				background: '#ffffff',
 				line_spacing: 150,
 				scale_width: 150,
-				height: 20,
-				page_width: 50,
 			},
 			process: [
 				{ function: 'alternsyllabes', format: formatSyllables },

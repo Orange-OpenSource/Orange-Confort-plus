@@ -17,14 +17,32 @@ const preamble = `/*
  * © 2014 - ${date.getFullYear()} ${pkg.author}
  */`;
 
+const LIRECOULEUR_FILES = [
+	'src/extension/vendors/LireCouleur/lirecouleur.js',
+	'src/extension/vendors/LireCouleur/functionlc6.js',
+	'src/extension/vendors/LireCouleur/processlc6.js',
+	'src/extension/vendors/LireCouleur/userprofile.js',
+	'src/extension/vendors/LireCouleur/json_default_profile.js'
+];
+const LIRECOULEUR_BUNDLE = 'vendors/lirecouleur.bundle.js';
+
+/**
+ * LireCouleur isolé dans une IIFE : seul `JsonProfile` est exposé à la portée globale,
+ * pour ne pas entrer en conflit avec les globales de la page hôte (version serveur).
+ */
+const buildLireCouleurBundle = () => [
+	'const JsonProfile = (() => {',
+	// Global implicite de functionlc6.js (txtStyle), gardé dans la portée locale.
+	'let STYLE_CORRESPONDANCE;',
+	...LIRECOULEUR_FILES.map(file => readFileSync(file, 'utf8')),
+	'return JsonProfile;',
+	'})();'
+].join('\n');
+
 const files = {
 	'toolbar': {
 		files: [
-			'src/extension/vendors/LireCouleur/lirecouleur.js',
-			'src/extension/vendors/LireCouleur/functionlc6.js',
-			'src/extension/vendors/LireCouleur/processlc6.js',
-			'src/extension/vendors/LireCouleur/userprofile.js',
-			'src/extension/vendors/LireCouleur/json_default_profile.js',
+			LIRECOULEUR_BUNDLE,
 			'dist/js/app/services/categories.service.js',
 			'dist/js/app/services/dom.service.js',
 			'dist/js/app/services/drag-drop.service.js',
@@ -236,8 +254,9 @@ const getContext = () => {
 }
 
 const context = getContext();
-context.files.forEach(async file => {
-	Object.assign(code, { [file]: readFileSync(file, "utf8") });
+context.files.forEach(file => {
+	const content = file === LIRECOULEUR_BUNDLE ? buildLireCouleurBundle() : readFileSync(file, "utf8");
+	Object.assign(code, { [file]: content });
 });
 
 const minified = await minify(code, context.options);

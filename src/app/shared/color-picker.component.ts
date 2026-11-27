@@ -2,7 +2,7 @@ const colorPickerLayout: HTMLTemplateElement = document.createElement('template'
 colorPickerLayout.innerHTML = `
 <div class="${PREFIX}color-picker-card card border-black">
 	<div class="${PREFIX}color-picker-header card-header d-flex align-items-center gap-2">
-		<button type="button" class="${PREFIX}color-picker-back align-self-stretch d-inline-flex align-items-center gap-1 border-0 border-end rounded-0 bg-transparent text-reset px-2">
+		<button type="button" class="${PREFIX}color-picker-back align-self-stretch d-inline-flex align-items-center gap-1 border-0 border-end rounded-0 text-reset px-2">
 			<span class="d-inline-flex" aria-hidden="true">
 				<app-icon data-name="Form_Chevron_left" data-size="1em"></app-icon>
 			</span>

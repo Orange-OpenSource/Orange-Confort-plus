@@ -4,17 +4,23 @@
 }
 
 .cplus-phoneme-picker-option {
+	background-color: transparent;
 	cursor: pointer;
 
 	&:hover,
 	&:focus-visible {
-		background-color: rgb(128 128 128 / 20%) !important;
+		background-color: var(--cplus-tertiary-bg);
 	}
 
 	&:focus-visible {
 		outline: .125rem solid var(--cplus-focus-ring-color, currentColor);
 		outline-offset: -.125rem;
 	}
+}
+
+.cplus-color-read-profile-rule-swatch {
+	aspect-ratio: 1;
+	width: 3.5em;
 }
 
 .cplus-color-read-profile-rule-swatch.cplus-color-read-profile-rule-swatch-empty {

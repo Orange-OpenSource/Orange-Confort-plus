@@ -44,7 +44,7 @@ const BODY_ELEMENTS_FILTER = 'script,style,link,meta';
 const DARK_BG_COLOR_PROFILE = {
 	name: 'Palette fonds foncés',
 	params: { novice_reader: true },
-	format: { line_spacing: 150, page_width: 70 },
+	format: { line_spacing: 150 },
 	process: [
 		{
 			function: 'phonemes',
@@ -67,7 +67,7 @@ const DARK_BG_COLOR_PALETTE = {
 const LIGHT_BG_COLOR_PROFILE = {
 	name: 'Palette fonds clairs',
 	params: { novice_reader: true },
-	format: { line_spacing: 150, page_width: 70 },
+	format: { line_spacing: 150 },
 	process: [
 		{
 			function: 'phonemes',
@@ -212,7 +212,7 @@ const PHONEMES: PhonemeDefinition[] = [
 	{
 		phonemes: ['#', 'verb_3p', '#_amb'],
 		phonetics: '',
-		example: ['lettre muette']
+		exampleKey: 'colorRead_silentLetter'
 	},
 	{
 		phonemes: ['a'],

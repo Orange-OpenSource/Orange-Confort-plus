@@ -1143,13 +1143,17 @@
 			}
 		}
 	},
-	"colorProfileRule_editColor": {
-		"message": "Zmień kolor fonemu $PHONEME$",
-		"placeholders": {
-			"phoneme": {
-				"content": "$1"
-			}
-		}
+	"colorProfileRule_edit": {
+		"message": "Zmień kolor fonemu"
+	},
+	"colorProfileRule_colored": {
+		"message": "pokolorowany"
+	},
+	"colorProfileRule_noColor": {
+		"message": "bez koloru"
+	},
+	"colorRead_silentLetter": {
+		"message": "litera niema"
 	},
 	"colorProfile_defaultSubtitle": {
 		"message": "Te litery zostaną pokolorowane. Możesz zmienić kolor:"

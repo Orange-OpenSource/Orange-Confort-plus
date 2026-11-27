@@ -1128,13 +1128,17 @@
 			}
 		}
 	},
-	"colorProfileRule_editColor": {
-		"message": "Modifica il colore del fonema $PHONEME$",
-		"placeholders": {
-			"phoneme": {
-				"content": "$1"
-			}
-		}
+	"colorProfileRule_edit": {
+		"message": "Modifica il colore del fonema"
+	},
+	"colorProfileRule_colored": {
+		"message": "colorato"
+	},
+	"colorProfileRule_noColor": {
+		"message": "senza colore"
+	},
+	"colorRead_silentLetter": {
+		"message": "lettera muta"
 	},
 	"colorProfile_defaultSubtitle": {
 		"message": "Queste lettere saranno colorate. Puoi cambiare il colore:"
