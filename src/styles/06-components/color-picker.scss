@@ -9,7 +9,7 @@
 }
 
 .cplus-color-picker-card {
-	box-shadow: rgb(156 156 156) 0 0 .5em .125em;
+	box-shadow: var(--cplus-box-shadow);
 	max-width: 100%;
 	width: 20rem;
 }
@@ -18,10 +18,11 @@
 	// Affleure les bords haut, bas et gauche de l'en-tête de la carte.
 	margin-block: calc(var(--cplus-card-cap-padding-y) * -1);
 	margin-inline-start: calc(var(--cplus-card-cap-padding-x) * -1);
+	background-color: transparent;
 
 	&:hover,
 	&:focus-visible {
-		background-color: rgb(0 0 0 / 8%) !important;
+		background-color: var(--cplus-tertiary-bg);
 	}
 }
 
@@ -47,7 +48,7 @@
 
 	// L'anneau de focus déborde de la pastille : il ne doit pas être rogné par ses voisines.
 	&:focus-visible {
-		outline: .125rem solid var(--cplus-focus-ring-color, #000);
+		outline: .125rem solid var(--cplus-focus-ring-color);
 		outline-offset: .125rem;
 		z-index: 1;
 	}
@@ -66,10 +67,10 @@
 
 	svg {
 		display: block;
-		fill: #3de35a;
+		fill: var(--cplus-success);
 		overflow: visible;
 		paint-order: stroke;
-		stroke: #000;
+		stroke: rgb(var(--cplus-black-rgb));
 		stroke-linejoin: round;
 		stroke-width: 1.5px;
 	}

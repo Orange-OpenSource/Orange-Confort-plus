@@ -2,20 +2,19 @@ const colorProfileRuleLayout = document.createElement('template');
 colorProfileRuleLayout.innerHTML = `
 <button
 	type="button"
-	id="${PREFIX}color-read-profile-rule-card"
 	class="${PREFIX}color-read-profile-rule-card btn btn-outline-secondary card border-black flex-row align-items-center justify-content-between w-100 text-start py-0 pe-0 ps-2"
 	aria-haspopup="dialog"
 	aria-expanded="false"
 >
 	<span class="d-flex flex-column w-75 fs-7">
-		<span id="${PREFIX}color-read-profile-rule-phonetics"></span>
-		<span id="${PREFIX}color-read-profile-rule-example"></span>
+		<span class="${PREFIX}color-read-profile-rule-action visually-hidden"></span>
+		<span class="${PREFIX}color-read-profile-rule-phonetics"></span>
+		<span class="${PREFIX}color-read-profile-rule-example"></span>
+		<span class="${PREFIX}color-read-profile-rule-state visually-hidden"></span>
 	</span>
 	<span
-		id="${PREFIX}color-read-profile-rule-color"
 		class="${PREFIX}color-read-profile-rule-swatch d-block flex-shrink-0"
 		aria-hidden="true"
-		style="width: 3.5em; aspect-ratio: 1"
 	></span>
 </button>
 `;
@@ -34,8 +33,8 @@ class ColorProfileRuleComponent extends HTMLElement {
 
 		this.appendChild(colorProfileRuleLayout.content.cloneNode(true));
 
-		this.cardBtn = this.querySelector(`#${PREFIX}color-read-profile-rule-card`);
-		this.swatch = this.querySelector(`#${PREFIX}color-read-profile-rule-color`);
+		this.cardBtn = this.querySelector(`.${PREFIX}color-read-profile-rule-card`);
+		this.swatch = this.querySelector(`.${PREFIX}color-read-profile-rule-swatch`);
 
 		this.handler = this.createHandler();
 	}
@@ -78,12 +77,17 @@ class ColorProfileRuleComponent extends HTMLElement {
 		/* Fond sombre : variante inversée du bouton Boosted */
 		this.cardBtn?.classList.toggle('btn-inverse', this.dataset.background === 'black');
 
-		this.querySelector(`#${PREFIX}color-read-profile-rule-phonetics`).textContent = this.rule.phonetics;
-		this.querySelector(`#${PREFIX}color-read-profile-rule-example`).textContent =
-			Array.isArray(this.rule.example) ? this.rule.example.join(', ') : this.rule.example;
+		const phoneticEl = this.querySelector<HTMLElement>(`.${PREFIX}color-read-profile-rule-phonetics`);
+		const exampleEl = this.querySelector<HTMLElement>(`.${PREFIX}color-read-profile-rule-example`);
 
-		const phoneticEl = this.querySelector(`#${PREFIX}color-read-profile-rule-phonetics`) as HTMLElement;
-		const exampleEl = this.querySelector(`#${PREFIX}color-read-profile-rule-example`) as HTMLElement;
+		/* Nom accessible = contenu du bouton : action, phonème, exemple et état */
+		this.querySelector(`.${PREFIX}color-read-profile-rule-action`).textContent =
+			i18nServiceInstance.getMessage('colorProfileRule_edit');
+		phoneticEl.textContent = this.rule.phonetics || '∅';
+		exampleEl.textContent = colorReadServiceInstance.getRuleExample(this.rule);
+		this.querySelector(`.${PREFIX}color-read-profile-rule-state`).textContent =
+			i18nServiceInstance.getMessage(this.rule.color ? 'colorProfileRule_colored' : 'colorProfileRule_noColor');
+
 		phoneticEl.style.color = this.rule.color;
 		exampleEl.style.color = this.rule.color;
 
@@ -91,10 +95,6 @@ class ColorProfileRuleComponent extends HTMLElement {
 			this.swatch.style.backgroundColor = this.rule.color;
 			this.swatch.classList.toggle(`${PREFIX}color-read-profile-rule-swatch-empty`, !this.rule.color);
 		}
-		this.cardBtn?.setAttribute(
-			'aria-label',
-			i18nServiceInstance.getMessage('colorProfileRule_editColor', [this.rule.phonetics])
-		);
 	};
 
 	private createHandler = () => {

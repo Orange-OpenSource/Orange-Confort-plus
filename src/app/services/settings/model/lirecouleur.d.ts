@@ -42,6 +42,8 @@ declare class JsonProfile {
 		phonemes?: string[];
 		phonetics?: string;
 		example?: string | string[];
+		/** Clé i18n de l'exemple, prioritaire sur `example`. */
+		exampleKey?: string;
 		backgroundColor?: string;
 }
 

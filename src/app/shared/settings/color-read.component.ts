@@ -7,14 +7,10 @@ tmplColorRead.innerHTML = `
 `;
 
 class ColorReadComponent extends AbstractSetting {
-	activesValues = { values:
-			DEFAULT_VALUE +
-			"splitSyllables_word," +
-			"colorSyllables_word," +
-			"darkBgColor_word," +
-			"lightBgColor_word",
-			valueSelected: 0
-		};
+	activesValues = {
+		values: `${DEFAULT_VALUE},splitSyllables_word,colorSyllables_word,darkBgColor_word,lightBgColor_word`,
+		valueSelected: 0
+	};
 
 	constructor() {
 		super();
