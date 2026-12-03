@@ -1,56 +1,42 @@
 import process from 'node:process';
-import { readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
-/* @note Mostly inspired by Boosted / Bootstrap
- * @link https://github.com/Orange-OpenSource/Orange-Boosted-Bootstrap/blob/main/build/change-version.mjs
- */
-
-const oldVersion = readFileSync('build/version.txt', 'utf8');
 const newVersion = process.env.npm_new_version;
+const [semver, prerelease] = newVersion.split('-');
 
-const oldSemver = oldVersion.split('-')[0];
-const newSemver = newVersion.split('-')[0];
-const isrelease = (oldSemver !== oldVersion) || (newSemver !== newVersion);
+// Le champ "version" des manifests n'accepte que des nombres séparés par des points :
+// 6.0.0-alpha.3 devient 6.0.0.3, le libellé complet restant dans "version_name".
+const manifestVersion = prerelease
+	? `${semver}.${prerelease.match(/\d+$/)?.[0] ?? 0}`
+	: semver;
 
-const files = [
-	'src/app/core/constantes.core.ts',
-	'src/extension/manifest.chrome.json',
-	'src/extension/manifest.firefox.json',
-	'src/site/index.html',
-	'src/site/index_en.html',
-	'src/site/index_pl.html',
+const manifestRules = [
+	[/("version":\s*")[^"]*(")/, manifestVersion],
+	[/("version_name":\s*")[^"]*(")/, newVersion],
 ];
 
-function regExpQuote(string) {
-	return string.replace(/[$()*+-.?[\\\]^{|}]/g, '\\$&')
-}
+// Titre de la version courante : le « ( » exclut celui de la version antérieure.
+const siteRules = [
+	[/(<h3[^>]*>[^<(]*<code>)[^<]*(<\/code>)/, newVersion],
+];
 
-function regExpQuoteReplacement(string) {
-	return string.replace(/\$/g, '$$')
-}
+const files = {
+	'src/app/core/constantes.core.ts': [[/(const VERSION = ')[^']*(')/, newVersion]],
+	'src/extension/manifest.chrome.json': manifestRules,
+	'src/extension/manifest.firefox.json': manifestRules,
+	'src/site/index.html': siteRules,
+	'src/site/index_en.html': siteRules,
+	'src/site/index_pl.html': siteRules,
+};
 
-function replaceRecursively(file) {
-	const originalString = readFileSync(file, 'utf8');
-	let newString = originalString
-		.replace(
-			new RegExp(regExpQuote(oldVersion), 'g'),
-			regExpQuoteReplacement(newVersion)
-		);
+Object.entries(files).forEach(([file, rules]) => {
+	const content = rules.reduce((result, [pattern, value]) => {
+		if (!pattern.test(result)) {
+			throw new Error(`${file} : motif de version introuvable (${pattern})`);
+		}
 
-	if (isrelease && file.includes('manifest')) {
-		newString = newString
-			.replace(
-				new RegExp(regExpQuote(`"version": "${oldSemver}",`), 'g'),
-				regExpQuoteReplacement(`"version": "${newSemver}",`)
-			);
-	}
+		return result.replace(pattern, (match, before, after) => `${before}${value}${after}`);
+	}, readFileSync(file, 'utf8'));
 
-	if (originalString === newString) {
-		return;
-	}
-
-	writeFileSync(file, newString, 'utf8');
-}
-
-files.forEach(file => replaceRecursively(file));
-unlinkSync('build/version.txt');
+	writeFileSync(file, content, 'utf8');
+});
