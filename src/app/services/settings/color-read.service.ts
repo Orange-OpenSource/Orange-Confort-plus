@@ -387,6 +387,19 @@ class ColorReadService {
 		});
 	};
 
+	/** Rétablit les profils de coloration d'origine pour le mode d'usage courant. */
+	resetColorOverrides = (): Promise<void> => {
+		return this.loadColorOverrides(true).then(() => {
+			const { [this.currentModeName]: removed, ...others } = this.colorOverrides;
+			this.colorOverrides = others;
+			localStorageServiceInstance.setItem(
+				COLOR_READ_COLORS_STORAGE_KEY,
+				this.colorOverrides,
+			);
+			this.refreshActiveColors();
+		});
+	};
+
 	/** Régénère la coloration des zones actives avec le profil courant. */
 	refreshActiveColors = (): void => {
 		if (

@@ -86,7 +86,10 @@ class AppComponent extends HTMLElement {
         globalSettingsServices.forEach((service) => {
             service.instanceService(DEFAULT_VALUE);
         });
-        localStorageServiceInstance.getItem('modeOfUse').then((json) => {
+        /* Les profils sont rétablis avant l'enregistrement du mode, qui déclenche le réaffichage */
+        colorReadServiceInstance.resetColorOverrides()
+            .then(() => localStorageServiceInstance.getItem('modeOfUse'))
+            .then((json) => {
             const activeMode = json.modes.find((mode) => mode[json.selectedMode]);
             activeMode?.[json.selectedMode]?.forEach((settingWrapper) => {
                 const setting = Object.values(settingWrapper)[0];

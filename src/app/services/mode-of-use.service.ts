@@ -32,8 +32,10 @@ class ModeOfUseService {
 					});
 
 					json.selectedMode = newSelectedModeName;
-					localStorageServiceInstance.setItem(JSON_NAME, json);
-					localStorageServiceInstance.setItem('selectedModeName', newSelectedModeName);
+					colorReadServiceInstance.resetColorOverrides().then(() => {
+						localStorageServiceInstance.setItem(JSON_NAME, json);
+						localStorageServiceInstance.setItem('selectedModeName', newSelectedModeName);
+					});
 				});
 			} else {
 				json.selectedMode = newSelectedModeName;
