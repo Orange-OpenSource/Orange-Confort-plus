@@ -1913,8 +1913,10 @@ class ModeOfUseService {
                         }
                     }));
                     json.selectedMode = newSelectedModeName;
-                    localStorageServiceInstance.setItem(JSON_NAME, json);
-                    localStorageServiceInstance.setItem("selectedModeName", newSelectedModeName);
+                    colorReadServiceInstance.resetColorOverrides().then((() => {
+                        localStorageServiceInstance.setItem(JSON_NAME, json);
+                        localStorageServiceInstance.setItem("selectedModeName", newSelectedModeName);
+                    }));
                 }));
             } else {
                 json.selectedMode = newSelectedModeName;
@@ -2821,6 +2823,12 @@ class ColorReadService {
             this.refreshActiveColors();
         }));
     };
+    resetColorOverrides=() => this.loadColorOverrides(true).then((() => {
+        const {[this.currentModeName]: removed, ...others} = this.colorOverrides;
+        this.colorOverrides = others;
+        localStorageServiceInstance.setItem(COLOR_READ_COLORS_STORAGE_KEY, this.colorOverrides);
+        this.refreshActiveColors();
+    }));
     refreshActiveColors=() => {
         if (this.mode !== ColorMode.COLOR_DARK_BG && this.mode !== ColorMode.COLOR_LIGHT_BG) {
             return;
@@ -5479,7 +5487,7 @@ class AppComponent extends HTMLElement {
         globalSettingsServices.forEach((service => {
             service.instanceService(DEFAULT_VALUE);
         }));
-        localStorageServiceInstance.getItem("modeOfUse").then((json => {
+        colorReadServiceInstance.resetColorOverrides().then((() => localStorageServiceInstance.getItem("modeOfUse"))).then((json => {
             const activeMode = json.modes.find((mode => mode[json.selectedMode]));
             activeMode?.[json.selectedMode]?.forEach((settingWrapper => {
                 const setting = Object.values(settingWrapper)[0];
