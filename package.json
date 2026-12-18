@@ -12,7 +12,7 @@
 	"contributors": [
 		"Orange SA"
 	],
-	"license": "GPL-2.0-only",
+	"license": "GPL-3.0-or-later",
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/Orange-OpenSource/Orange-Confort-plus.git"
