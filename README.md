@@ -129,7 +129,7 @@ Code copyright 2014 - 2026 Orange. Code released under the [GNU GPL v3 or later 
 
 #### Third-party libraries
 
-- [LireCouleur](http://lirecouleur.arkaline.fr): Designed by Marie-Pierre Brungard and distributed under the [GNU GPL v3 licence](https://www.gnu.org/licenses/gpl-3.0.html). Used to split texts into phonemes and syllables, and to colour characters and sounds.
+- [LireCouleur](https://lirecouleur.forge.apps.education.fr): Designed by Marie-Pierre Brungard and distributed under the [GNU GPL v3 licence](https://www.gnu.org/licenses/gpl-3.0.html). Used to split texts into phonemes and syllables, and to colour characters and sounds.
 - [Readability](https://github.com/mozilla/readability): Developed by Mozilla (originally Arc90) and distributed under the [Apache-2.0 licence](https://www.apache.org/licenses/LICENSE-2.0).
 
 #### Font credits
