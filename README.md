@@ -123,15 +123,19 @@ Have a bug or a feature request? Please first check the [issues](https://github.
 
 ## Copyright and license
 
-Code copyright 2014 - 2025 Orange. Code released under [the GPLV2 license](https://github.com/Orange-OpenSource/Orange-Confort-plus/blob/master/LICENSE).
+Code copyright 2014 - 2026 Orange. Code released under the [GNU GPL v3 or later license (GPL-3.0-or-later)](https://github.com/Orange-OpenSource/Orange-Confort-plus/blob/main/LICENSE).
 
 ### Credits
 
+#### Third-party libraries
+
+- [LireCouleur](https://lirecouleur.forge.apps.education.fr): Designed by Marie-Pierre Brungard and distributed under the [GNU GPL v3 licence](https://www.gnu.org/licenses/gpl-3.0.html). Used to split texts into phonemes and syllables, and to colour characters and sounds.
+- [Readability](https://github.com/mozilla/readability): Developed by Mozilla (originally Arc90) and distributed under the [Apache-2.0 licence](https://www.apache.org/licenses/LICENSE-2.0).
 
 #### Font credits
 
 - [Accessible-DfA](https://github.com/Orange-OpenSource/font-accessible-dfa/): Designed by Orange and distributed under the [OFL-1.1 licence](https://opensource.org/license/OFL-1.1).
-- [B612](https://github.com/polarsys/b612): Designed by PolarSys and distributed under the [OFL-1.](https://opensource.org/license/OFL-1.1)1 licence.
+- [B612](https://github.com/polarsys/b612): Designed by PolarSys and distributed under the [OFL-1.1 licence](https://opensource.org/license/OFL-1.1).
 - [Lexend Deca](https://fonts.google.com/specimen/Lexend+Deca): Designed by Bonnie Shaver-Troup and Thomas Jockin and distributed under the [OFL-1.1 licence](https://opensource.org/license/OFL-1.1).
 - [Luciole](https://www.luciole-vision.com/en/index.html): Designed by Laurent Bourcellier and Jonathan Perez and distributed under the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en).
 - [Sylexiad Sans](https://www.sylexiad.com/): Designed by Dr. Robert Hillier and distributed under the [EULA](https://www.sylexiad.com/end-user-license-agreement-eula/index.html).
