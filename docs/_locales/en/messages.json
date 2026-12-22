@@ -1060,27 +1060,6 @@
 	"colorRead_noModifications": {
 		"message": "no modification"
 	},
-	"colorRead_active": {
-		"message": "enabled"
-	},
-	"colorRead_splitSyllables": {
-		"message": "Separated syllables"
-	},
-	"colorRead_colorSyllables": {
-		"message": "Colored syllables"
-	},
-	"colorRead_colorHoveredWord": {
-		"message": "Color hovered word"
-	},
-	"colorRead_colorHoveredSentence": {
-		"message": "Color hovered sentence"
-	},
-	"colorRead_colorParagraph": {
-		"message": "Color paragraph"
-	},
-	"colorRead_colorAll": {
-		"message": "Color all"
-	},
 	"all": {
 		"message": "all text"
 	},
@@ -1089,9 +1068,6 @@
 	},
 	"colorSyllables": {
 		"message": "Colored syllables"
-	},
-	"colorRead_none": {
-		"message": "without coloring"
 	},
 	"colorRead_values": {
 		"message": "$ACTION$ for $SCOPE$",
@@ -1195,12 +1171,6 @@
 	},
 	"colorReadScope_all": {
 		"message": "all text"
-	},
-	"colorRead_darkBgColor": {
-		"message": "Color (dark background)"
-	},
-	"colorRead_lightBgColor": {
-		"message": "Color (light background)"
 	},
 	"colorReadAction_darkBgColor": {
 		"message": "Color (dark background)"

@@ -16,18 +16,18 @@ class EditColorReadComponent extends HTMLElement {
 	colorReadScopeValue = 'word';
 
 	colorReadActions = [
-		"none",
-		"splitSyllables",
-		"colorSyllables",
-		"darkBgColor",
-		"lightBgColor"
+		'none',
+		'splitSyllables',
+		'colorSyllables',
+		'darkBgColor',
+		'lightBgColor'
 	];
 
 	colorReadScopes = [
-		"word",
-		"sentence",
-		"paragraph",
-		"all"
+		'word',
+		'sentence',
+		'paragraph',
+		'all'
 	];
 
 	handler: any;

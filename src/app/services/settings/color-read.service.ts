@@ -59,11 +59,6 @@ const ClickScope = Object.freeze({
 } as const);
 type ClickScopeValue = (typeof ClickScope)[keyof typeof ClickScope];
 
-/** Profils de coloration dont les couleurs sont personnalisables par l'utilisateur. */
-type ColorProfileKey =
-	| typeof ColorMode.COLOR_DARK_BG
-	| typeof ColorMode.COLOR_LIGHT_BG;
-
 /**
  * Phonème colorable ; `defaultColors` indique, par profil, sa couleur par défaut.
  * Une couleur vide le liste d'office parmi les autres phonèmes, sans le colorer.
@@ -80,11 +75,8 @@ type ColorModeOverrides = Record<string, ColorProfileOverrides>;
 
 const COLOR_READ_COLORS_STORAGE_KEY = 'color-read-profile-colors';
 
-interface SetColorOptions {
-	syllableSeparator?: string;
-	colors?: string[];
-	rootSelector?: string;
-}
+const COLOR_READ_SYLLABLE_SEPARATOR = '\u00b7';
+const COLOR_READ_SYLLABLE_COLORS = ['#ea0000', '#0000e1'];
 
 const COLOR_READ_ACTIONS: Record<string, ColorModeValue> = {
 	splitSyllables: ColorMode.SPLIT_SYLLABLES,
@@ -123,7 +115,6 @@ const isColorReadElement = (node: unknown): node is HTMLElement =>
 class ColorReadService {
 	private mode: ColorModeValue = ColorMode.OFF;
 	private scope: ClickScopeValue = ClickScope.WORD;
-	private options: SetColorOptions = {};
 	private abortCtrl: AbortController | null = null;
 
 	private activeSections = new Set<HTMLElement>();
@@ -179,19 +170,13 @@ class ColorReadService {
 		this.loadColorOverrides(true).then(this.refreshActiveColors);
 
 		if (value === DEFAULT_VALUE) {
-			this.restoreAll();
-			this.disarm();
-			this.mode = ColorMode.OFF;
-			this.scope = ClickScope.WORD;
+			this.disable();
 			return;
 		}
 
 		const parsed = this.parseSettingValue(value);
 		if (!parsed.supported) {
-			this.restoreAll();
-			this.disarm();
-			this.mode = ColorMode.OFF;
-			this.scope = ClickScope.WORD;
+			this.disable();
 			return;
 		}
 
@@ -511,15 +496,18 @@ class ColorReadService {
 		this.styleIds.clear();
 	}
 
+	private disable(): void {
+		this.restoreAll();
+		this.disarm();
+		this.mode = ColorMode.OFF;
+		this.scope = ClickScope.WORD;
+	}
+
 	private lcAvailable(): boolean {
 		return (
 			typeof JsonProfile !== 'undefined' &&
 			typeof JsonProfile.from === 'function'
 		);
-	}
-
-	private rootSelector(): string {
-		return this.options.rootSelector ?? COLOR_READ_BLOCK_SELECTOR;
 	}
 
 	private shouldIgnoreColorReadTarget(el: Element): boolean {
@@ -786,7 +774,7 @@ class ColorReadService {
 			counted = nodeEnd;
 			n = walker.nextNode() as Text | null;
 		}
-		return started ? null : null;
+		return null;
 	}
 
 	/**
@@ -1002,8 +990,7 @@ class ColorReadService {
 		if (!this.lcAvailable()) {
 			return;
 		}
-		const selector = this.rootSelector();
-		const nodes = document.querySelectorAll(selector);
+		const nodes = document.querySelectorAll(COLOR_READ_BLOCK_SELECTOR);
 		const profile = this.resolveProfile();
 		const user = profile.asUserProfile();
 		for (const node of nodes) {
@@ -1011,7 +998,7 @@ class ColorReadService {
 				continue;
 			}
 			// Bloc contenu dans un autre bloc éligible : déjà couvert par son ancêtre.
-			if (node.parentElement?.closest(selector)) {
+			if (node.parentElement?.closest(COLOR_READ_BLOCK_SELECTOR)) {
 				continue;
 			}
 			this.restoreDescendantSections(node);
@@ -1058,9 +1045,8 @@ class ColorReadService {
 	}
 
 	private resolveProfile(): JsonProfile {
-		const separator = this.options.syllableSeparator ?? '\u00b7';
 		if (this.mode === ColorMode.SPLIT_SYLLABLES) {
-			return this.buildSeparatedSyllablesProfile(separator);
+			return this.buildSeparatedSyllablesProfile();
 		}
 		if (this.mode === ColorMode.COLOR_DARK_BG) {
 			return this.buildDarkBgProfile();
@@ -1068,13 +1054,11 @@ class ColorReadService {
 		if (this.mode === ColorMode.COLOR_LIGHT_BG) {
 			return this.buildLightBgProfile();
 		}
-		return this.buildAlternatingColoredSyllablesProfile(
-			this.options.colors ?? ['#ea0000', '#0000e1'],
-		);
+		return this.buildAlternatingColoredSyllablesProfile();
 	}
 
 	/** Séparateur syllabique uniquement (point médian), sans coloration. */
-	private buildSeparatedSyllablesProfile(separator: string): JsonProfile {
+	private buildSeparatedSyllablesProfile(): JsonProfile {
 		return JsonProfile.from({
 			name: 'C+ syllabes séparées',
 			description: '',
@@ -1088,15 +1072,13 @@ class ColorReadService {
 				line_spacing: 200,
 				scale_width: 150,
 			},
-			process: [{ separator, function: 'syllabes' }],
+			process: [{ separator: COLOR_READ_SYLLABLE_SEPARATOR, function: 'syllabes' }],
 		} as Record<string, unknown>);
 	}
 
 	/** Alternance bicolore par syllabe, sans séparateur ; muets en gris. */
-	private buildAlternatingColoredSyllablesProfile(colors: string[]): JsonProfile {
-		const palette =
-			colors.length >= 2 ? colors : ['#ea0000', '#0000e1'];
-		const formatSyllables = palette.map((color) => ({
+	private buildAlternatingColoredSyllablesProfile(): JsonProfile {
+		const formatSyllables = COLOR_READ_SYLLABLE_COLORS.map((color) => ({
 			color,
 			background: '#ffffff',
 		}));

@@ -21,3 +21,6 @@ interface SavedSettingsState {
 	instanceService: any;
 	value: any;
 }
+
+/* Color profiles whose colors can be customized by the user */
+type ColorProfileKey = 'darkBgColor' | 'lightBgColor';

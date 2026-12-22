@@ -163,26 +163,26 @@
 						"order": null
 					}
 				},
-			{
-				"readingPage": {
-					"values": "noModifications,onlyContent110IvoryBlack",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 6
+				{
+					"readingPage": {
+						"values": "noModifications,onlyContent110IvoryBlack",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 6
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,lightBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
 				}
-			},
-			{
-				"colorRead": {
-					"values": "noModifications,splitSyllables_word,lightBgColor_word",
-					"valueSelected": 0,
-					"isTool": false,
-					"order": null
-				}
-			}
-		]
-	},
-	{
-		"visionPlus": [
+			]
+		},
+		{
+			"visionPlus": [
 				{
 					"fontFamily": {
 						"values": "noModifications,AccessibleDfA,Luciole",
@@ -343,26 +343,26 @@
 						"order": null
 					}
 				},
-			{
-				"readingPage": {
-					"values": "noModifications,onlyContent110IvoryBlack",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 3
+				{
+					"readingPage": {
+						"values": "noModifications,onlyContent110IvoryBlack",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 3
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,darkBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
 				}
-			},
-			{
-				"colorRead": {
-					"values": "noModifications,splitSyllables_word,darkBgColor_word",
-					"valueSelected": 0,
-					"isTool": false,
-					"order": null
-				}
-			}
-		]
-	},
-	{
-		"visionPlusPlus": [
+			]
+		},
+		{
+			"visionPlusPlus": [
 				{
 					"fontFamily": {
 						"values": "noModifications,AccessibleDfA,Luciole",
@@ -524,25 +524,25 @@
 					}
 				},
 				{
-				"readingPage": {
-					"values": "noModifications,onlyContent110IvoryBlack",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 3
+					"readingPage": {
+						"values": "noModifications,onlyContent110IvoryBlack",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 3
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,darkBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
 				}
-			},
-			{
-				"colorRead": {
-					"values": "noModifications,splitSyllables_word,darkBgColor_word",
-					"valueSelected": 0,
-					"isTool": false,
-					"order": null
-				}
-			}
-		]
-	},
-	{
-		"lecturePlus": [
+			]
+		},
+		{
+			"lecturePlus": [
 				{
 					"fontFamily": {
 						"values": "noModifications,AccessibleDfA,Luciole",
@@ -704,25 +704,25 @@
 					}
 				},
 				{
-				"readingPage": {
-					"values": "noModifications,onlyContent110IvoryBlack",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 4
+					"readingPage": {
+						"values": "noModifications,onlyContent110IvoryBlack",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 4
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_sentence,lightBgColor_sentence",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 2
+					}
 				}
-			},
-			{
-				"colorRead": {
-					"values": "noModifications,splitSyllables_sentence,lightBgColor_sentence",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 2
-				}
-			}
-		]
-	},
-	{
-		"lecturePlusPlus": [
+			]
+		},
+		{
+			"lecturePlusPlus": [
 				{
 					"fontFamily": {
 						"values": "noModifications,AccessibleDfA,Luciole",
@@ -884,25 +884,25 @@
 					}
 				},
 				{
-				"readingPage": {
-					"values": "noModifications,onlyContent110IvoryBlack",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 4
+					"readingPage": {
+						"values": "noModifications,onlyContent110IvoryBlack",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 4
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,colorSyllables_paragraph,lightBgColor_paragraph",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 2
+					}
 				}
-			},
-			{
-				"colorRead": {
-					"values": "noModifications,colorSyllables_paragraph,lightBgColor_paragraph",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 2
-				}
-			}
-		]
-	},
-	{
-		"pointagePlus": [
+			]
+		},
+		{
+			"pointagePlus": [
 				{
 					"fontFamily": {
 						"values": "noModifications,AccessibleDfA,Luciole",
@@ -1067,22 +1067,22 @@
 					"readingPage": {
 						"values": "noModifications,onlyContent110IvoryBlack",
 						"valueSelected": 0,
-					"isTool": true,
-					"order": 5
+						"isTool": true,
+						"order": 5
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,lightBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
 				}
-			},
-			{
-				"colorRead": {
-					"values": "noModifications,splitSyllables_word,lightBgColor_word",
-					"valueSelected": 0,
-					"isTool": false,
-					"order": null
-				}
-			}
-		]
-	},
-	{
-		"moteurPlus": [
+			]
+		},
+		{
+			"moteurPlus": [
 				{
 					"fontFamily": {
 						"values": "noModifications,AccessibleDfA,Luciole",
@@ -1244,25 +1244,25 @@
 					}
 				},
 				{
-				"readingPage": {
-					"values": "noModifications,onlyContent110IvoryBlack",
-					"valueSelected": 0,
-					"isTool": true,
-					"order": 4
+					"readingPage": {
+						"values": "noModifications,onlyContent110IvoryBlack",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 4
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,lightBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
 				}
-			},
-			{
-				"colorRead": {
-					"values": "noModifications,splitSyllables_word,lightBgColor_word",
-					"valueSelected": 0,
-					"isTool": false,
-					"order": null
-				}
-			}
-		]
-	},
-	{
-		"calmePlus": []
+			]
+		},
+		{
+			"calmePlus": []
 		},
 		{
 			"langueDesSignes": []

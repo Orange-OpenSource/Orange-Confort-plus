@@ -1045,27 +1045,6 @@
 	"colorRead_noModifications": {
 		"message": "senza modifica"
 	},
-	"colorRead_active": {
-		"message": "attivato"
-	},
-	"colorRead_splitSyllables": {
-		"message": "Sillabe separate"
-	},
-	"colorRead_colorSyllables": {
-		"message": "Sillabe colorate"
-	},
-	"colorRead_colorHoveredWord": {
-		"message": "Colora parola evidenziata"
-	},
-	"colorRead_colorHoveredSentence": {
-		"message": "Colora frase evidenziata"
-	},
-	"colorRead_colorParagraph": {
-		"message": "Colora paragrafo"
-	},
-	"colorRead_colorAll": {
-		"message": "Colora tutto"
-	},
 	"all": {
 		"message": "tutto il testo"
 	},
@@ -1074,9 +1053,6 @@
 	},
 	"colorSyllables": {
 		"message": "Sillabe colorate"
-	},
-	"colorRead_none": {
-		"message": "senza colorare"
 	},
 	"colorRead_values": {
 		"message": "$ACTION$ per $SCOPE$",
@@ -1180,12 +1156,6 @@
 	},
 	"colorReadScope_all": {
 		"message": "tutto il testo"
-	},
-	"colorRead_darkBgColor": {
-		"message": "Colora (sfondo scuro)"
-	},
-	"colorRead_lightBgColor": {
-		"message": "Colora (sfondo chiaro)"
 	},
 	"colorReadAction_darkBgColor": {
 		"message": "Colora (sfondo scuro)"

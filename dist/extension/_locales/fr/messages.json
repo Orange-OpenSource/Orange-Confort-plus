@@ -1045,33 +1045,6 @@
 	"colorRead_noModifications": {
 		"message": "sans modification"
 	},
-	"colorRead_active": {
-		"message": "activé"
-	},
-	"colorRead_splitSyllables": {
-		"message": "Syllabes séparées"
-	},
-	"colorRead_colorSyllables": {
-		"message": "Syllabes colorées"
-	},
-	"colorRead_darkBgColor": {
-		"message": "Colorer (fond foncé)"
-	},
-	"colorRead_lightBgColor": {
-		"message": "Colorer (fond clair)"
-	},
-	"colorRead_colorHoveredWord": {
-		"message": "Colorer le mot pointé"
-	},
-	"colorRead_colorHoveredSentence": {
-		"message": "Colorer la phrase pointée"
-	},
-	"colorRead_colorParagraph": {
-		"message": "Colorer le paragraphe"
-	},
-	"colorRead_colorAll": {
-		"message": "Colorer tout"
-	},
 	"all": {
 		"message": "tout le texte"
 	},
@@ -1080,9 +1053,6 @@
 	},
 	"colorSyllables": {
 		"message": "Syllabes colorées"
-	},
-	"colorRead_none": {
-		"message": "sans colorer"
 	},
 	"colorRead_values": {
 		"message": "$ACTION$ pour $SCOPE$",

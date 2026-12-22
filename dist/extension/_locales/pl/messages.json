@@ -1060,27 +1060,6 @@
 	"colorRead_noModifications": {
 		"message": "bez zmian"
 	},
-	"colorRead_active": {
-		"message": "włączony"
-	},
-	"colorRead_splitSyllables": {
-		"message": "Oddzielone sylaby"
-	},
-	"colorRead_colorSyllables": {
-		"message": "Kolorowe sylaby"
-	},
-	"colorRead_colorHoveredWord": {
-		"message": "Pokoloruj słowo najechane"
-	},
-	"colorRead_colorHoveredSentence": {
-		"message": "Pokoloruj zdanie najechane"
-	},
-	"colorRead_colorParagraph": {
-		"message": "Pokoloruj akapit"
-	},
-	"colorRead_colorAll": {
-		"message": "Pokoloruj wszystko"
-	},
 	"all": {
 		"message": "cały tekst"
 	},
@@ -1089,9 +1068,6 @@
 	},
 	"colorSyllables": {
 		"message": "Kolorowe sylaby"
-	},
-	"colorRead_none": {
-		"message": "bez kolorowania"
 	},
 	"colorRead_values": {
 		"message": "$ACTION$ dla $SCOPE$",
@@ -1195,12 +1171,6 @@
 	},
 	"colorReadScope_all": {
 		"message": "cały tekst"
-	},
-	"colorRead_darkBgColor": {
-		"message": "Kolor (ciemne tło)"
-	},
-	"colorRead_lightBgColor": {
-		"message": "Kolor (jasne tło)"
 	},
 	"colorReadAction_darkBgColor": {
 		"message": "Kolor (ciemne tło)"

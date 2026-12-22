@@ -68,8 +68,6 @@ class ColorPickerComponent extends HTMLElement {
 		this.render();
 	}
 
-	getPalette = (): string[] => this.colors;
-
 	/** Couleur sélectionnée, ou `null` si aucune pastille n'est cochée. */
 	getValue = (): string | null => this.selected;
 

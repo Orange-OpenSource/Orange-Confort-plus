@@ -2643,6 +2643,10 @@ const ClickScope = Object.freeze({
 
 const COLOR_READ_COLORS_STORAGE_KEY = "color-read-profile-colors";
 
+const COLOR_READ_SYLLABLE_SEPARATOR = "·";
+
+const COLOR_READ_SYLLABLE_COLORS = [ "#ea0000", "#0000e1" ];
+
 const COLOR_READ_ACTIONS = {
     splitSyllables: ColorMode.SPLIT_SYLLABLES,
     colorSyllables: ColorMode.COLOR_SYLLABLES,
@@ -2663,7 +2667,6 @@ const isColorReadElement = node => node?.nodeType === Node.ELEMENT_NODE;
 class ColorReadService {
     mode=ColorMode.OFF;
     scope=ClickScope.WORD;
-    options={};
     abortCtrl=null;
     activeSections=new Set;
     splitElements=new Set;
@@ -2708,18 +2711,12 @@ class ColorReadService {
     setColorRead=value => {
         this.loadColorOverrides(true).then(this.refreshActiveColors);
         if (value === DEFAULT_VALUE) {
-            this.restoreAll();
-            this.disarm();
-            this.mode = ColorMode.OFF;
-            this.scope = ClickScope.WORD;
+            this.disable();
             return;
         }
         const parsed = this.parseSettingValue(value);
         if (!parsed.supported) {
-            this.restoreAll();
-            this.disarm();
-            this.mode = ColorMode.OFF;
-            this.scope = ClickScope.WORD;
+            this.disable();
             return;
         }
         const same = this.mode === parsed.mode && this.scope === parsed.scope && this.abortCtrl !== null;
@@ -2909,11 +2906,14 @@ class ColorReadService {
         stylesServiceInstance.removeStyle(COLOR_READ_STYLE);
         this.styleIds.clear();
     }
+    disable() {
+        this.restoreAll();
+        this.disarm();
+        this.mode = ColorMode.OFF;
+        this.scope = ClickScope.WORD;
+    }
     lcAvailable() {
         return typeof JsonProfile !== "undefined" && typeof JsonProfile.from === "function";
-    }
-    rootSelector() {
-        return this.options.rootSelector ?? COLOR_READ_BLOCK_SELECTOR;
     }
     shouldIgnoreColorReadTarget(el) {
         if (el.closest(`${APP_NAME}, #${CONTAINER_BUTTONS_ID}`)) {
@@ -3116,7 +3116,7 @@ class ColorReadService {
             counted = nodeEnd;
             n = walker.nextNode();
         }
-        return started ? null : null;
+        return null;
     }
     resolveTextPosition(ev) {
         const caret = this.getCaretRangeFromPoint(ev.clientX, ev.clientY);
@@ -3288,15 +3288,14 @@ class ColorReadService {
         if (!this.lcAvailable()) {
             return;
         }
-        const selector = this.rootSelector();
-        const nodes = document.querySelectorAll(selector);
+        const nodes = document.querySelectorAll(COLOR_READ_BLOCK_SELECTOR);
         const profile = this.resolveProfile();
         const user = profile.asUserProfile();
         for (const node of nodes) {
             if (!isColorReadElement(node) || node.closest(APP_NAME)) {
                 continue;
             }
-            if (node.parentElement?.closest(selector)) {
+            if (node.parentElement?.closest(COLOR_READ_BLOCK_SELECTOR)) {
                 continue;
             }
             this.restoreDescendantSections(node);
@@ -3336,9 +3335,8 @@ class ColorReadService {
         return profile;
     }
     resolveProfile() {
-        const separator = this.options.syllableSeparator ?? "·";
         if (this.mode === ColorMode.SPLIT_SYLLABLES) {
-            return this.buildSeparatedSyllablesProfile(separator);
+            return this.buildSeparatedSyllablesProfile();
         }
         if (this.mode === ColorMode.COLOR_DARK_BG) {
             return this.buildDarkBgProfile();
@@ -3346,9 +3344,9 @@ class ColorReadService {
         if (this.mode === ColorMode.COLOR_LIGHT_BG) {
             return this.buildLightBgProfile();
         }
-        return this.buildAlternatingColoredSyllablesProfile(this.options.colors ?? [ "#ea0000", "#0000e1" ]);
+        return this.buildAlternatingColoredSyllablesProfile();
     }
-    buildSeparatedSyllablesProfile(separator) {
+    buildSeparatedSyllablesProfile() {
         return JsonProfile.from({
             name: "C+ syllabes séparées",
             description: "",
@@ -3362,14 +3360,13 @@ class ColorReadService {
                 scale_width: 150
             },
             process: [ {
-                separator: separator,
+                separator: COLOR_READ_SYLLABLE_SEPARATOR,
                 function: "syllabes"
             } ]
         });
     }
-    buildAlternatingColoredSyllablesProfile(colors) {
-        const palette = colors.length >= 2 ? colors : [ "#ea0000", "#0000e1" ];
-        const formatSyllables = palette.map((color => ({
+    buildAlternatingColoredSyllablesProfile() {
+        const formatSyllables = COLOR_READ_SYLLABLE_COLORS.map((color => ({
             color: color,
             background: "#ffffff"
         })));
@@ -6550,7 +6547,6 @@ class ColorPickerComponent extends HTMLElement {
         }
         this.render();
     }
-    getPalette=() => this.colors;
     getValue=() => this.selected;
     setPalette=colors => {
         this.colors = Array.isArray(colors) ? colors : [];
