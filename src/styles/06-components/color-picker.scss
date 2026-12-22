@@ -9,9 +9,10 @@
 }
 
 .cplus-color-picker-card {
+	// En `em` comme le reste de la toolbar : `rem` dépend de la taille de police racine de la page visitée.
 	box-shadow: var(--cplus-box-shadow);
 	max-width: 100%;
-	width: 20rem;
+	width: 20em;
 }
 
 .cplus-color-picker-back {
@@ -33,14 +34,14 @@
 }
 
 .cplus-color-picker-grid {
-	grid-template-columns: repeat(auto-fill, minmax(2rem, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(2em, 1fr));
 }
 
 .cplus-color-picker-swatch {
 	aspect-ratio: 1;
 	cursor: pointer;
 	position: relative;
-	width: 2rem;
+	width: 2em;
 
 	&:hover {
 		filter: brightness(1.1);
@@ -48,8 +49,8 @@
 
 	// L'anneau de focus déborde de la pastille : il ne doit pas être rogné par ses voisines.
 	&:focus-visible {
-		outline: .125rem solid var(--cplus-focus-ring-color);
-		outline-offset: .125rem;
+		outline: .125em solid var(--cplus-focus-ring-color);
+		outline-offset: .125em;
 		z-index: 1;
 	}
 }

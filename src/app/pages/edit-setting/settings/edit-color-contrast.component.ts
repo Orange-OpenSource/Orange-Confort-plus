@@ -55,6 +55,8 @@ class EditColorContrastComponent extends HTMLElement {
 		}
 
 		colorContrastServiceInstance.setColorsContrasts(value);
+		/* La coloration du texte s'applique toujours après les autres réglages */
+		colorReadServiceInstance.applyStyleLast();
 	}
 
 	private createHandler = () => {

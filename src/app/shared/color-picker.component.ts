@@ -6,7 +6,7 @@ colorPickerLayout.innerHTML = `
 			<span class="d-inline-flex" aria-hidden="true">
 				<app-icon data-name="Form_Chevron_left" data-size="1em"></app-icon>
 			</span>
-			<app-icon class="${PREFIX}color-picker-mode-icon d-none" data-size="1.25rem"></app-icon>
+			<app-icon class="${PREFIX}color-picker-mode-icon d-none" data-size="1.25em"></app-icon>
 		</button>
 		<span class="${PREFIX}color-picker-title fs-7"></span>
 	</div>

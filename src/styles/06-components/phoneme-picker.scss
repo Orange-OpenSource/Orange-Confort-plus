@@ -1,5 +1,5 @@
 .cplus-phoneme-picker-list {
-	max-height: 16rem;
+	max-height: 16em;
 	overflow-y: auto;
 }
 
@@ -13,8 +13,8 @@
 	}
 
 	&:focus-visible {
-		outline: .125rem solid var(--cplus-focus-ring-color, currentColor);
-		outline-offset: -.125rem;
+		outline: .125em solid var(--cplus-focus-ring-color, currentColor);
+		outline-offset: -.125em;
 	}
 }
 
@@ -26,7 +26,7 @@
 .cplus-color-read-profile-rule-swatch.cplus-color-read-profile-rule-swatch-empty {
 	// Pastille d'une règle sans couleur : toujours blanche, hachurée de gris.
 	background: repeating-linear-gradient(-45deg, transparent 0 .375em, var(--cplus-gray-600) .375em .5em) var(--cplus-white);
-	border: .125rem dashed var(--cplus-gray-600) !important;
+	border: .125em dashed var(--cplus-gray-600) !important;
 }
 
 .cplus-color-read-profile-rule-card {

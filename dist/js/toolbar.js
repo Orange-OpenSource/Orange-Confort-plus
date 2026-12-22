@@ -1952,6 +1952,10 @@ class ModeOfUseService {
                     }
                     settingValues.valueSelected = newIndex;
                     modeSettings.push(setting);
+                    const colorReadIndex = modeSettings.findIndex((o => Object.keys(o)[0] === "colorRead"));
+                    if (colorReadIndex !== -1) {
+                        modeSettings.push(...modeSettings.splice(colorReadIndex, 1));
+                    }
                     localStorageServiceInstance.setItem(JSON_NAME, json);
                     jsonIsEdited = true;
                 }
@@ -2616,6 +2620,12 @@ const COLOR_READ_STYLE_ARMED = "color-read-armed";
 
 const COLOR_READ_ARMED_CSS = `\nhtml[${COLOR_READ_ARMED_ATTR}] :is(${COLOR_READ_BLOCK_SELECTOR}) {\n\tcursor: pointer;\n}\nhtml[${COLOR_READ_ARMED_ATTR}] [${COLOR_READ_SECTION_ATTR}]:not([${COLOR_READ_PART_ATTR}]):hover,\nhtml[${COLOR_READ_ARMED_ATTR}] [${COLOR_READ_SPLIT_ATTR}]:hover {\n\toutline: 2px dashed currentColor;\n\toutline-offset: 2px;\n}\n`;
 
+const COLOR_READ_STYLE_ID_ATTR = "data-cplus-cr-style";
+
+const COLOR_READ_STYLE = "color-read";
+
+const COLOR_READ_BASE_CSS = `\n[${COLOR_READ_SECTION_ATTR}],\n[${COLOR_READ_SECTION_ATTR}] :where(span) {\n\tcolor: inherit !important;\n\tletter-spacing: inherit !important;\n\tline-height: inherit !important;\n\tword-spacing: inherit !important;\n}\n`;
+
 const ColorMode = Object.freeze({
     OFF: "none",
     SPLIT_SYLLABLES: "splitSyllables",
@@ -2657,6 +2667,7 @@ class ColorReadService {
     abortCtrl=null;
     activeSections=new Set;
     splitElements=new Set;
+    styleIds=new Map;
     colorOverrides={};
     colorOverridesLoaded=false;
     currentModeName="";
@@ -2676,22 +2687,17 @@ class ColorReadService {
         if (this.shouldIgnoreColorReadTarget(rawTarget)) {
             return;
         }
-        this.dismissActiveAlteration(ev, "none");
+        this.dismissActiveAlteration(ev, "preventDefault");
     };
     onKeyDownBound=ev => {
         if (!(ev instanceof KeyboardEvent) || ev.key !== "Escape") {
             return;
         }
         const rawTarget = ev.target;
-        if (!isColorReadElement(rawTarget)) {
+        if (isColorReadElement(rawTarget) && this.shouldIgnoreColorReadTarget(rawTarget)) {
             return;
         }
-        if (this.shouldIgnoreColorReadTarget(rawTarget)) {
-            return;
-        }
-        if (this.dismissActiveAlteration(ev, "full")) {
-            return;
-        }
+        this.dismissActiveAlteration(ev, "full");
     };
     constructor() {
         if (colorReadServiceIsInstantiated) {
@@ -2718,6 +2724,7 @@ class ColorReadService {
         }
         const same = this.mode === parsed.mode && this.scope === parsed.scope && this.abortCtrl !== null;
         if (same) {
+            this.applyStyleLast();
             return;
         }
         this.restoreAll();
@@ -2829,6 +2836,13 @@ class ColorReadService {
         localStorageServiceInstance.setItem(COLOR_READ_COLORS_STORAGE_KEY, this.colorOverrides);
         this.refreshActiveColors();
     }));
+    applyStyleLast=() => {
+        if (!this.abortCtrl) {
+            return;
+        }
+        stylesServiceInstance.removeStyle(COLOR_READ_STYLE);
+        this.updateStyle();
+    };
     refreshActiveColors=() => {
         if (this.mode !== ColorMode.COLOR_DARK_BG && this.mode !== ColorMode.COLOR_LIGHT_BG) {
             return;
@@ -2842,8 +2856,7 @@ class ColorReadService {
             if (original === null) {
                 continue;
             }
-            span.innerHTML = user.toHTML(original, span);
-            user.postProcessHTML(span);
+            this.renderSection(span, original, user);
         }
     };
     parseSettingValue(value) {
@@ -2871,6 +2884,7 @@ class ColorReadService {
         this.abortCtrl = new AbortController;
         document.documentElement.setAttribute(COLOR_READ_ARMED_ATTR, "");
         stylesServiceInstance.setStyle(COLOR_READ_STYLE_ARMED, COLOR_READ_ARMED_CSS);
+        this.applyStyleLast();
         const signal = this.abortCtrl.signal;
         document.addEventListener("click", this.onClickBound, {
             capture: true,
@@ -2892,6 +2906,8 @@ class ColorReadService {
         }
         document.documentElement.removeAttribute(COLOR_READ_ARMED_ATTR);
         stylesServiceInstance.removeStyle(COLOR_READ_STYLE_ARMED);
+        stylesServiceInstance.removeStyle(COLOR_READ_STYLE);
+        this.styleIds.clear();
     }
     lcAvailable() {
         return typeof JsonProfile !== "undefined" && typeof JsonProfile.from === "function";
@@ -2900,7 +2916,7 @@ class ColorReadService {
         return this.options.rootSelector ?? COLOR_READ_BLOCK_SELECTOR;
     }
     shouldIgnoreColorReadTarget(el) {
-        if (el.closest(APP_NAME)) {
+        if (el.closest(`${APP_NAME}, #${CONTAINER_BUTTONS_ID}`)) {
             return true;
         }
         return el.closest(COLOR_READ_IGNORE_INTERACTIVE_SELECTOR) !== null;
@@ -2913,8 +2929,8 @@ class ColorReadService {
             return false;
         }
         this.restoreAll();
-        if (eventConsumption === "full" && (ev instanceof MouseEvent || ev instanceof KeyboardEvent)) {
-            ev.preventDefault();
+        ev.preventDefault();
+        if (eventConsumption === "full") {
             ev.stopPropagation();
         }
         return true;
@@ -3225,14 +3241,39 @@ class ColorReadService {
         if (!this.wrapRange(range, span)) {
             return;
         }
-        span.innerHTML = user.toHTML(text, span);
         const sty = user.style || "";
         if (sty) {
-            const prev = span.getAttribute("style") || "";
-            span.setAttribute("style", prev ? `${prev};${sty}` : sty);
+            span.setAttribute("style", sty);
         }
-        user.postProcessHTML(span);
+        this.renderSection(span, text, user);
         this.activeSections.add(span);
+    }
+    renderSection(span, text, user) {
+        span.innerHTML = user.toHTML(text, span);
+        user.postProcessHTML(span);
+        this.moveStylesToSheet(span);
+    }
+    moveStylesToSheet(section) {
+        const knownStyles = this.styleIds.size;
+        const elements = [ section, ...Array.from(section.querySelectorAll("[style]")) ];
+        for (const el of elements) {
+            const declarations = Array.from(el.style).map((property => `${property}: ${el.style.getPropertyValue(property)} !important;`)).join(" ");
+            el.removeAttribute("style");
+            if (!declarations) {
+                continue;
+            }
+            if (!this.styleIds.has(declarations)) {
+                this.styleIds.set(declarations, this.styleIds.size);
+            }
+            el.setAttribute(COLOR_READ_STYLE_ID_ATTR, String(this.styleIds.get(declarations)));
+        }
+        if (this.styleIds.size > knownStyles) {
+            this.updateStyle();
+        }
+    }
+    updateStyle() {
+        const rules = Array.from(this.styleIds).map((([declarations, id]) => `[${COLOR_READ_STYLE_ID_ATTR}="${id}"] { ${declarations} }`));
+        stylesServiceInstance.setStyle(COLOR_READ_STYLE, COLOR_READ_BASE_CSS + rules.join("\n"));
     }
     transformElement(el) {
         if (!this.lcAvailable()) {
@@ -6465,7 +6506,7 @@ customElements.define("app-icon", IconComponent);
 
 const colorPickerLayout = document.createElement("template");
 
-colorPickerLayout.innerHTML = `\n<div class="${PREFIX}color-picker-card card border-black">\n\t<div class="${PREFIX}color-picker-header card-header d-flex align-items-center gap-2">\n\t\t<button type="button" class="${PREFIX}color-picker-back align-self-stretch d-inline-flex align-items-center gap-1 border-0 border-end rounded-0 text-reset px-2">\n\t\t\t<span class="d-inline-flex" aria-hidden="true">\n\t\t\t\t<app-icon data-name="Form_Chevron_left" data-size="1em"></app-icon>\n\t\t\t</span>\n\t\t\t<app-icon class="${PREFIX}color-picker-mode-icon d-none" data-size="1.25rem"></app-icon>\n\t\t</button>\n\t\t<span class="${PREFIX}color-picker-title fs-7"></span>\n\t</div>\n\t<div class="${PREFIX}color-picker-grid d-grid gap-2 p-2" role="group"></div>\n</div>\n`;
+colorPickerLayout.innerHTML = `\n<div class="${PREFIX}color-picker-card card border-black">\n\t<div class="${PREFIX}color-picker-header card-header d-flex align-items-center gap-2">\n\t\t<button type="button" class="${PREFIX}color-picker-back align-self-stretch d-inline-flex align-items-center gap-1 border-0 border-end rounded-0 text-reset px-2">\n\t\t\t<span class="d-inline-flex" aria-hidden="true">\n\t\t\t\t<app-icon data-name="Form_Chevron_left" data-size="1em"></app-icon>\n\t\t\t</span>\n\t\t\t<app-icon class="${PREFIX}color-picker-mode-icon d-none" data-size="1.25em"></app-icon>\n\t\t</button>\n\t\t<span class="${PREFIX}color-picker-title fs-7"></span>\n\t</div>\n\t<div class="${PREFIX}color-picker-grid d-grid gap-2 p-2" role="group"></div>\n</div>\n`;
 
 class ColorPickerComponent extends HTMLElement {
     static observedAttributes=[ "data-palette", "data-label", "data-value" ];
@@ -7503,6 +7544,7 @@ class EditColorContrastComponent extends HTMLElement {
             modeOfUseServiceInstance.addSettingCustomValue("colorContrast", 3, value);
         }
         colorContrastServiceInstance.setColorsContrasts(value);
+        colorReadServiceInstance.applyStyleLast();
     };
     createHandler=() => event => {
         switch (event.type) {

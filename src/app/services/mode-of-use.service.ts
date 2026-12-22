@@ -85,6 +85,11 @@ class ModeOfUseService {
 						settingValues.valueSelected = newIndex;
 						/* Places the setting at the end to ensure that its parameters are applied */
 						modeSettings.push(setting);
+						/* Text coloring always applies after the other settings */
+						const colorReadIndex = modeSettings.findIndex(o => Object.keys(o)[0] === 'colorRead');
+						if (colorReadIndex !== -1) {
+							modeSettings.push(...modeSettings.splice(colorReadIndex, 1));
+						}
 						localStorageServiceInstance.setItem(JSON_NAME, json);
 						jsonIsEdited = true;
 					}

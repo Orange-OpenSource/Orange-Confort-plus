@@ -24,6 +24,24 @@ html[${COLOR_READ_ARMED_ATTR}] [${COLOR_READ_SPLIT_ATTR}]:hover {
 }
 `;
 
+/** Numéro du style LireCouleur appliqué à un élément, défini dans la feuille `color-read`. */
+const COLOR_READ_STYLE_ID_ATTR = 'data-cplus-cr-style';
+const COLOR_READ_STYLE = 'color-read';
+
+/**
+ * Base de la feuille `color-read` : ce que la coloration ne définit pas est hérité du texte environnant.
+ * Même spécificité que « Couleurs Texte-fond » (`:where` ne compte pas) : l'ordre des feuilles les départage.
+ */
+const COLOR_READ_BASE_CSS = `
+[${COLOR_READ_SECTION_ATTR}],
+[${COLOR_READ_SECTION_ATTR}] :where(span) {
+	color: inherit !important;
+	letter-spacing: inherit !important;
+	line-height: inherit !important;
+	word-spacing: inherit !important;
+}
+`;
+
 const ColorMode = Object.freeze({
 	OFF: 'none',
 	SPLIT_SYLLABLES: 'splitSyllables',
@@ -110,6 +128,8 @@ class ColorReadService {
 
 	private activeSections = new Set<HTMLElement>();
 	private splitElements = new Set<HTMLElement>();
+	/** Styles générés par LireCouleur, chacun associé à son numéro dans la feuille `color-read`. */
+	private styleIds = new Map<string, number>();
 
 	private colorOverrides: ColorModeOverrides = {};
 	private colorOverridesLoaded = false;
@@ -132,23 +152,19 @@ class ColorReadService {
 		if (this.shouldIgnoreColorReadTarget(rawTarget)) {
 			return;
 		}
-		this.dismissActiveAlteration(ev, 'none');
+		this.dismissActiveAlteration(ev, 'preventDefault');
 	};
 
 	private onKeyDownBound = (ev: Event): void => {
 		if (!(ev instanceof KeyboardEvent) || ev.key !== 'Escape') {
 			return;
 		}
+		// Le bouton de navigation « Échap » de Confort+ émet l'événement sur `document`, qui n'est pas un élément.
 		const rawTarget = ev.target;
-		if (!isColorReadElement(rawTarget)) {
+		if (isColorReadElement(rawTarget) && this.shouldIgnoreColorReadTarget(rawTarget)) {
 			return;
 		}
-		if (this.shouldIgnoreColorReadTarget(rawTarget)) {
-			return;
-		}
-		if (this.dismissActiveAlteration(ev, 'full')) {
-			return;
-		}
+		this.dismissActiveAlteration(ev, 'full');
 	};
 
 	constructor() {
@@ -184,6 +200,7 @@ class ColorReadService {
 			this.scope === parsed.scope &&
 			this.abortCtrl !== null;
 		if (same) {
+			this.applyStyleLast();
 			return;
 		}
 
@@ -400,6 +417,18 @@ class ColorReadService {
 		});
 	};
 
+	/**
+	 * Replace la feuille de la coloration après celles des autres réglages, pour qu'elle s'applique
+	 * en dernier. Sans effet si la coloration est désactivée.
+	 */
+	applyStyleLast = (): void => {
+		if (!this.abortCtrl) {
+			return;
+		}
+		stylesServiceInstance.removeStyle(COLOR_READ_STYLE);
+		this.updateStyle();
+	};
+
 	/** Régénère la coloration des zones actives avec le profil courant. */
 	refreshActiveColors = (): void => {
 		if (
@@ -419,8 +448,7 @@ class ColorReadService {
 			if (original === null) {
 				continue;
 			}
-			span.innerHTML = user.toHTML(original, span);
-			user.postProcessHTML(span);
+			this.renderSection(span, original, user);
 		}
 	};
 
@@ -456,6 +484,7 @@ class ColorReadService {
 		this.abortCtrl = new AbortController();
 		document.documentElement.setAttribute(COLOR_READ_ARMED_ATTR, '');
 		stylesServiceInstance.setStyle(COLOR_READ_STYLE_ARMED, COLOR_READ_ARMED_CSS);
+		this.applyStyleLast();
 		const signal = this.abortCtrl.signal;
 		document.addEventListener('click', this.onClickBound, {
 			capture: true,
@@ -478,6 +507,8 @@ class ColorReadService {
 		}
 		document.documentElement.removeAttribute(COLOR_READ_ARMED_ATTR);
 		stylesServiceInstance.removeStyle(COLOR_READ_STYLE_ARMED);
+		stylesServiceInstance.removeStyle(COLOR_READ_STYLE);
+		this.styleIds.clear();
 	}
 
 	private lcAvailable(): boolean {
@@ -492,7 +523,7 @@ class ColorReadService {
 	}
 
 	private shouldIgnoreColorReadTarget(el: Element): boolean {
-		if (el.closest(APP_NAME)) {
+		if (el.closest(`${APP_NAME}, #${CONTAINER_BUTTONS_ID}`)) {
 			return true;
 		}
 		return el.closest(COLOR_READ_IGNORE_INTERACTIVE_SELECTOR) !== null;
@@ -503,22 +534,22 @@ class ColorReadService {
 	}
 
 	/**
+	 * Rétablit le texte ; sans coloration en cours, l'événement suit son cours (menu contextuel compris).
+	 *
 	 * @param eventConsumption `full` = preventDefault + stopPropagation (clic / Échap) ;
-	 *   `none` = clic droit : rétablir sans bloquer le menu contextuel du navigateur.
+	 *   `preventDefault` = clic droit : bloque le menu contextuel, mais laisse l'événement
+	 *   atteindre les autres réglages (arrêt de la vocalisation).
 	 */
 	private dismissActiveAlteration(
 		ev: Event,
-		eventConsumption: 'full' | 'none' = 'full',
+		eventConsumption: 'full' | 'preventDefault' = 'full',
 	): boolean {
 		if (!this.hasActiveAlteration()) {
 			return false;
 		}
 		this.restoreAll();
-		if (
-			eventConsumption === 'full' &&
-			(ev instanceof MouseEvent || ev instanceof KeyboardEvent)
-		) {
-			ev.preventDefault();
+		ev.preventDefault();
+		if (eventConsumption === 'full') {
 			ev.stopPropagation();
 		}
 		return true;
@@ -909,14 +940,51 @@ class ColorReadService {
 		if (!this.wrapRange(range, span)) {
 			return;
 		}
-		span.innerHTML = user.toHTML(text, span);
 		const sty = user.style || '';
 		if (sty) {
-			const prev = span.getAttribute('style') || '';
-			span.setAttribute('style', prev ? `${prev};${sty}` : sty);
+			span.setAttribute('style', sty);
 		}
-		user.postProcessHTML(span);
+		this.renderSection(span, text, user);
 		this.activeSections.add(span);
+	}
+
+	/** Génère le contenu coloré d'une section. */
+	private renderSection(span: HTMLElement, text: string, user: UserProfile): void {
+		span.innerHTML = user.toHTML(text, span);
+		user.postProcessHTML(span);
+		this.moveStylesToSheet(span);
+	}
+
+	/**
+	 * Déplace les styles en ligne générés par LireCouleur vers la feuille `color-read` : l'ordre
+	 * d'application des réglages ne joue qu'entre feuilles de style.
+	 */
+	private moveStylesToSheet(section: HTMLElement): void {
+		const knownStyles = this.styleIds.size;
+		const elements = [section, ...Array.from(section.querySelectorAll<HTMLElement>('[style]'))];
+		for (const el of elements) {
+			const declarations = Array.from(el.style)
+				.map((property) => `${property}: ${el.style.getPropertyValue(property)} !important;`)
+				.join(' ');
+			el.removeAttribute('style');
+			if (!declarations) {
+				continue;
+			}
+			if (!this.styleIds.has(declarations)) {
+				this.styleIds.set(declarations, this.styleIds.size);
+			}
+			el.setAttribute(COLOR_READ_STYLE_ID_ATTR, String(this.styleIds.get(declarations)));
+		}
+		if (this.styleIds.size > knownStyles) {
+			this.updateStyle();
+		}
+	}
+
+	private updateStyle(): void {
+		const rules = Array.from(this.styleIds).map(
+			([declarations, id]) => `[${COLOR_READ_STYLE_ID_ATTR}="${id}"] { ${declarations} }`,
+		);
+		stylesServiceInstance.setStyle(COLOR_READ_STYLE, COLOR_READ_BASE_CSS + rules.join('\n'));
 	}
 
 	private transformElement(el: HTMLElement): void {
