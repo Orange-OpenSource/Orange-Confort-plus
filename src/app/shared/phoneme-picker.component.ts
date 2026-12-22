@@ -66,13 +66,11 @@ class PhonemePickerComponent extends HTMLElement {
 		}
 	}
 
-	/** Liste des phonèmes proposés à l'ajout. */
 	setPhonemes = (items: ProcessFormatRule[]): void => {
 		this.items = Array.isArray(items) ? items : [];
 		this.renderList();
 	};
 
-	/** Donne le focus au premier phonème proposé. */
 	focusFirstAvailable = (): void => {
 		this.getOptions()[0]?.focus();
 	};

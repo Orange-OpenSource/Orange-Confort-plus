@@ -31,7 +31,7 @@ const CONTAINER_BUTTONS_ID = `${PREFIX}container-buttons`;
 const TEXT_COLOR_SPAN_CLASS = `${PREFIX}colored-text`;
 const TEXT_ALTERNATE_LINES = `${PREFIX}alternateLines`;
 const BODY_ELEMENTS_FILTER = 'script,style,link,meta';
-/** Gabarit du profil fonds foncés ; les règles sont construites à partir de `PHONEMES`. */
+/* Gabarit du profil fonds foncés ; les règles sont construites à partir de `PHONEMES`. */
 const DARK_BG_COLOR_PROFILE = {
     name: 'Palette fonds foncés',
     params: { novice_reader: true },
@@ -52,7 +52,7 @@ const DARK_BG_COLOR_PALETTE = {
         '#fee347', '#ffff66', '#16b84e', '#66ff33', '#bef574', '#ececec'
     ]
 };
-/** Gabarit du profil fonds clairs ; les règles sont construites à partir de `PHONEMES`. */
+/* Gabarit du profil fonds clairs ; les règles sont construites à partir de `PHONEMES`. */
 const LIGHT_BG_COLOR_PROFILE = {
     name: 'Palette fonds clairs',
     params: { novice_reader: true },
@@ -72,7 +72,7 @@ const LIGHT_BG_COLOR_PALETTE = {
         '#333333'
     ]
 };
-/**
+/*
  * Liste complète des phonèmes colorables, dans leur ordre d'affichage :
  * - `defaultColors` renseigné : phonème coloré par défaut dans le profil correspondant ;
  * - `defaultColors` vide : phonème listé d'office parmi les autres phonèmes, sans coloration ;

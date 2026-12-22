@@ -1,4 +1,4 @@
-/**
+/*
  * Globals fournis par les scripts LireCouleur (bundle toolbar, voir build/terser.js).
  */
 declare class JsonProfile {
@@ -41,7 +41,7 @@ declare class ProcessFormatRule {
 	phonemes?: string[];
 	phonetics?: string;
 	example?: string | string[];
-	/** Clé i18n de l'exemple, prioritaire sur `example`. */
+	/* Clé i18n de l'exemple, prioritaire sur `example`. */
 	exampleKey?: string;
 }
 

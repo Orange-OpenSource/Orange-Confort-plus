@@ -55,7 +55,7 @@ class ColorProfileRuleComponent extends HTMLElement {
 		this.renderRule();
 	}
 
-	/** Applique une nouvelle couleur à la règle affichée, sans recréer l'élément ; vide = règle sans couleur. */
+	/* Applique une nouvelle couleur à la règle affichée, sans recréer l'élément ; vide = règle sans couleur. */
 	setColor = (color: string): void => {
 		if (!this.rule) {
 			return;
@@ -64,7 +64,6 @@ class ColorProfileRuleComponent extends HTMLElement {
 		this.setAttribute('data-rule', JSON.stringify(this.rule));
 	};
 
-	/** Reflète l'état d'ouverture du sélecteur de couleur associé à cette tuile. */
 	setPickerExpanded = (expanded: boolean): void => {
 		this.cardBtn?.setAttribute('aria-expanded', String(expanded));
 	};

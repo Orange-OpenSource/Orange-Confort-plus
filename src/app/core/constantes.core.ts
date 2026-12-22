@@ -40,7 +40,7 @@ const TEXT_ALTERNATE_LINES = `${PREFIX}alternateLines`;
 
 const BODY_ELEMENTS_FILTER = 'script,style,link,meta';
 
-/** Gabarit du profil fonds foncés ; les règles sont construites à partir de `PHONEMES`. */
+/* Gabarit du profil fonds foncés ; les règles sont construites à partir de `PHONEMES`. */
 const DARK_BG_COLOR_PROFILE = {
 	name: 'Palette fonds foncés',
 	params: { novice_reader: true },
@@ -63,7 +63,7 @@ const DARK_BG_COLOR_PALETTE = {
 	]
 };
 
-/** Gabarit du profil fonds clairs ; les règles sont construites à partir de `PHONEMES`. */
+/* Gabarit du profil fonds clairs ; les règles sont construites à partir de `PHONEMES`. */
 const LIGHT_BG_COLOR_PROFILE = {
 	name: 'Palette fonds clairs',
 	params: { novice_reader: true },
@@ -85,7 +85,7 @@ const LIGHT_BG_COLOR_PALETTE = {
 	]
 };
 
-/**
+/*
  * Liste complète des phonèmes colorables, dans leur ordre d'affichage :
  * - `defaultColors` renseigné : phonème coloré par défaut dans le profil correspondant ;
  * - `defaultColors` vide : phonème listé d'office parmi les autres phonèmes, sans coloration ;

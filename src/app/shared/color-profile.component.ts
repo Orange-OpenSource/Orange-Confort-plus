@@ -64,7 +64,7 @@ class ColorProfileComponent extends HTMLElement {
 	private otherRulesList: HTMLElement | null = null;
 	private activeRule: ColorProfileRuleComponent | null = null;
 	private activeRuleKey: string = null;
-	/** Règle ajoutée dont la couleur n'a pas encore été validée. */
+	/* Règle ajoutée dont la couleur n'a pas encore été validée. */
 	private pendingRule: ColorProfileRuleComponent | null = null;
 
 	constructor() {
@@ -153,7 +153,6 @@ class ColorProfileComponent extends HTMLElement {
 		this.updateAddButton();
 	};
 
-	/** État initial des accordéons : phonèmes par défaut dépliés, autres phonèmes repliés. */
 	private resetAccordions = (): void => {
 		this.accordionBtns.forEach((btn: HTMLButtonElement, index: number) => {
 			this.setAccordionOpen(btn, index === 0);
@@ -174,7 +173,6 @@ class ColorProfileComponent extends HTMLElement {
 
 	private isDark = (): boolean => this.dataset.background === 'black';
 
-	/** Désactive le bouton d'ajout quand il ne reste aucun phonème à ajouter. */
 	private updateAddButton = (): void => {
 		if (!this.addBtn) {
 			return;
@@ -211,7 +209,7 @@ class ColorProfileComponent extends HTMLElement {
 		}
 	};
 
-	/** Ajoute aux autres phonèmes une règle sans couleur pour le phonème choisi, puis ouvre le sélecteur de couleur. */
+	/* Ajoute aux autres phonèmes une règle sans couleur pour le phonème choisi, puis ouvre le sélecteur de couleur. */
 	private addRule = (rule: ProcessFormatRule): void => {
 		const rulesContainer = this.otherRulesList;
 		if (!rulesContainer || !rule) {
@@ -261,7 +259,7 @@ class ColorProfileComponent extends HTMLElement {
 		this.picker.focusSelectedSwatch();
 	};
 
-	/**
+	/*
 	 * Place la carte juste sous l'élément déclencheur, alignée sur le bord droit du panneau,
 	 * puis s'assure qu'elle est visible dans la zone défilante de la palette.
 	 */
@@ -281,7 +279,6 @@ class ColorProfileComponent extends HTMLElement {
 		popover.scrollIntoView({ block: 'nearest' });
 	};
 
-	/** Couleurs des règles affichées, hormis celle en cours d'édition. */
 	private getOtherRulesColors = (ruleElement: ColorProfileRuleComponent): string[] => {
 		return Array.from(this.querySelectorAll<ColorProfileRuleComponent>('app-color-profile-rule'))
 			.filter((element: ColorProfileRuleComponent) => element !== ruleElement)
@@ -289,7 +286,7 @@ class ColorProfileComponent extends HTMLElement {
 			.filter(Boolean);
 	};
 
-	/**
+	/*
 	 * Ferme le sélecteur de couleur. Par défaut la sélection courante est validée
 	 * (bouton retour, Échap, clic extérieur, ouverture d'une autre règle).
 	 */
@@ -319,7 +316,7 @@ class ColorProfileComponent extends HTMLElement {
 		this.activeRuleKey = null;
 	};
 
-	/** Enregistre la couleur choisie ; une couleur vide retire la coloration de la règle. */
+	/* Enregistre la couleur choisie ; une couleur vide retire la coloration de la règle. */
 	private applyColor = (color: string): void => {
 		const ruleElement = this.activeRule;
 		const ruleKey = this.activeRuleKey;

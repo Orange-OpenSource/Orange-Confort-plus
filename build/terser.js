@@ -26,7 +26,7 @@ const LIRECOULEUR_FILES = [
 ];
 const LIRECOULEUR_BUNDLE = 'vendors/lirecouleur.bundle.js';
 
-/**
+/*
  * LireCouleur isolé dans une IIFE : seul `JsonProfile` est exposé à la portée globale,
  * pour ne pas entrer en conflit avec les globales de la page hôte (version serveur).
  */

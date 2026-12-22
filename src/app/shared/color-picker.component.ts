@@ -68,22 +68,21 @@ class ColorPickerComponent extends HTMLElement {
 		this.render();
 	}
 
-	/** Couleur sélectionnée, ou `null` si aucune pastille n'est cochée. */
+	/* Couleur sélectionnée, ou `null` si aucune pastille n'est cochée. */
 	getValue = (): string | null => this.selected;
 
-	/** Palette proposée à l'utilisateur ; la sélection courante est conservée si possible. */
+	/* Palette proposée à l'utilisateur ; la sélection courante est conservée si possible. */
 	setPalette = (colors: string[]): void => {
 		this.colors = Array.isArray(colors) ? colors : [];
 		this.render();
 	};
 
-	/** Couleurs déjà associées à d'autres règles : signalées par une coche, sans empêcher leur sélection. */
+	/* Couleurs déjà associées à d'autres règles : signalées par une coche, sans empêcher leur sélection. */
 	setUsedColors = (colors: string[]): void => {
 		this.usedColors = new Set((colors ?? []).map(this.normalizeColor).filter(Boolean));
 		this.render();
 	};
 
-	/** Donne le focus à la pastille sélectionnée, sinon à la première de la grille. */
 	focusSelectedSwatch = (): void => {
 		(this.grid?.querySelector<HTMLButtonElement>('button[tabindex="0"]'))?.focus();
 	};
@@ -118,7 +117,7 @@ class ColorPickerComponent extends HTMLElement {
 		this.renderSwatches();
 	};
 
-	/** Affiche l'icône du mode d'usage courant ; masquée tant qu'aucun mode n'est sélectionné. */
+	/* Affiche l'icône du mode d'usage courant ; masquée tant qu'aucun mode n'est sélectionné. */
 	private renderModeIcon = (): void => {
 		if (!this.modeIcon) {
 			return;
@@ -163,7 +162,7 @@ class ColorPickerComponent extends HTMLElement {
 		this.updateSelection();
 	};
 
-	/** Reflète la sélection sur les pastilles ; une seule est focalisable au clavier (roving tabindex). */
+	/* Reflète la sélection sur les pastilles ; une seule est focalisable au clavier (roving tabindex). */
 	private updateSelection = (focused?: HTMLButtonElement): void => {
 		const swatches = this.getSwatches();
 		const tabbable = focused
@@ -175,7 +174,7 @@ class ColorPickerComponent extends HTMLElement {
 		});
 	};
 
-	/** Coche la pastille, ou la décoche si elle l'était déjà : une seule couleur au plus est sélectionnée. */
+	/* Coche la pastille, ou la décoche si elle l'était déjà : une seule couleur au plus est sélectionnée. */
 	private toggle = (swatch: HTMLButtonElement): void => {
 		const color = swatch.dataset.color;
 		this.selected = this.selected === color ? null : color;

@@ -1,15 +1,15 @@
 let colorReadServiceIsInstantiated: boolean;
 
-/** Blocs de texte éligibles au clic (hors tokenisation préalable). */
+/* Blocs de texte éligibles au clic (hors tokenisation préalable). */
 const COLOR_READ_BLOCK_SELECTOR =
 	'p, li, blockquote, td, th, h1, h2, h3, h4, h5, h6, dd, dt';
 
 const COLOR_READ_SECTION_ATTR = 'data-cplus-cr-section';
 const COLOR_READ_ORIGINAL_ATTR = 'data-cplus-cr-original';
 const COLOR_READ_ARMED_ATTR = 'data-cplus-cr-armed';
-/** Section colorée faisant partie d'un élément coloré par nœuds texte. */
+/* Section colorée faisant partie d'un élément coloré par nœuds texte. */
 const COLOR_READ_PART_ATTR = 'data-cplus-cr-part';
-/** Lien/bouton coloré par nœuds texte : seul à porter le contour de survol, à la place de ses sections. */
+/* Lien/bouton coloré par nœuds texte : seul à porter le contour de survol, à la place de ses sections. */
 const COLOR_READ_SPLIT_ATTR = 'data-cplus-cr-split';
 const COLOR_READ_STYLE_ARMED = 'color-read-armed';
 
@@ -24,11 +24,11 @@ html[${COLOR_READ_ARMED_ATTR}] [${COLOR_READ_SPLIT_ATTR}]:hover {
 }
 `;
 
-/** Numéro du style LireCouleur appliqué à un élément, défini dans la feuille `color-read`. */
+/* Numéro du style LireCouleur appliqué à un élément, défini dans la feuille `color-read`. */
 const COLOR_READ_STYLE_ID_ATTR = 'data-cplus-cr-style';
 const COLOR_READ_STYLE = 'color-read';
 
-/**
+/*
  * Base de la feuille `color-read` : ce que la coloration ne définit pas est hérité du texte environnant.
  * Même spécificité que « Couleurs Texte-fond » (`:where` ne compte pas) : l'ordre des feuilles les départage.
  */
@@ -59,7 +59,7 @@ const ClickScope = Object.freeze({
 } as const);
 type ClickScopeValue = (typeof ClickScope)[keyof typeof ClickScope];
 
-/**
+/*
  * Phonème colorable ; `defaultColors` indique, par profil, sa couleur par défaut.
  * Une couleur vide le liste d'office parmi les autres phonèmes, sans le colorer.
  */
@@ -67,10 +67,9 @@ interface PhonemeDefinition extends ProcessFormatRule {
 	defaultColors?: Partial<Record<ColorProfileKey, string>>;
 }
 
-/** Couleur choisie pour une règle, indexée par sa clé (`phonemes` joints). */
+/* Couleur choisie pour une règle, indexée par sa clé (`phonemes` joints). */
 type ColorRuleOverrides = Record<string, string>;
 type ColorProfileOverrides = Partial<Record<ColorProfileKey, ColorRuleOverrides>>;
-/** Personnalisations indexées par mode d'usage. */
 type ColorModeOverrides = Record<string, ColorProfileOverrides>;
 
 const COLOR_READ_COLORS_STORAGE_KEY = 'color-read-profile-colors';
@@ -90,7 +89,7 @@ const SCOPES = new Set<string>(Object.values(ClickScope));
 const COLOR_READ_IGNORE_INTERACTIVE_SELECTOR =
 	'input, textarea, select, option, [contenteditable="true"]';
 
-/**
+/*
  * Éléments actionnables colorés en entier quelle que soit la portée :
  * le premier clic colore leur texte, le second déclenche leur comportement.
  * Un lien sans `href` (ancre nommée) est traité comme du texte.
@@ -101,11 +100,11 @@ const COLOR_READ_ACTIONABLE_SELECTOR =
 	'[role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], ' +
 	'[role="radio"], [role="switch"], [role="option"]';
 
-/** Nœuds texte jamais colorés : contenu non affiché, de formulaire ou déjà coloré. */
+/* Nœuds texte jamais colorés : contenu non affiché, de formulaire ou déjà coloré. */
 const COLOR_READ_SKIP_TEXT_SELECTOR =
 	`svg, script, style, noscript, textarea, select, option, [contenteditable="true"], [${COLOR_READ_SECTION_ATTR}]`;
 
-/**
+/*
  * Remplace `instanceof Element` / `instanceof HTMLElement`, qui renvoient false
  * dans le content script de l'extension Firefox.
  */
@@ -119,7 +118,7 @@ class ColorReadService {
 
 	private activeSections = new Set<HTMLElement>();
 	private splitElements = new Set<HTMLElement>();
-	/** Styles générés par LireCouleur, chacun associé à son numéro dans la feuille `color-read`. */
+	/* Styles générés par LireCouleur, chacun associé à son numéro dans la feuille `color-read`. */
 	private styleIds = new Map<string, number>();
 
 	private colorOverrides: ColorModeOverrides = {};
@@ -196,7 +195,7 @@ class ColorReadService {
 		this.arm();
 	};
 
-	/**
+	/*
 	 * Charge les couleurs personnalisées du mode d'usage courant depuis le stockage local.
 	 * Les accès ultérieurs (`getColorProfile`) se font ensuite de façon synchrone.
 	 */
@@ -224,7 +223,7 @@ class ColorReadService {
 			});
 	};
 
-	/** Identifiant stable d'une règle de coloration, indépendant de son rang d'affichage. */
+	/* Identifiant stable d'une règle de coloration, indépendant de son rang d'affichage. */
 	getRuleKey = (rule: ProcessFormatRule): string => {
 		if (Array.isArray(rule?.phonemes) && rule.phonemes.length > 0) {
 			return rule.phonemes.join('|');
@@ -232,7 +231,6 @@ class ColorReadService {
 		return rule?.phonetics ?? '';
 	};
 
-	/** Exemple affiché pour une règle ; `exampleKey` désigne un libellé traduit. */
 	getRuleExample = (rule: ProcessFormatRule): string => {
 		if (rule?.exampleKey) {
 			return i18nServiceInstance.getMessage(rule.exampleKey);
@@ -240,14 +238,12 @@ class ColorReadService {
 		return Array.isArray(rule?.example) ? rule.example.join(', ') : (rule?.example ?? '');
 	};
 
-	/** Palette de couleurs proposées pour un profil. */
 	getColorPalette = (profileKey: ColorProfileKey): string[] => {
 		return profileKey === ColorMode.COLOR_DARK_BG
 			? DARK_BG_COLOR_PALETTE.colors
 			: LIGHT_BG_COLOR_PALETTE.colors;
 	};
 
-	/** Règle de coloration issue d'un phonème, sans ses couleurs par défaut. */
 	private toRule = (phoneme: PhonemeDefinition, color: string): ProcessFormatRule => {
 		const { defaultColors, ...rule } = structuredClone(phoneme);
 		return { ...rule, color } as ProcessFormatRule;
@@ -257,7 +253,6 @@ class ColorReadService {
 		return this.colorOverrides[this.currentModeName]?.[profileKey] ?? {};
 	};
 
-	/** Indique si la règle fait partie des phonèmes colorés par défaut du profil. */
 	isDefaultRule = (profileKey: ColorProfileKey, ruleKey: string): boolean => {
 		return PHONEMES.some(
 			(phoneme: PhonemeDefinition) =>
@@ -265,7 +260,6 @@ class ColorReadService {
 		);
 	};
 
-	/** Phonèmes colorés par défaut du profil, avec les couleurs personnalisées éventuelles. */
 	getDefaultRules = (profileKey: ColorProfileKey): ProcessFormatRule[] => {
 		const overrides = this.getProfileOverrides(profileKey);
 		return PHONEMES
@@ -279,7 +273,7 @@ class ColorReadService {
 			});
 	};
 
-	/** Indique si le phonème est listé d'office dans le profil (coloré ou non par défaut). */
+	/* Indique si le phonème est listé d'office dans le profil (coloré ou non par défaut). */
 	private hasDefaultEntry = (phoneme: PhonemeDefinition, profileKey: ColorProfileKey): boolean => {
 		return typeof phoneme.defaultColors?.[profileKey] === 'string';
 	};
@@ -291,7 +285,7 @@ class ColorReadService {
 		);
 	};
 
-	/** Phonèmes listés d'office sans couleur par défaut, avec les couleurs personnalisées éventuelles. */
+	/* Phonèmes listés d'office sans couleur par défaut, avec les couleurs personnalisées éventuelles. */
 	getOtherDefaultRules = (profileKey: ColorProfileKey): ProcessFormatRule[] => {
 		const overrides = this.getProfileOverrides(profileKey);
 		return PHONEMES
@@ -304,7 +298,7 @@ class ColorReadService {
 			});
 	};
 
-	/**
+	/*
 	 * Phonèmes ajoutés par l'utilisateur : couleurs personnalisées ne correspondant
 	 * à aucun phonème listé d'office dans le profil, dans l'ordre d'ajout.
 	 */
@@ -324,7 +318,7 @@ class ColorReadService {
 		return rules;
 	};
 
-	/** Profil du mode demandé : phonèmes colorés par défaut, autres phonèmes listés, puis phonèmes ajoutés. */
+	/* Profil du mode demandé : phonèmes colorés par défaut, autres phonèmes listés, puis phonèmes ajoutés. */
 	getColorProfile = (profileKey: ColorProfileKey): Record<string, unknown> => {
 		const profile = structuredClone(
 			profileKey === ColorMode.COLOR_DARK_BG
@@ -344,7 +338,7 @@ class ColorReadService {
 		return profile as unknown as Record<string, unknown>;
 	};
 
-	/** Phonèmes pouvant encore être ajoutés : ni listés d'office, ni déjà ajoutés. */
+	/* Phonèmes pouvant encore être ajoutés : ni listés d'office, ni déjà ajoutés. */
 	getAvailablePhonemes = (profileKey: ColorProfileKey): ProcessFormatRule[] => {
 		const addedKeys = new Set<string>(
 			this.getAddedRules(profileKey).map((rule) => this.getRuleKey(rule)),
@@ -356,7 +350,7 @@ class ColorReadService {
 			.map((phoneme: PhonemeDefinition) => this.toRule(phoneme, ''));
 	};
 
-	/**
+	/*
 	 * Associe une couleur à une règle pour le mode d'usage courant, puis recolore
 	 * immédiatement le texte déjà altéré dans la page. Une couleur vide retire la coloration de la règle.
 	 */
@@ -389,7 +383,6 @@ class ColorReadService {
 		});
 	};
 
-	/** Rétablit les profils de coloration d'origine pour le mode d'usage courant. */
 	resetColorOverrides = (): Promise<void> => {
 		return this.loadColorOverrides(true).then(() => {
 			const { [this.currentModeName]: removed, ...others } = this.colorOverrides;
@@ -402,7 +395,7 @@ class ColorReadService {
 		});
 	};
 
-	/**
+	/*
 	 * Replace la feuille de la coloration après celles des autres réglages, pour qu'elle s'applique
 	 * en dernier. Sans effet si la coloration est désactivée.
 	 */
@@ -414,7 +407,6 @@ class ColorReadService {
 		this.updateStyle();
 	};
 
-	/** Régénère la coloration des zones actives avec le profil courant. */
 	refreshActiveColors = (): void => {
 		if (
 			this.mode !== ColorMode.COLOR_DARK_BG &&
@@ -521,7 +513,7 @@ class ColorReadService {
 		return this.activeSections.size > 0;
 	}
 
-	/**
+	/*
 	 * Rétablit le texte ; sans coloration en cours, l'événement suit son cours (menu contextuel compris).
 	 *
 	 * @param eventConsumption `full` = preventDefault + stopPropagation (clic / Échap) ;
@@ -543,7 +535,7 @@ class ColorReadService {
 		return true;
 	}
 
-	/**
+	/*
 	 * Un clic sur un autre élément remplace la coloration en cours par celle de l'élément cliqué ;
 	 * un clic sur l'élément déjà coloré, hors texte colorable ou en portée « tout » la retire.
 	 */
@@ -618,7 +610,7 @@ class ColorReadService {
 		}
 	}
 
-	/** Le bloc est déjà coloré, hors liens et boutons. */
+	/* Le bloc est déjà coloré, hors liens et boutons. */
 	private isBlockColored(block: HTMLElement): boolean {
 		for (const span of Array.from(this.activeSections)) {
 			if (block.contains(span) && !span.closest(COLOR_READ_ACTIONABLE_SELECTOR)) {
@@ -628,7 +620,7 @@ class ColorReadService {
 		return false;
 	}
 
-	/**
+	/*
 	 * Clic en deux temps sur un lien ou un bouton : déjà coloré, le clic suit son cours
 	 * (comportement natif) ; sinon il est consommé pour colorer tout son texte.
 	 */
@@ -662,7 +654,7 @@ class ColorReadService {
 		return false;
 	}
 
-	/**
+	/*
 	 * Colore chaque nœud texte de l'élément sans altérer sa structure : les liens,
 	 * boutons, icônes et écouteurs qu'il contient sont conservés et restent actionnables.
 	 */
@@ -777,7 +769,7 @@ class ColorReadService {
 		return null;
 	}
 
-	/**
+	/*
 	 * Bloc et position cliqués, exprimée dans le texte d'origine : les sections colorées
 	 * comptent pour la longueur de leur texte d'origine.
 	 */
@@ -849,7 +841,7 @@ class ColorReadService {
 		return this.rangeForSubstring(block, bounds.start, bounds.end);
 	}
 
-	/** La plage ne couvre qu'un nœud texte : l'envelopper ne déplace aucun élément. */
+	/* La plage ne couvre qu'un nœud texte : l'envelopper ne déplace aucun élément. */
 	private wrapRange(range: Range, span: HTMLElement): boolean {
 		try {
 			range.surroundContents(span);
@@ -859,7 +851,7 @@ class ColorReadService {
 		}
 	}
 
-	/** Sous-plages limitées chacune à un nœud texte colorable, dans l'ordre du document. */
+	/* Sous-plages limitées chacune à un nœud texte colorable, dans l'ordre du document. */
 	private splitRangeByTextNodes(range: Range): Range[] {
 		const ranges: Range[] = [];
 		const walker = document.createTreeWalker(
@@ -893,7 +885,7 @@ class ColorReadService {
 		}
 	}
 
-	/**
+	/*
 	 * Colore un mot ou une phrase. Une plage qui traverse des éléments (lien, mise en forme…)
 	 * est colorée nœud texte par nœud texte, sans déplacer ni perdre ces éléments.
 	 */
@@ -916,7 +908,6 @@ class ColorReadService {
 		}
 	}
 
-	/** Enveloppe une plage limitée à un nœud texte dans une section colorée. */
 	private wrapTextRange(range: Range, user: UserProfile, isPart: boolean): void {
 		const text = range.toString();
 		const span = document.createElement('span');
@@ -936,14 +927,13 @@ class ColorReadService {
 		this.activeSections.add(span);
 	}
 
-	/** Génère le contenu coloré d'une section. */
 	private renderSection(span: HTMLElement, text: string, user: UserProfile): void {
 		span.innerHTML = user.toHTML(text, span);
 		user.postProcessHTML(span);
 		this.moveStylesToSheet(span);
 	}
 
-	/**
+	/*
 	 * Déplace les styles en ligne générés par LireCouleur vers la feuille `color-read` : l'ordre
 	 * d'application des réglages ne joue qu'entre feuilles de style.
 	 */
@@ -1033,7 +1023,7 @@ class ColorReadService {
 		return JsonProfile.from(this.withoutUncoloredRules(this.getColorProfile(ColorMode.COLOR_LIGHT_BG)));
 	}
 
-	/** Les règles dont l'utilisateur a retiré la couleur ne doivent pas colorer le texte. */
+	/* Les règles dont l'utilisateur a retiré la couleur ne doivent pas colorer le texte. */
 	private withoutUncoloredRules(profile: Record<string, unknown>): Record<string, unknown> {
 		const steps = (profile as { process?: { format?: ProcessFormatRule[] }[] }).process ?? [];
 		for (const step of steps) {
@@ -1057,7 +1047,7 @@ class ColorReadService {
 		return this.buildAlternatingColoredSyllablesProfile();
 	}
 
-	/** Séparateur syllabique uniquement (point médian), sans coloration. */
+	/* Séparateur syllabique uniquement (point médian), sans coloration. */
 	private buildSeparatedSyllablesProfile(): JsonProfile {
 		return JsonProfile.from({
 			name: 'C+ syllabes séparées',
@@ -1076,7 +1066,7 @@ class ColorReadService {
 		} as Record<string, unknown>);
 	}
 
-	/** Alternance bicolore par syllabe, sans séparateur ; muets en gris. */
+	/* Alternance bicolore par syllabe, sans séparateur ; muets en gris. */
 	private buildAlternatingColoredSyllablesProfile(): JsonProfile {
 		const formatSyllables = COLOR_READ_SYLLABLE_COLORS.map((color) => ({
 			color,
