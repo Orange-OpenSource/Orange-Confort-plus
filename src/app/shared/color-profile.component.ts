@@ -6,7 +6,7 @@ colorProfileLayout.innerHTML = `
 				<h4 class="accordion-header m-0">
 					<button
 						type="button"
-						class="${PREFIX}color-profile-accordion-btn accordion-button fs-6 px-2"
+						class="sc-color-profile__accordion-btn accordion-button fs-6 px-2"
 						aria-expanded="true"
 						aria-controls="${PREFIX}color-profile-default-panel"
 						data-i18n="colorProfile_defaultSubtitle"
@@ -14,7 +14,7 @@ colorProfileLayout.innerHTML = `
 				</h4>
 				<div id="${PREFIX}color-profile-default-panel" class="accordion-collapse collapse show">
 					<div class="accordion-body px-2 py-2">
-						<div class="${PREFIX}color-profile-default-rules d-flex flex-column gap-2"></div>
+						<div class="sc-color-profile__default-rules d-flex flex-column gap-2"></div>
 					</div>
 				</div>
 			</div>
@@ -22,7 +22,7 @@ colorProfileLayout.innerHTML = `
 				<h4 class="accordion-header m-0">
 					<button
 						type="button"
-						class="${PREFIX}color-profile-accordion-btn accordion-button collapsed fs-6 px-2"
+						class="sc-color-profile__accordion-btn accordion-button collapsed fs-6 px-2"
 						aria-expanded="false"
 						aria-controls="${PREFIX}color-profile-other-panel"
 						data-i18n="colorProfile_otherSubtitle"
@@ -30,17 +30,17 @@ colorProfileLayout.innerHTML = `
 				</h4>
 				<div id="${PREFIX}color-profile-other-panel" class="accordion-collapse collapse">
 					<div class="accordion-body px-2 py-2">
-						<div class="${PREFIX}color-profile-other-rules d-flex flex-column gap-2"></div>
+						<div class="sc-color-profile__other-rules d-flex flex-column gap-2"></div>
 						<button
 							type="button"
-							class="${PREFIX}color-profile-add btn btn-primary w-100 mt-2"
+							class="sc-color-profile__add btn btn-primary w-100 mt-2"
 							aria-haspopup="dialog"
 							aria-expanded="false"
 						>
 							<span class="d-inline-flex me-1" aria-hidden="true">
 								<app-icon data-name="Plus_small" data-size="1.5em"></app-icon>
 							</span>
-							<span class="${PREFIX}color-profile-add-label"></span>
+							<span class="sc-color-profile__add-label"></span>
 						</button>
 					</div>
 				</div>
@@ -74,10 +74,10 @@ class ColorProfileComponent extends HTMLElement {
 
 		this.picker = this.querySelector('app-color-picker') as ColorPickerComponent;
 		this.phonemePicker = this.querySelector('app-phoneme-picker') as PhonemePickerComponent;
-		this.addBtn = this.querySelector(`.${PREFIX}color-profile-add`);
-		this.accordionBtns = Array.from(this.querySelectorAll<HTMLButtonElement>(`.${PREFIX}color-profile-accordion-btn`));
-		this.defaultRulesList = this.querySelector(`.${PREFIX}color-profile-default-rules`);
-		this.otherRulesList = this.querySelector(`.${PREFIX}color-profile-other-rules`);
+		this.addBtn = this.querySelector('.sc-color-profile__add');
+		this.accordionBtns = Array.from(this.querySelectorAll<HTMLButtonElement>('.sc-color-profile__accordion-btn'));
+		this.defaultRulesList = this.querySelector('.sc-color-profile__default-rules');
+		this.otherRulesList = this.querySelector('.sc-color-profile__other-rules');
 
 		this.handler = this.createHandler();
 	}
@@ -96,7 +96,7 @@ class ColorProfileComponent extends HTMLElement {
 			element.textContent = i18nServiceInstance.getMessage(element.dataset.i18n);
 		});
 
-		const addLabel = this.querySelector(`.${PREFIX}color-profile-add-label`);
+		const addLabel = this.querySelector('.sc-color-profile__add-label');
 		if (addLabel) {
 			addLabel.textContent = i18nServiceInstance.getMessage('colorProfile_addPhoneme');
 		}

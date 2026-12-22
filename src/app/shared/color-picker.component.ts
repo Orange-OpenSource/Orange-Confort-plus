@@ -1,16 +1,16 @@
 const colorPickerLayout: HTMLTemplateElement = document.createElement('template');
 colorPickerLayout.innerHTML = `
-<div class="${PREFIX}color-picker-card card border-black">
-	<div class="${PREFIX}color-picker-header card-header d-flex align-items-center gap-2">
-		<button type="button" class="${PREFIX}color-picker-back align-self-stretch d-inline-flex align-items-center gap-1 border-0 border-end rounded-0 text-reset px-2">
+<div class="sc-color-picker__card card border-black">
+	<div class="sc-color-picker__header card-header d-flex align-items-center gap-2">
+		<button type="button" class="sc-color-picker__back align-self-stretch d-inline-flex align-items-center gap-1 border-0 border-end rounded-0 text-reset px-2">
 			<span class="d-inline-flex" aria-hidden="true">
 				<app-icon data-name="Form_Chevron_left" data-size="1em"></app-icon>
 			</span>
-			<app-icon class="${PREFIX}color-picker-mode-icon d-none" data-size="1.25em"></app-icon>
+			<app-icon class="sc-color-picker__mode-icon d-none" data-size="1.25em"></app-icon>
 		</button>
-		<span class="${PREFIX}color-picker-title fs-7"></span>
+		<span class="sc-color-picker__title fs-7"></span>
 	</div>
-	<div class="${PREFIX}color-picker-grid d-grid gap-2 p-2" role="group"></div>
+	<div class="sc-color-picker__grid d-grid gap-2 p-2" role="group"></div>
 </div>
 `;
 
@@ -36,12 +36,12 @@ class ColorPickerComponent extends HTMLElement {
 
 		this.appendChild(colorPickerLayout.content.cloneNode(true));
 
-		this.card = this.querySelector(`.${PREFIX}color-picker-card`);
-		this.header = this.querySelector(`.${PREFIX}color-picker-header`);
-		this.titleEl = this.querySelector(`.${PREFIX}color-picker-title`);
-		this.modeIcon = this.querySelector(`.${PREFIX}color-picker-mode-icon`);
-		this.backBtn = this.querySelector(`.${PREFIX}color-picker-back`);
-		this.grid = this.querySelector(`.${PREFIX}color-picker-grid`);
+		this.card = this.querySelector('.sc-color-picker__card');
+		this.header = this.querySelector('.sc-color-picker__header');
+		this.titleEl = this.querySelector('.sc-color-picker__title');
+		this.modeIcon = this.querySelector('.sc-color-picker__mode-icon');
+		this.backBtn = this.querySelector('.sc-color-picker__back');
+		this.grid = this.querySelector('.sc-color-picker__grid');
 
 		this.handler = this.createHandler();
 	}
@@ -93,7 +93,7 @@ class ColorPickerComponent extends HTMLElement {
 	private normalizeColor = (color: string): string => (color || '').trim().toLowerCase();
 
 	private getSwatches = (): HTMLButtonElement[] =>
-		Array.from(this.grid?.querySelectorAll<HTMLButtonElement>(`.${PREFIX}color-picker-swatch`) ?? []);
+		Array.from(this.grid?.querySelectorAll<HTMLButtonElement>('.sc-color-picker__swatch') ?? []);
 
 	private render = (): void => {
 		if (!this.card) {
@@ -148,12 +148,12 @@ class ColorPickerComponent extends HTMLElement {
 
 			const swatch = document.createElement('button');
 			swatch.type = 'button';
-			swatch.classList.add(`${PREFIX}color-picker-swatch`, 'border', 'p-0');
-			swatch.classList.toggle(`${PREFIX}color-picker-swatch-used`, used);
+			swatch.classList.add('sc-color-picker__swatch', 'border', 'p-0');
+			swatch.classList.toggle('sc-color-picker__swatch--used', used);
 			swatch.dataset.color = hex;
 			swatch.style.backgroundColor = hex;
 
-			swatch.innerHTML = `<app-icon class="${PREFIX}color-picker-tick" data-name="tick" data-size="100%"></app-icon><span class="visually-hidden"></span>`;
+			swatch.innerHTML = `<app-icon class="sc-color-picker__tick" data-name="tick" data-size="100%"></app-icon><span class="visually-hidden"></span>`;
 			swatch.querySelector('.visually-hidden').textContent =
 				i18nServiceInstance.getMessage(used ? 'colorPicker_swatchUsed' : 'colorPicker_swatch', [hex]);
 
@@ -217,7 +217,7 @@ class ColorPickerComponent extends HTMLElement {
 				return;
 			}
 
-			const swatch = (event.target as HTMLElement)?.closest?.(`.${PREFIX}color-picker-swatch`) as HTMLButtonElement;
+			const swatch = (event.target as HTMLElement)?.closest?.('.sc-color-picker__swatch') as HTMLButtonElement;
 			if (!swatch) {
 				return;
 			}

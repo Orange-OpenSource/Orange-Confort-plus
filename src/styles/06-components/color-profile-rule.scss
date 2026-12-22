@@ -1,0 +1,23 @@
+.sc-color-profile-rule__swatch {
+	aspect-ratio: 1;
+	width: 3.5em;
+}
+
+.sc-color-profile-rule__swatch.sc-color-profile-rule__swatch--empty {
+	// Pastille d'une règle sans couleur : toujours blanche, hachurée de gris.
+	background: repeating-linear-gradient(-45deg, transparent 0 .375em, var(--cplus-gray-600) .375em .5em) var(--cplus-white);
+	border: .125em dashed var(--cplus-gray-600) !important;
+}
+
+.sc-color-profile-rule__card {
+	// Bouton Boosted `btn-outline-secondary` (`btn-inverse` sur fond sombre) à fond plein au repos.
+	// Le survol, l'état actif et le focus restent ceux de Boosted ; le texte d'une règle colorée
+	// garde sa couleur (style en ligne), celui d'une règle sans couleur suit la couleur du bouton.
+	--cplus-btn-bg: var(--cplus-white);
+	color: var(--cplus-btn-color);
+	background-color: var(--cplus-btn-bg);
+
+	&.btn-inverse {
+		--cplus-btn-bg: var(--cplus-black);
+	}
+}

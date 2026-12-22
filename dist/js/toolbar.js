@@ -6503,7 +6503,7 @@ customElements.define("app-icon", IconComponent);
 
 const colorPickerLayout = document.createElement("template");
 
-colorPickerLayout.innerHTML = `\n<div class="${PREFIX}color-picker-card card border-black">\n\t<div class="${PREFIX}color-picker-header card-header d-flex align-items-center gap-2">\n\t\t<button type="button" class="${PREFIX}color-picker-back align-self-stretch d-inline-flex align-items-center gap-1 border-0 border-end rounded-0 text-reset px-2">\n\t\t\t<span class="d-inline-flex" aria-hidden="true">\n\t\t\t\t<app-icon data-name="Form_Chevron_left" data-size="1em"></app-icon>\n\t\t\t</span>\n\t\t\t<app-icon class="${PREFIX}color-picker-mode-icon d-none" data-size="1.25em"></app-icon>\n\t\t</button>\n\t\t<span class="${PREFIX}color-picker-title fs-7"></span>\n\t</div>\n\t<div class="${PREFIX}color-picker-grid d-grid gap-2 p-2" role="group"></div>\n</div>\n`;
+colorPickerLayout.innerHTML = `\n<div class="sc-color-picker__card card border-black">\n\t<div class="sc-color-picker__header card-header d-flex align-items-center gap-2">\n\t\t<button type="button" class="sc-color-picker__back align-self-stretch d-inline-flex align-items-center gap-1 border-0 border-end rounded-0 text-reset px-2">\n\t\t\t<span class="d-inline-flex" aria-hidden="true">\n\t\t\t\t<app-icon data-name="Form_Chevron_left" data-size="1em"></app-icon>\n\t\t\t</span>\n\t\t\t<app-icon class="sc-color-picker__mode-icon d-none" data-size="1.25em"></app-icon>\n\t\t</button>\n\t\t<span class="sc-color-picker__title fs-7"></span>\n\t</div>\n\t<div class="sc-color-picker__grid d-grid gap-2 p-2" role="group"></div>\n</div>\n`;
 
 class ColorPickerComponent extends HTMLElement {
     static observedAttributes=[ "data-palette", "data-label", "data-value" ];
@@ -6521,12 +6521,12 @@ class ColorPickerComponent extends HTMLElement {
     constructor() {
         super();
         this.appendChild(colorPickerLayout.content.cloneNode(true));
-        this.card = this.querySelector(`.${PREFIX}color-picker-card`);
-        this.header = this.querySelector(`.${PREFIX}color-picker-header`);
-        this.titleEl = this.querySelector(`.${PREFIX}color-picker-title`);
-        this.modeIcon = this.querySelector(`.${PREFIX}color-picker-mode-icon`);
-        this.backBtn = this.querySelector(`.${PREFIX}color-picker-back`);
-        this.grid = this.querySelector(`.${PREFIX}color-picker-grid`);
+        this.card = this.querySelector(".sc-color-picker__card");
+        this.header = this.querySelector(".sc-color-picker__header");
+        this.titleEl = this.querySelector(".sc-color-picker__title");
+        this.modeIcon = this.querySelector(".sc-color-picker__mode-icon");
+        this.backBtn = this.querySelector(".sc-color-picker__back");
+        this.grid = this.querySelector(".sc-color-picker__grid");
         this.handler = this.createHandler();
     }
     connectedCallback() {
@@ -6561,7 +6561,7 @@ class ColorPickerComponent extends HTMLElement {
     };
     isDark=() => this.dataset.palette === "dark";
     normalizeColor=color => (color || "").trim().toLowerCase();
-    getSwatches=() => Array.from(this.grid?.querySelectorAll(`.${PREFIX}color-picker-swatch`) ?? []);
+    getSwatches=() => Array.from(this.grid?.querySelectorAll(".sc-color-picker__swatch") ?? []);
     render=() => {
         if (!this.card) {
             return;
@@ -6603,11 +6603,11 @@ class ColorPickerComponent extends HTMLElement {
             const used = this.usedColors.has(hex);
             const swatch = document.createElement("button");
             swatch.type = "button";
-            swatch.classList.add(`${PREFIX}color-picker-swatch`, "border", "p-0");
-            swatch.classList.toggle(`${PREFIX}color-picker-swatch-used`, used);
+            swatch.classList.add("sc-color-picker__swatch", "border", "p-0");
+            swatch.classList.toggle("sc-color-picker__swatch--used", used);
             swatch.dataset.color = hex;
             swatch.style.backgroundColor = hex;
-            swatch.innerHTML = `<app-icon class="${PREFIX}color-picker-tick" data-name="tick" data-size="100%"></app-icon><span class="visually-hidden"></span>`;
+            swatch.innerHTML = `<app-icon class="sc-color-picker__tick" data-name="tick" data-size="100%"></app-icon><span class="visually-hidden"></span>`;
             swatch.querySelector(".visually-hidden").textContent = i18nServiceInstance.getMessage(used ? "colorPicker_swatchUsed" : "colorPicker_swatch", [ hex ]);
             this.grid.appendChild(swatch);
         }));
@@ -6675,7 +6675,7 @@ class ColorPickerComponent extends HTMLElement {
             }));
             return;
         }
-        const swatch = event.target?.closest?.(`.${PREFIX}color-picker-swatch`);
+        const swatch = event.target?.closest?.(".sc-color-picker__swatch");
         if (!swatch) {
             return;
         }
@@ -6700,7 +6700,7 @@ customElements.define("app-color-picker", ColorPickerComponent);
 
 const phonemePickerLayout = document.createElement("template");
 
-phonemePickerLayout.innerHTML = `\n<div class="${PREFIX}color-picker-card ${PREFIX}phoneme-picker-card card border-black">\n\t<div class="${PREFIX}color-picker-header card-header d-flex align-items-center gap-2">\n\t\t<button type="button" class="${PREFIX}color-picker-back ${PREFIX}phoneme-picker-back align-self-stretch d-inline-flex align-items-center border-0 border-end rounded-0 text-reset px-2">\n\t\t\t<span class="d-inline-flex" aria-hidden="true">\n\t\t\t\t<app-icon data-name="Form_Chevron_left" data-size="1em"></app-icon>\n\t\t\t</span>\n\t\t</button>\n\t\t<span class="${PREFIX}phoneme-picker-title fs-7"></span>\n\t</div>\n\t<ul class="${PREFIX}phoneme-picker-list list-unstyled m-0 p-1"></ul>\n</div>\n`;
+phonemePickerLayout.innerHTML = `\n<div class="sc-color-picker__card sc-phoneme-picker__card card border-black">\n\t<div class="sc-color-picker__header card-header d-flex align-items-center gap-2">\n\t\t<button type="button" class="sc-color-picker__back sc-phoneme-picker__back align-self-stretch d-inline-flex align-items-center border-0 border-end rounded-0 text-reset px-2">\n\t\t\t<span class="d-inline-flex" aria-hidden="true">\n\t\t\t\t<app-icon data-name="Form_Chevron_left" data-size="1em"></app-icon>\n\t\t\t</span>\n\t\t</button>\n\t\t<span class="sc-phoneme-picker__title fs-7"></span>\n\t</div>\n\t<ul class="sc-phoneme-picker__list list-unstyled m-0 p-1"></ul>\n</div>\n`;
 
 class PhonemePickerComponent extends HTMLElement {
     static observedAttributes=[ "data-palette" ];
@@ -6714,11 +6714,11 @@ class PhonemePickerComponent extends HTMLElement {
     constructor() {
         super();
         this.appendChild(phonemePickerLayout.content.cloneNode(true));
-        this.card = this.querySelector(`.${PREFIX}phoneme-picker-card`);
-        this.header = this.querySelector(`.${PREFIX}color-picker-header`);
-        this.titleEl = this.querySelector(`.${PREFIX}phoneme-picker-title`);
-        this.backBtn = this.querySelector(`.${PREFIX}phoneme-picker-back`);
-        this.list = this.querySelector(`.${PREFIX}phoneme-picker-list`);
+        this.card = this.querySelector(".sc-phoneme-picker__card");
+        this.header = this.querySelector(".sc-color-picker__header");
+        this.titleEl = this.querySelector(".sc-phoneme-picker__title");
+        this.backBtn = this.querySelector(".sc-phoneme-picker__back");
+        this.list = this.querySelector(".sc-phoneme-picker__list");
         this.handler = this.createHandler();
     }
     connectedCallback() {
@@ -6750,7 +6750,7 @@ class PhonemePickerComponent extends HTMLElement {
     focusFirstAvailable=() => {
         this.getOptions()[0]?.focus();
     };
-    getOptions=() => Array.from(this.list?.querySelectorAll(`.${PREFIX}phoneme-picker-option`) ?? []);
+    getOptions=() => Array.from(this.list?.querySelectorAll(".sc-phoneme-picker__option") ?? []);
     formatExample=rule => colorReadServiceInstance.getRuleExample(rule);
     render=() => {
         const dark = this.dataset.palette === "dark";
@@ -6770,14 +6770,14 @@ class PhonemePickerComponent extends HTMLElement {
             const li = document.createElement("li");
             const option = document.createElement("button");
             option.type = "button";
-            option.classList.add(`${PREFIX}phoneme-picker-option`, "d-flex", "align-items-center", "justify-content-between", "gap-2", "w-100", "border-0", "text-reset", "text-start", "px-2", "py-1", "fs-7");
+            option.classList.add("sc-phoneme-picker__option", "d-flex", "align-items-center", "justify-content-between", "gap-2", "w-100", "border-0", "text-reset", "text-start", "px-2", "py-1", "fs-7");
             option.dataset.index = String(index);
             const phoneticsEl = document.createElement("span");
-            phoneticsEl.classList.add(`${PREFIX}phoneme-picker-phonetics`, "fw-bold");
+            phoneticsEl.classList.add("sc-phoneme-picker__phonetics", "fw-bold");
             phoneticsEl.textContent = phonetics;
             phoneticsEl.setAttribute("aria-hidden", "true");
             const exampleEl = document.createElement("span");
-            exampleEl.classList.add(`${PREFIX}phoneme-picker-example`, "text-end");
+            exampleEl.classList.add("sc-phoneme-picker__example", "text-end");
             exampleEl.textContent = example;
             exampleEl.setAttribute("aria-hidden", "true");
             const label = document.createElement("span");
@@ -6829,7 +6829,7 @@ class PhonemePickerComponent extends HTMLElement {
                     }));
                     return;
                 }
-                const option = event.target.closest(`.${PREFIX}phoneme-picker-option`);
+                const option = event.target.closest(".sc-phoneme-picker__option");
                 if (!option) {
                     return;
                 }
@@ -6863,7 +6863,7 @@ customElements.define("app-phoneme-picker", PhonemePickerComponent);
 
 const colorProfileRuleLayout = document.createElement("template");
 
-colorProfileRuleLayout.innerHTML = `\n<button\n\ttype="button"\n\tclass="${PREFIX}color-read-profile-rule-card btn btn-outline-secondary card border-black flex-row align-items-center justify-content-between w-100 text-start py-0 pe-0 ps-2"\n\taria-haspopup="dialog"\n\taria-expanded="false"\n>\n\t<span class="d-flex flex-column w-75 fs-7">\n\t\t<span class="${PREFIX}color-read-profile-rule-action visually-hidden"></span>\n\t\t<span class="${PREFIX}color-read-profile-rule-phonetics"></span>\n\t\t<span class="${PREFIX}color-read-profile-rule-example"></span>\n\t\t<span class="${PREFIX}color-read-profile-rule-state visually-hidden"></span>\n\t</span>\n\t<span\n\t\tclass="${PREFIX}color-read-profile-rule-swatch d-block flex-shrink-0"\n\t\taria-hidden="true"\n\t></span>\n</button>\n`;
+colorProfileRuleLayout.innerHTML = `\n<button\n\ttype="button"\n\tclass="sc-color-profile-rule__card btn btn-outline-secondary card border-black flex-row align-items-center justify-content-between w-100 text-start py-0 pe-0 ps-2"\n\taria-haspopup="dialog"\n\taria-expanded="false"\n>\n\t<span class="d-flex flex-column w-75 fs-7">\n\t\t<span class="sc-color-profile-rule__action visually-hidden"></span>\n\t\t<span class="sc-color-profile-rule__phonetics"></span>\n\t\t<span class="sc-color-profile-rule__example"></span>\n\t\t<span class="sc-color-profile-rule__state visually-hidden"></span>\n\t</span>\n\t<span\n\t\tclass="sc-color-profile-rule__swatch d-block flex-shrink-0"\n\t\taria-hidden="true"\n\t></span>\n</button>\n`;
 
 class ColorProfileRuleComponent extends HTMLElement {
     static observedAttributes=[ "data-rule", "data-background" ];
@@ -6874,8 +6874,8 @@ class ColorProfileRuleComponent extends HTMLElement {
     constructor() {
         super();
         this.appendChild(colorProfileRuleLayout.content.cloneNode(true));
-        this.cardBtn = this.querySelector(`.${PREFIX}color-read-profile-rule-card`);
-        this.swatch = this.querySelector(`.${PREFIX}color-read-profile-rule-swatch`);
+        this.cardBtn = this.querySelector(".sc-color-profile-rule__card");
+        this.swatch = this.querySelector(".sc-color-profile-rule__swatch");
         this.handler = this.createHandler();
     }
     connectedCallback() {
@@ -6905,17 +6905,17 @@ class ColorProfileRuleComponent extends HTMLElement {
     };
     renderRule=() => {
         this.cardBtn?.classList.toggle("btn-inverse", this.dataset.background === "black");
-        const phoneticEl = this.querySelector(`.${PREFIX}color-read-profile-rule-phonetics`);
-        const exampleEl = this.querySelector(`.${PREFIX}color-read-profile-rule-example`);
-        this.querySelector(`.${PREFIX}color-read-profile-rule-action`).textContent = i18nServiceInstance.getMessage("colorProfileRule_edit");
+        const phoneticEl = this.querySelector(".sc-color-profile-rule__phonetics");
+        const exampleEl = this.querySelector(".sc-color-profile-rule__example");
+        this.querySelector(".sc-color-profile-rule__action").textContent = i18nServiceInstance.getMessage("colorProfileRule_edit");
         phoneticEl.textContent = this.rule.phonetics || "∅";
         exampleEl.textContent = colorReadServiceInstance.getRuleExample(this.rule);
-        this.querySelector(`.${PREFIX}color-read-profile-rule-state`).textContent = i18nServiceInstance.getMessage(this.rule.color ? "colorProfileRule_colored" : "colorProfileRule_noColor");
+        this.querySelector(".sc-color-profile-rule__state").textContent = i18nServiceInstance.getMessage(this.rule.color ? "colorProfileRule_colored" : "colorProfileRule_noColor");
         phoneticEl.style.color = this.rule.color;
         exampleEl.style.color = this.rule.color;
         if (this.swatch) {
             this.swatch.style.backgroundColor = this.rule.color;
-            this.swatch.classList.toggle(`${PREFIX}color-read-profile-rule-swatch-empty`, !this.rule.color);
+            this.swatch.classList.toggle("sc-color-profile-rule__swatch--empty", !this.rule.color);
         }
     };
     createHandler=() => event => {
@@ -6941,7 +6941,7 @@ customElements.define("app-color-profile-rule", ColorProfileRuleComponent);
 
 const colorProfileLayout = document.createElement("template");
 
-colorProfileLayout.innerHTML = `\n\t<section class="text-start position-relative">\n\t\t<div class="accordion">\n\t\t\t<div class="accordion-item">\n\t\t\t\t<h4 class="accordion-header m-0">\n\t\t\t\t\t<button\n\t\t\t\t\t\ttype="button"\n\t\t\t\t\t\tclass="${PREFIX}color-profile-accordion-btn accordion-button fs-6 px-2"\n\t\t\t\t\t\taria-expanded="true"\n\t\t\t\t\t\taria-controls="${PREFIX}color-profile-default-panel"\n\t\t\t\t\t\tdata-i18n="colorProfile_defaultSubtitle"\n\t\t\t\t\t></button>\n\t\t\t\t</h4>\n\t\t\t\t<div id="${PREFIX}color-profile-default-panel" class="accordion-collapse collapse show">\n\t\t\t\t\t<div class="accordion-body px-2 py-2">\n\t\t\t\t\t\t<div class="${PREFIX}color-profile-default-rules d-flex flex-column gap-2"></div>\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t\t<div class="accordion-item">\n\t\t\t\t<h4 class="accordion-header m-0">\n\t\t\t\t\t<button\n\t\t\t\t\t\ttype="button"\n\t\t\t\t\t\tclass="${PREFIX}color-profile-accordion-btn accordion-button collapsed fs-6 px-2"\n\t\t\t\t\t\taria-expanded="false"\n\t\t\t\t\t\taria-controls="${PREFIX}color-profile-other-panel"\n\t\t\t\t\t\tdata-i18n="colorProfile_otherSubtitle"\n\t\t\t\t\t></button>\n\t\t\t\t</h4>\n\t\t\t\t<div id="${PREFIX}color-profile-other-panel" class="accordion-collapse collapse">\n\t\t\t\t\t<div class="accordion-body px-2 py-2">\n\t\t\t\t\t\t<div class="${PREFIX}color-profile-other-rules d-flex flex-column gap-2"></div>\n\t\t\t\t\t\t<button\n\t\t\t\t\t\t\ttype="button"\n\t\t\t\t\t\t\tclass="${PREFIX}color-profile-add btn btn-primary w-100 mt-2"\n\t\t\t\t\t\t\taria-haspopup="dialog"\n\t\t\t\t\t\t\taria-expanded="false"\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t<span class="d-inline-flex me-1" aria-hidden="true">\n\t\t\t\t\t\t\t\t<app-icon data-name="Plus_small" data-size="1.5em"></app-icon>\n\t\t\t\t\t\t\t</span>\n\t\t\t\t\t\t\t<span class="${PREFIX}color-profile-add-label"></span>\n\t\t\t\t\t\t</button>\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t</div>\n\t\t<app-color-picker class="sc-color-picker d-none"></app-color-picker>\n\t\t<app-phoneme-picker class="sc-color-picker d-none"></app-phoneme-picker>\n\t</section>\n`;
+colorProfileLayout.innerHTML = `\n\t<section class="text-start position-relative">\n\t\t<div class="accordion">\n\t\t\t<div class="accordion-item">\n\t\t\t\t<h4 class="accordion-header m-0">\n\t\t\t\t\t<button\n\t\t\t\t\t\ttype="button"\n\t\t\t\t\t\tclass="sc-color-profile__accordion-btn accordion-button fs-6 px-2"\n\t\t\t\t\t\taria-expanded="true"\n\t\t\t\t\t\taria-controls="${PREFIX}color-profile-default-panel"\n\t\t\t\t\t\tdata-i18n="colorProfile_defaultSubtitle"\n\t\t\t\t\t></button>\n\t\t\t\t</h4>\n\t\t\t\t<div id="${PREFIX}color-profile-default-panel" class="accordion-collapse collapse show">\n\t\t\t\t\t<div class="accordion-body px-2 py-2">\n\t\t\t\t\t\t<div class="sc-color-profile__default-rules d-flex flex-column gap-2"></div>\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t\t<div class="accordion-item">\n\t\t\t\t<h4 class="accordion-header m-0">\n\t\t\t\t\t<button\n\t\t\t\t\t\ttype="button"\n\t\t\t\t\t\tclass="sc-color-profile__accordion-btn accordion-button collapsed fs-6 px-2"\n\t\t\t\t\t\taria-expanded="false"\n\t\t\t\t\t\taria-controls="${PREFIX}color-profile-other-panel"\n\t\t\t\t\t\tdata-i18n="colorProfile_otherSubtitle"\n\t\t\t\t\t></button>\n\t\t\t\t</h4>\n\t\t\t\t<div id="${PREFIX}color-profile-other-panel" class="accordion-collapse collapse">\n\t\t\t\t\t<div class="accordion-body px-2 py-2">\n\t\t\t\t\t\t<div class="sc-color-profile__other-rules d-flex flex-column gap-2"></div>\n\t\t\t\t\t\t<button\n\t\t\t\t\t\t\ttype="button"\n\t\t\t\t\t\t\tclass="sc-color-profile__add btn btn-primary w-100 mt-2"\n\t\t\t\t\t\t\taria-haspopup="dialog"\n\t\t\t\t\t\t\taria-expanded="false"\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t<span class="d-inline-flex me-1" aria-hidden="true">\n\t\t\t\t\t\t\t\t<app-icon data-name="Plus_small" data-size="1.5em"></app-icon>\n\t\t\t\t\t\t\t</span>\n\t\t\t\t\t\t\t<span class="sc-color-profile__add-label"></span>\n\t\t\t\t\t\t</button>\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t</div>\n\t\t<app-color-picker class="sc-color-picker d-none"></app-color-picker>\n\t\t<app-phoneme-picker class="sc-color-picker d-none"></app-phoneme-picker>\n\t</section>\n`;
 
 class ColorProfileComponent extends HTMLElement {
     static observedAttributes=[ "data-profile", "data-background", "data-profile-key" ];
@@ -6960,10 +6960,10 @@ class ColorProfileComponent extends HTMLElement {
         this.appendChild(colorProfileLayout.content.cloneNode(true));
         this.picker = this.querySelector("app-color-picker");
         this.phonemePicker = this.querySelector("app-phoneme-picker");
-        this.addBtn = this.querySelector(`.${PREFIX}color-profile-add`);
-        this.accordionBtns = Array.from(this.querySelectorAll(`.${PREFIX}color-profile-accordion-btn`));
-        this.defaultRulesList = this.querySelector(`.${PREFIX}color-profile-default-rules`);
-        this.otherRulesList = this.querySelector(`.${PREFIX}color-profile-other-rules`);
+        this.addBtn = this.querySelector(".sc-color-profile__add");
+        this.accordionBtns = Array.from(this.querySelectorAll(".sc-color-profile__accordion-btn"));
+        this.defaultRulesList = this.querySelector(".sc-color-profile__default-rules");
+        this.otherRulesList = this.querySelector(".sc-color-profile__other-rules");
         this.handler = this.createHandler();
     }
     connectedCallback() {
@@ -6978,7 +6978,7 @@ class ColorProfileComponent extends HTMLElement {
         this.querySelectorAll("[data-i18n]").forEach((element => {
             element.textContent = i18nServiceInstance.getMessage(element.dataset.i18n);
         }));
-        const addLabel = this.querySelector(`.${PREFIX}color-profile-add-label`);
+        const addLabel = this.querySelector(".sc-color-profile__add-label");
         if (addLabel) {
             addLabel.textContent = i18nServiceInstance.getMessage("colorProfile_addPhoneme");
         }

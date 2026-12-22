@@ -8,14 +8,14 @@
 	}
 }
 
-.cplus-color-picker-card {
+.sc-color-picker__card {
 	// En `em` comme le reste de la toolbar : `rem` dépend de la taille de police racine de la page visitée.
 	box-shadow: var(--cplus-box-shadow);
 	max-width: 100%;
 	width: 20em;
 }
 
-.cplus-color-picker-back {
+.sc-color-picker__back {
 	// Affleure les bords haut, bas et gauche de l'en-tête de la carte.
 	margin-block: calc(var(--cplus-card-cap-padding-y) * -1);
 	margin-inline-start: calc(var(--cplus-card-cap-padding-x) * -1);
@@ -27,17 +27,17 @@
 	}
 }
 
-.cplus-color-picker-mode-icon {
+.sc-color-picker__mode-icon {
 	// Pas de `d-inline-flex` dans le gabarit : cet utilitaire est `!important` et déclaré
 	// après `.d-none`, il empêcherait le masquage de l'icône.
 	display: inline-flex;
 }
 
-.cplus-color-picker-grid {
+.sc-color-picker__grid {
 	grid-template-columns: repeat(auto-fill, minmax(2em, 1fr));
 }
 
-.cplus-color-picker-swatch {
+.sc-color-picker__swatch {
 	aspect-ratio: 1;
 	cursor: pointer;
 	position: relative;
@@ -56,7 +56,7 @@
 }
 
 // Coche verte cernée de noir : petite si la couleur est déjà utilisée, grande si elle est sélectionnée.
-.cplus-color-picker-tick {
+.sc-color-picker__tick {
 	display: none;
 	height: 40%;
 	left: 50%;
@@ -76,7 +76,7 @@
 		stroke-width: 1.5px;
 	}
 
-	.cplus-color-picker-swatch-used > & {
+	.sc-color-picker__swatch--used > & {
 		display: block;
 	}
 

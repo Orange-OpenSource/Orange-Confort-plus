@@ -1,15 +1,15 @@
 const phonemePickerLayout: HTMLTemplateElement = document.createElement('template');
 phonemePickerLayout.innerHTML = `
-<div class="${PREFIX}color-picker-card ${PREFIX}phoneme-picker-card card border-black">
-	<div class="${PREFIX}color-picker-header card-header d-flex align-items-center gap-2">
-		<button type="button" class="${PREFIX}color-picker-back ${PREFIX}phoneme-picker-back align-self-stretch d-inline-flex align-items-center border-0 border-end rounded-0 text-reset px-2">
+<div class="sc-color-picker__card sc-phoneme-picker__card card border-black">
+	<div class="sc-color-picker__header card-header d-flex align-items-center gap-2">
+		<button type="button" class="sc-color-picker__back sc-phoneme-picker__back align-self-stretch d-inline-flex align-items-center border-0 border-end rounded-0 text-reset px-2">
 			<span class="d-inline-flex" aria-hidden="true">
 				<app-icon data-name="Form_Chevron_left" data-size="1em"></app-icon>
 			</span>
 		</button>
-		<span class="${PREFIX}phoneme-picker-title fs-7"></span>
+		<span class="sc-phoneme-picker__title fs-7"></span>
 	</div>
-	<ul class="${PREFIX}phoneme-picker-list list-unstyled m-0 p-1"></ul>
+	<ul class="sc-phoneme-picker__list list-unstyled m-0 p-1"></ul>
 </div>
 `;
 
@@ -31,11 +31,11 @@ class PhonemePickerComponent extends HTMLElement {
 
 		this.appendChild(phonemePickerLayout.content.cloneNode(true));
 
-		this.card = this.querySelector(`.${PREFIX}phoneme-picker-card`);
-		this.header = this.querySelector(`.${PREFIX}color-picker-header`);
-		this.titleEl = this.querySelector(`.${PREFIX}phoneme-picker-title`);
-		this.backBtn = this.querySelector(`.${PREFIX}phoneme-picker-back`);
-		this.list = this.querySelector(`.${PREFIX}phoneme-picker-list`);
+		this.card = this.querySelector('.sc-phoneme-picker__card');
+		this.header = this.querySelector('.sc-color-picker__header');
+		this.titleEl = this.querySelector('.sc-phoneme-picker__title');
+		this.backBtn = this.querySelector('.sc-phoneme-picker__back');
+		this.list = this.querySelector('.sc-phoneme-picker__list');
 
 		this.handler = this.createHandler();
 	}
@@ -78,7 +78,7 @@ class PhonemePickerComponent extends HTMLElement {
 	};
 
 	private getOptions = (): HTMLButtonElement[] => {
-		return Array.from(this.list?.querySelectorAll<HTMLButtonElement>(`.${PREFIX}phoneme-picker-option`) ?? []);
+		return Array.from(this.list?.querySelectorAll<HTMLButtonElement>('.sc-phoneme-picker__option') ?? []);
 	};
 
 	private formatExample = (rule: ProcessFormatRule): string => {
@@ -109,19 +109,19 @@ class PhonemePickerComponent extends HTMLElement {
 			const option = document.createElement('button');
 			option.type = 'button';
 			option.classList.add(
-				`${PREFIX}phoneme-picker-option`,
+				'sc-phoneme-picker__option',
 				'd-flex', 'align-items-center', 'justify-content-between', 'gap-2',
 				'w-100', 'border-0', 'text-reset', 'text-start', 'px-2', 'py-1', 'fs-7'
 			);
 			option.dataset.index = String(index);
 
 			const phoneticsEl = document.createElement('span');
-			phoneticsEl.classList.add(`${PREFIX}phoneme-picker-phonetics`, 'fw-bold');
+			phoneticsEl.classList.add('sc-phoneme-picker__phonetics', 'fw-bold');
 			phoneticsEl.textContent = phonetics;
 			phoneticsEl.setAttribute('aria-hidden', 'true');
 
 			const exampleEl = document.createElement('span');
-			exampleEl.classList.add(`${PREFIX}phoneme-picker-example`, 'text-end');
+			exampleEl.classList.add('sc-phoneme-picker__example', 'text-end');
 			exampleEl.textContent = example;
 			exampleEl.setAttribute('aria-hidden', 'true');
 
@@ -173,7 +173,7 @@ class PhonemePickerComponent extends HTMLElement {
 						}));
 						return;
 					}
-					const option = (event.target as HTMLElement).closest<HTMLButtonElement>(`.${PREFIX}phoneme-picker-option`);
+					const option = (event.target as HTMLElement).closest<HTMLButtonElement>('.sc-phoneme-picker__option');
 					if (!option) {
 						return;
 					}
