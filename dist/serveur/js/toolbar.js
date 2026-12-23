@@ -13695,14 +13695,3 @@ customElements.define("app-toolbar", ToolbarComponent);
 const appRootElt = document.createElement(APP_NAME);
 
 document.body.prepend(appRootElt);
-
-window.cplus = {
-    readAloud: readAloudServiceInstance,
-    colorContrast: colorContrastServiceInstance,
-    clickFacilite: clickFaciliteServiceInstance,
-    clearlyLinks: clearlyLinksServiceInstance,
-    magnifier: magnifierServiceInstance,
-    dragDrop: dragDropServiceInstance,
-    route: routeServiceInstance,
-    storage: localStorageServiceInstance
-};
