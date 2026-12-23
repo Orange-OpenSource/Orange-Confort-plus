@@ -26,7 +26,7 @@ homeLayout.innerHTML = `
 			<app-icon data-name="Pause" class="text-body"></app-icon>
 		</div>
 		<div class="d-flex flex-column align-items-center gap-2">
-			<button id="reactivate-btn" type="button" class="rounded-circle btn btn-icon btn-inverse btn-secondary sc-reactivate-btn p-2" data-i18n-title="reactivateConfortPlus">
+			<button id="reactivate-btn" type="button" class="rounded-circle btn btn-icon btn-inverse btn-secondary sc-reactivate-btn p-2" data-i18n-title="reactivateBtn">
 				<app-icon data-name="Play" class="ms-1"></app-icon>
 			</button>
 			<span class="text-body" data-i18n="reactivateBtn"></span>
