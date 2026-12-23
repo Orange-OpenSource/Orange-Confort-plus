@@ -64,8 +64,7 @@ class EditMagnifierComponent extends HTMLElement {
             modeOfUseServiceInstance.setSettingValue('magnifier', newSettingIndex, true);
         }
         else {
-            modeOfUseServiceInstance.addSettingCustomValue('magnifier', 3, value)
-                .then(() => magnifierServiceInstance.notifyCustomValue(this.typeValue, this.levelValue));
+            modeOfUseServiceInstance.addSettingCustomValue('magnifier', 3, value);
         }
         magnifierServiceInstance.setMagnifier(value);
     };

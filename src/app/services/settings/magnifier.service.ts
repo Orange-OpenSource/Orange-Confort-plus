@@ -345,22 +345,9 @@ class MagnifierService {
 			if (index !== -1) {
 				modeOfUseServiceInstance.setSettingValue('magnifier', index, false);
 			} else {
-				modeOfUseServiceInstance.addSettingCustomValue('magnifier', 3, value)
-					.then(() => this.notifyCustomValue(this.type, this.level));
+				modeOfUseServiceInstance.addSettingCustomValue('magnifier', 3, value);
 			}
 		});
-	}
-
-	/* L'infobulle « nouvelle valeur » doit afficher un libellé lisible, pas la valeur brute */
-	notifyCustomValue = (type: string, level: number): void => {
-		const label = i18nServiceInstance.getMessage('magnifier_values', [
-			i18nServiceInstance.getMessage(type),
-			i18nServiceInstance.getMessage(`x${level}`)
-		]);
-
-		if (label) {
-			localStorageServiceInstance.setItem('new-value-added-tooltip', JSON.stringify({ setting: 'magnifier', value: label }));
-		}
 	}
 
 	/* ---------- Zoom navigateur ---------- */
