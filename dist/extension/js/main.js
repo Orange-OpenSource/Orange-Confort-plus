@@ -42,24 +42,34 @@ const injectScript = (tabId, file) => {
         return Promise.resolve();
     }
 };
-// The toolbar bundle must never be injected twice in the same document: all its
-// services are singletons and throw on a second run, which breaks the palette.
+// "loaded": the toolbar scripts have run in the current document.
+// "displayed": the toolbar is in the page (eject.js removes it, the scripts stay).
+// Read from the document itself: a stored flag gets wrong as soon as the document
+// is replaced, or when the URL changes without a new document.
+// Returns null when the page cannot be reached (restricted page, tab closed).
 // @ts-ignore
-const isToolbarPresent = async (tabId) => {
+const getToolbarState = async (tabId) => {
     try {
         const results = await chrome.scripting.executeScript({
             target: { tabId: tabId },
-            func: () => !!document.querySelector('cplus-app-root')
+            func: () => ({
+                // @ts-ignore
+                loaded: typeof localStorageServiceInstance !== 'undefined',
+                displayed: !!document.querySelector('cplus-app-root')
+            })
         });
-        return !!results?.[0]?.result;
+        return results?.[0]?.result ?? null;
     }
     catch (error) {
-        return false;
+        return null;
     }
 };
+// The toolbar bundle must never be injected twice in the same document: all its
+// services are singletons and throw on a second run, which breaks the palette.
 // @ts-ignore
 const injectToolbar = async (tabId) => {
-    if (await isToolbarPresent(tabId)) {
+    const state = await getToolbarState(tabId);
+    if (state?.loaded || state?.displayed) {
         return;
     }
     await injectScript(tabId, 'js/toolbar.js');
@@ -127,23 +137,22 @@ chrome.action.onClicked.addListener(async (tab) => {
         safeAction('disable', tab.id);
         return false;
     }
-    const activations = await chrome.storage.local.get(`${PREFIX}is-enabled-${tab.id}`);
-    const isEnabled = activations[`${PREFIX}is-enabled-${tab.id}`];
-    chrome.storage.local.set({ [`${PREFIX}is-enabled-${tab.id}`]: !isEnabled });
-    const injections = await chrome.storage.local.get(`${PREFIX}is-injected-${tab.id}`);
-    const isInjected = injections[`${PREFIX}is-injected-${tab.id}`];
-    updateButtonIcon(!isEnabled, tab.id);
-    const toolbarPresent = await isToolbarPresent(tab.id);
-    if (!isInjected || !toolbarPresent) {
-        // Not injected yet, or the document was replaced (navigation, auto refresh)
-        await injectToolbar(tab.id);
-        chrome.storage.local.set({ [`${PREFIX}is-injected-${tab.id}`]: true });
+    const tabId = tab.id;
+    const activations = await chrome.storage.local.get(`${PREFIX}is-enabled-${tabId}`);
+    const state = await getToolbarState(tabId);
+    // What the user sees prevails over the stored state
+    const shouldEnable = state ? !state.displayed : !activations[`${PREFIX}is-enabled-${tabId}`];
+    chrome.storage.local.set({ [`${PREFIX}is-enabled-${tabId}`]: shouldEnable });
+    updateButtonIcon(shouldEnable, tabId);
+    if (!shouldEnable) {
+        await injectScript(tabId, 'js/eject.js');
     }
-    else if (!isEnabled) {
-        await injectScript(tab.id, 'js/restore.js');
+    else if (state?.loaded) {
+        await injectScript(tabId, 'js/restore.js');
     }
     else {
-        await injectScript(tab.id, 'js/eject.js');
+        // First activation, or the document was replaced (navigation, auto refresh)
+        await injectToolbar(tabId);
     }
 });
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
@@ -167,12 +176,9 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
         const isEnabled = activations[`${PREFIX}is-enabled-${tabId}`];
         const reloads = await chrome.storage.local.get(`${PREFIX}is-reloaded-${tab.id}`);
         const isReload = reloads[`${PREFIX}is-reloaded-${tab.id}`];
-        if (changeInfo.url || isReload) {
-            if (isEnabled) {
-                await injectToolbar(tabId);
-                chrome.storage.local.set({ [`${PREFIX}is-reloaded-${tabId}`]: false });
-            }
-            chrome.storage.local.set({ [`${PREFIX}is-injected-${tabId}`]: isEnabled });
+        if ((changeInfo.url || isReload) && isEnabled) {
+            await injectToolbar(tabId);
+            chrome.storage.local.set({ [`${PREFIX}is-reloaded-${tabId}`]: false });
         }
         updateButtonIcon(isEnabled, tabId);
     }
