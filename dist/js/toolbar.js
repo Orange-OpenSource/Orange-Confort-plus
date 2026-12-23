@@ -2999,6 +2999,9 @@ class ColorContrastService {
         if (!htmlElement?.dataset || htmlElement.dataset.cplusContrast || htmlElement.closest(APP_NAME)) {
             return;
         }
+        if (htmlElement.closest(`[${COLOR_READ_SECTION_ATTR}] [${COLOR_READ_STYLE_ID_ATTR}]`)) {
+            return;
+        }
         if (htmlElement.matches("a[href]")) {
             htmlElement.dataset.cplusContrast = "link";
             this.applyAdaptiveLinkColor(htmlElement);
@@ -4695,18 +4698,9 @@ class MagnifierService {
             if (index !== -1) {
                 modeOfUseServiceInstance.setSettingValue("magnifier", index, false);
             } else {
-                modeOfUseServiceInstance.addSettingCustomValue("magnifier", 3, value).then((() => this.notifyCustomValue(this.type, this.level)));
+                modeOfUseServiceInstance.addSettingCustomValue("magnifier", 3, value);
             }
         }));
-    };
-    notifyCustomValue=(type, level) => {
-        const label = i18nServiceInstance.getMessage("magnifier_values", [ i18nServiceInstance.getMessage(type), i18nServiceInstance.getMessage(`x${level}`) ]);
-        if (label) {
-            localStorageServiceInstance.setItem("new-value-added-tooltip", JSON.stringify({
-                setting: "magnifier",
-                value: label
-            }));
-        }
     };
     applyBrowserZoom=() => {
         const requestedType = this.type;
@@ -10380,7 +10374,7 @@ class EditMagnifierComponent extends HTMLElement {
         if (newSettingIndex !== -1) {
             modeOfUseServiceInstance.setSettingValue("magnifier", newSettingIndex, true);
         } else {
-            modeOfUseServiceInstance.addSettingCustomValue("magnifier", 3, value).then((() => magnifierServiceInstance.notifyCustomValue(this.typeValue, this.levelValue)));
+            modeOfUseServiceInstance.addSettingCustomValue("magnifier", 3, value);
         }
         magnifierServiceInstance.setMagnifier(value);
     };

@@ -281,6 +281,10 @@ class ColorContrastService {
             || htmlElement.closest(APP_NAME)) {
             return;
         }
+        /* La coloration du texte est prioritaire ; le texte qu'elle ne colore pas reste corrigé */
+        if (htmlElement.closest(`[${COLOR_READ_SECTION_ATTR}] [${COLOR_READ_STYLE_ID_ATTR}]`)) {
+            return;
+        }
         /* A link keeps a link colour, adapted to its own background */
         if (htmlElement.matches('a[href]')) {
             htmlElement.dataset.cplusContrast = 'link';
