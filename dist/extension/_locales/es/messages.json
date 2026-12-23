@@ -277,8 +277,8 @@
 	"previous_instruction": {
 		"message": "Para colocar el foco en el elemento anterior"
 	},
-	"start":{
-		"message":"Inicio"
+	"start": {
+		"message": "Inicio"
 	},
 	"start_instruction": {
 		"message": "Para ir a la parte superior izquierda de la página"
@@ -302,13 +302,13 @@
 		"message": "Para salir de una ventana o detener una función"
 	},
 	"word": {
-		"message": "Leer la palabra"
+		"message": "palabra apuntada"
 	},
 	"sentence": {
-		"message": "Leer la frase"
+		"message": "oración apuntada"
 	},
 	"paragraph": {
-		"message": "Leer el párrafo"
+		"message": "párrafo apuntado"
 	},
 	"delay1": {
 		"message": "plazo de 1s"
@@ -1053,5 +1053,138 @@
 	},
 	"newCustomValueAdded": {
 		"message": "Nuevo valor añadido:"
+	},
+	"setting_colorRead": {
+		"message": "Colorear el texto"
+	},
+	"setting_colorRead_instruction": {
+		"message": "Para facilitar la lectura de sílabas y sonidos."
+	},
+	"colorRead_noModifications": {
+		"message": "sin modificación"
+	},
+	"all": {
+		"message": "todo el texto"
+	},
+	"splitSyllables": {
+		"message": "Sílabas separadas"
+	},
+	"colorSyllables": {
+		"message": "Sílabas coloreadas"
+	},
+	"colorRead_values": {
+		"message": "$ACTION$ para $SCOPE$",
+		"placeholders": {
+			"action": {
+				"content": "$1"
+			},
+			"scope": {
+				"content": "$2"
+			}
+		}
+	},
+	"colorReadAction_label": {
+		"message": "Acción"
+	},
+	"colorReadAction_none": {
+		"message": "sin colorear"
+	},
+	"colorReadAction_splitSyllables": {
+		"message": "Sílabas separadas"
+	},
+	"colorReadAction_colorSyllables": {
+		"message": "Sílabas coloreadas"
+	},
+	"colorPicker_label": {
+		"message": "Asociar un color a $PHONEME$",
+		"placeholders": {
+			"phoneme": {
+				"content": "$1"
+			}
+		}
+	},
+	"colorPicker_back": {
+		"message": "Volver"
+	},
+	"colorPicker_swatch": {
+		"message": "Color $COLOR$",
+		"placeholders": {
+			"color": {
+				"content": "$1"
+			}
+		}
+	},
+	"colorPicker_swatchUsed": {
+		"message": "Color $COLOR$ (ya utilizado)",
+		"placeholders": {
+			"color": {
+				"content": "$1"
+			}
+		}
+	},
+	"colorProfileRule_edit": {
+		"message": "Cambiar el color del fonema"
+	},
+	"colorProfileRule_colored": {
+		"message": "coloreado"
+	},
+	"colorProfileRule_noColor": {
+		"message": "sin color"
+	},
+	"colorRead_silentLetter": {
+		"message": "letra muda"
+	},
+	"colorProfile_defaultSubtitle": {
+		"message": "Estas letras se colorearán. Puede cambiar el color:"
+	},
+	"colorProfile_otherSubtitle": {
+		"message": "Para colorear otras, elija un color:"
+	},
+	"colorProfile_addPhoneme": {
+		"message": "Otras letras"
+	},
+	"phonemePicker_title": {
+		"message": "Añadir un fonema"
+	},
+	"phonemePicker_back": {
+		"message": "Cerrar la lista de fonemas"
+	},
+	"phonemePicker_option": {
+		"message": "Fonema $PHONETICS$, ejemplo: $EXAMPLE$",
+		"placeholders": {
+			"phonetics": {
+				"content": "$1"
+			},
+			"example": {
+				"content": "$2"
+			}
+		}
+	},
+	"colorReadScope_label": {
+		"message": "Efecto sobre"
+	},
+	"colorReadScope_word": {
+		"message": "la palabra apuntada"
+	},
+	"colorReadScope_sentence": {
+		"message": "la oración apuntada"
+	},
+	"colorReadScope_paragraph": {
+		"message": "el párrafo apuntado"
+	},
+	"colorReadScope_all": {
+		"message": "todo el texto"
+	},
+	"colorReadAction_darkBgColor": {
+		"message": "Colorear (fondo oscuro)"
+	},
+	"colorReadAction_lightBgColor": {
+		"message": "Colorear (fondo claro)"
+	},
+	"darkBgColor": {
+		"message": "Colorear (fondo oscuro)"
+	},
+	"lightBgColor": {
+		"message": "Colorear (fondo claro)"
 	}
 }

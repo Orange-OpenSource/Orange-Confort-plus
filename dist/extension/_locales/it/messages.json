@@ -302,13 +302,13 @@
 		"message": "Per uscire da una finestra o interrompere una funzione"
 	},
 	"word": {
-		"message": "Leggi la parola"
+		"message": "parola puntata"
 	},
 	"sentence": {
-		"message": "Leggi la frase"
+		"message": "frase puntata"
 	},
 	"paragraph": {
-		"message": "Leggi il paragrafo"
+		"message": "paragrafo puntato"
 	},
 	"delay1": {
 		"message": "ritardo di 1s"
@@ -1035,5 +1035,138 @@
 	},
 	"newCustomValueAdded": {
 		"message": "Nuovo valore aggiunto:"
+	},
+	"setting_colorRead": {
+		"message": "Colorare il testo"
+	},
+	"setting_colorRead_instruction": {
+		"message": "Per facilitare la lettura delle sillabe e dei suoni."
+	},
+	"colorRead_noModifications": {
+		"message": "senza modifica"
+	},
+	"all": {
+		"message": "tutto il testo"
+	},
+	"splitSyllables": {
+		"message": "Sillabe separate"
+	},
+	"colorSyllables": {
+		"message": "Sillabe colorate"
+	},
+	"colorRead_values": {
+		"message": "$ACTION$ per $SCOPE$",
+		"placeholders": {
+			"action": {
+				"content": "$1"
+			},
+			"scope": {
+				"content": "$2"
+			}
+		}
+	},
+	"colorReadAction_label": {
+		"message": "Azione"
+	},
+	"colorReadAction_none": {
+		"message": "senza colorare"
+	},
+	"colorReadAction_splitSyllables": {
+		"message": "Sillabe separate"
+	},
+	"colorReadAction_colorSyllables": {
+		"message": "Sillabe colorate"
+	},
+	"colorPicker_label": {
+		"message": "Associa un colore a $PHONEME$",
+		"placeholders": {
+			"phoneme": {
+				"content": "$1"
+			}
+		}
+	},
+	"colorPicker_back": {
+		"message": "Indietro"
+	},
+	"colorPicker_swatch": {
+		"message": "Colore $COLOR$",
+		"placeholders": {
+			"color": {
+				"content": "$1"
+			}
+		}
+	},
+	"colorPicker_swatchUsed": {
+		"message": "Colore $COLOR$ (già utilizzato)",
+		"placeholders": {
+			"color": {
+				"content": "$1"
+			}
+		}
+	},
+	"colorProfileRule_edit": {
+		"message": "Modifica il colore del fonema"
+	},
+	"colorProfileRule_colored": {
+		"message": "colorato"
+	},
+	"colorProfileRule_noColor": {
+		"message": "senza colore"
+	},
+	"colorRead_silentLetter": {
+		"message": "lettera muta"
+	},
+	"colorProfile_defaultSubtitle": {
+		"message": "Queste lettere saranno colorate. Puoi cambiare il colore:"
+	},
+	"colorProfile_otherSubtitle": {
+		"message": "Per colorare le altre, scegli un colore:"
+	},
+	"colorProfile_addPhoneme": {
+		"message": "Altre lettere"
+	},
+	"phonemePicker_title": {
+		"message": "Aggiungi un fonema"
+	},
+	"phonemePicker_back": {
+		"message": "Chiudi l'elenco dei fonemi"
+	},
+	"phonemePicker_option": {
+		"message": "Fonema $PHONETICS$, esempio: $EXAMPLE$",
+		"placeholders": {
+			"phonetics": {
+				"content": "$1"
+			},
+			"example": {
+				"content": "$2"
+			}
+		}
+	},
+	"colorReadScope_label": {
+		"message": "Agisce su"
+	},
+	"colorReadScope_word": {
+		"message": "parola puntata"
+	},
+	"colorReadScope_sentence": {
+		"message": "frase puntata"
+	},
+	"colorReadScope_paragraph": {
+		"message": "paragrafo puntato"
+	},
+	"colorReadScope_all": {
+		"message": "tutto il testo"
+	},
+	"colorReadAction_darkBgColor": {
+		"message": "Colora (sfondo scuro)"
+	},
+	"colorReadAction_lightBgColor": {
+		"message": "Colora (sfondo chiaro)"
+	},
+	"darkBgColor": {
+		"message": "Colora (sfondo scuro)"
+	},
+	"lightBgColor": {
+		"message": "Colora (sfondo chiaro)"
 	}
 }

@@ -1,0 +1,200 @@
+const phonemePickerLayout: HTMLTemplateElement = document.createElement('template');
+phonemePickerLayout.innerHTML = `
+<div class="sc-color-picker__card sc-phoneme-picker__card card border-black">
+	<div class="sc-color-picker__header card-header d-flex align-items-center gap-2">
+		<button type="button" class="sc-color-picker__back sc-phoneme-picker__back align-self-stretch d-inline-flex align-items-center border-0 border-end rounded-0 text-reset px-2">
+			<span class="d-inline-flex" aria-hidden="true">
+				<app-icon data-name="Form_Chevron_left" data-size="1em"></app-icon>
+			</span>
+		</button>
+		<span class="sc-phoneme-picker__title fs-7"></span>
+	</div>
+	<ul class="sc-phoneme-picker__list list-unstyled m-0 p-1"></ul>
+</div>
+`;
+
+class PhonemePickerComponent extends HTMLElement {
+	static observedAttributes = ['data-palette'];
+
+	private card: HTMLElement | null = null;
+	private header: HTMLElement | null = null;
+	private titleEl: HTMLElement | null = null;
+	private backBtn: HTMLButtonElement | null = null;
+	private list: HTMLElement | null = null;
+
+	private items: ProcessFormatRule[] = [];
+
+	handler: any;
+
+	constructor() {
+		super();
+
+		this.appendChild(phonemePickerLayout.content.cloneNode(true));
+
+		this.card = this.querySelector('.sc-phoneme-picker__card');
+		this.header = this.querySelector('.sc-color-picker__header');
+		this.titleEl = this.querySelector('.sc-phoneme-picker__title');
+		this.backBtn = this.querySelector('.sc-phoneme-picker__back');
+		this.list = this.querySelector('.sc-phoneme-picker__list');
+
+		this.handler = this.createHandler();
+	}
+
+	connectedCallback(): void {
+		this.backBtn?.addEventListener('click', this.handler);
+		this.list?.addEventListener('click', this.handler);
+		this.list?.addEventListener('keydown', this.handler);
+
+		const title = i18nServiceInstance.getMessage('phonemePicker_title');
+		if (this.titleEl) {
+			this.titleEl.textContent = title;
+		}
+		this.list?.setAttribute('aria-label', title);
+		this.backBtn?.setAttribute('aria-label', i18nServiceInstance.getMessage('phonemePicker_back'));
+		this.render();
+	}
+
+	disconnectedCallback(): void {
+		this.backBtn?.removeEventListener('click', this.handler);
+		this.list?.removeEventListener('click', this.handler);
+		this.list?.removeEventListener('keydown', this.handler);
+	}
+
+	attributeChangedCallback(name: string, oldValue: string, newValue: string): void {
+		if (oldValue !== newValue) {
+			this.render();
+		}
+	}
+
+	setPhonemes = (items: ProcessFormatRule[]): void => {
+		this.items = Array.isArray(items) ? items : [];
+		this.renderList();
+	};
+
+	focusFirstAvailable = (): void => {
+		this.getOptions()[0]?.focus();
+	};
+
+	private getOptions = (): HTMLButtonElement[] => {
+		return Array.from(this.list?.querySelectorAll<HTMLButtonElement>('.sc-phoneme-picker__option') ?? []);
+	};
+
+	private formatExample = (rule: ProcessFormatRule): string => {
+		return colorReadServiceInstance.getRuleExample(rule);
+	};
+
+	private render = (): void => {
+		const dark = this.dataset.palette === 'dark';
+		this.card?.classList.toggle('bg-black', dark);
+		this.card?.classList.toggle('text-white', dark);
+		this.header?.classList.toggle('bg-white', dark);
+		this.header?.classList.toggle('text-dark', dark);
+	};
+
+	private renderList = (): void => {
+		if (!this.list) {
+			return;
+		}
+
+		this.list.innerHTML = '';
+
+		this.items.forEach((rule: ProcessFormatRule, index: number) => {
+			const phonetics = rule.phonetics || '∅';
+			const example = this.formatExample(rule);
+
+			const li = document.createElement('li');
+
+			const option = document.createElement('button');
+			option.type = 'button';
+			option.classList.add(
+				'sc-phoneme-picker__option',
+				'd-flex', 'align-items-center', 'justify-content-between', 'gap-2',
+				'w-100', 'border-0', 'text-reset', 'text-start', 'px-2', 'py-1', 'fs-7'
+			);
+			option.dataset.index = String(index);
+
+			const phoneticsEl = document.createElement('span');
+			phoneticsEl.classList.add('sc-phoneme-picker__phonetics', 'fw-bold');
+			phoneticsEl.textContent = phonetics;
+			phoneticsEl.setAttribute('aria-hidden', 'true');
+
+			const exampleEl = document.createElement('span');
+			exampleEl.classList.add('sc-phoneme-picker__example', 'text-end');
+			exampleEl.textContent = example;
+			exampleEl.setAttribute('aria-hidden', 'true');
+
+			const label = document.createElement('span');
+			label.classList.add('visually-hidden');
+			label.textContent = i18nServiceInstance.getMessage('phonemePicker_option', [phonetics, example]);
+
+			option.append(phoneticsEl, exampleEl, label);
+			li.appendChild(option);
+			this.list.appendChild(li);
+		});
+	};
+
+	private moveFocus = (current: HTMLElement, key: string): void => {
+		const options = this.getOptions();
+		if (options.length === 0) {
+			return;
+		}
+		const index = options.indexOf(current as HTMLButtonElement);
+		let next: number;
+		switch (key) {
+			case 'ArrowDown':
+				next = (index + 1) % options.length;
+				break;
+			case 'ArrowUp':
+				next = (index - 1 + options.length) % options.length;
+				break;
+			case 'Home':
+				next = 0;
+				break;
+			case 'End':
+				next = options.length - 1;
+				break;
+			default:
+				return;
+		}
+		options[next].focus();
+	};
+
+	private createHandler = () => {
+		return (event: any) => {
+			switch (event.type) {
+				case 'click': {
+					if (event.currentTarget === this.backBtn) {
+						this.dispatchEvent(new CustomEvent('phonemePickerBack', {
+							bubbles: true,
+							composed: true,
+							detail: {}
+						}));
+						return;
+					}
+					const option = (event.target as HTMLElement).closest<HTMLButtonElement>('.sc-phoneme-picker__option');
+					if (!option) {
+						return;
+					}
+					const rule = this.items[Number(option.dataset.index)];
+					if (!rule) {
+						return;
+					}
+					this.dispatchEvent(new CustomEvent('phonemePickerSelect', {
+						bubbles: true,
+						composed: true,
+						detail: { rule: structuredClone(rule) }
+					}));
+					break;
+				}
+				case 'keydown':
+					if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+						event.preventDefault();
+						this.moveFocus(event.target as HTMLElement, event.key);
+					}
+					break;
+			}
+		}
+	}
+}
+
+customElements.define('app-phoneme-picker', PhonemePickerComponent);

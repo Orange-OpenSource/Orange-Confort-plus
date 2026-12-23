@@ -277,8 +277,8 @@
 	"previous_instruction": {
 		"message": "To place the focus on the previous element"
 	},
-	"start":{
-		"message":"Beginning"
+	"start": {
+		"message": "Beginning"
 	},
 	"start_instruction": {
 		"message": "To go to the top left of the page"
@@ -302,13 +302,13 @@
 		"message": "To exit a window or stop a function"
 	},
 	"word": {
-		"message": "Read the word"
+		"message": "hovered word"
 	},
 	"sentence": {
-		"message": "Read the sentence"
+		"message": "hovered sentence"
 	},
 	"paragraph": {
-		"message": "Read the paragraph"
+		"message": "hovered paragraph"
 	},
 	"delay1": {
 		"message": "1s delay"
@@ -1050,5 +1050,138 @@
 	},
 	"newCustomValueAdded": {
 		"message": "New value added:"
+	},
+	"setting_colorRead": {
+		"message": "Color the text"
+	},
+	"setting_colorRead_instruction": {
+		"message": "To facilitate reading syllables and sounds."
+	},
+	"colorRead_noModifications": {
+		"message": "no modification"
+	},
+	"all": {
+		"message": "all text"
+	},
+	"splitSyllables": {
+		"message": "Separated syllables"
+	},
+	"colorSyllables": {
+		"message": "Colored syllables"
+	},
+	"colorRead_values": {
+		"message": "$ACTION$ for $SCOPE$",
+		"placeholders": {
+			"action": {
+				"content": "$1"
+			},
+			"scope": {
+				"content": "$2"
+			}
+		}
+	},
+	"colorReadAction_label": {
+		"message": "Action"
+	},
+	"colorReadAction_none": {
+		"message": "without coloring"
+	},
+	"colorReadAction_splitSyllables": {
+		"message": "Separated syllables"
+	},
+	"colorReadAction_colorSyllables": {
+		"message": "Colored syllables"
+	},
+	"colorPicker_label": {
+		"message": "Associate a color with $PHONEME$",
+		"placeholders": {
+			"phoneme": {
+				"content": "$1"
+			}
+		}
+	},
+	"colorPicker_back": {
+		"message": "Back"
+	},
+	"colorPicker_swatch": {
+		"message": "Color $COLOR$",
+		"placeholders": {
+			"color": {
+				"content": "$1"
+			}
+		}
+	},
+	"colorPicker_swatchUsed": {
+		"message": "Color $COLOR$ (already used)",
+		"placeholders": {
+			"color": {
+				"content": "$1"
+			}
+		}
+	},
+	"colorProfileRule_edit": {
+		"message": "Change the color of phoneme"
+	},
+	"colorProfileRule_colored": {
+		"message": "colored"
+	},
+	"colorProfileRule_noColor": {
+		"message": "no color"
+	},
+	"colorRead_silentLetter": {
+		"message": "silent letter"
+	},
+	"colorProfile_defaultSubtitle": {
+		"message": "These letters will be colored. You can change the color:"
+	},
+	"colorProfile_otherSubtitle": {
+		"message": "To color others, choose a color:"
+	},
+	"colorProfile_addPhoneme": {
+		"message": "Other letters"
+	},
+	"phonemePicker_title": {
+		"message": "Add a phoneme"
+	},
+	"phonemePicker_back": {
+		"message": "Close the phoneme list"
+	},
+	"phonemePicker_option": {
+		"message": "Phoneme $PHONETICS$, example: $EXAMPLE$",
+		"placeholders": {
+			"phonetics": {
+				"content": "$1"
+			},
+			"example": {
+				"content": "$2"
+			}
+		}
+	},
+	"colorReadScope_label": {
+		"message": "Applies to"
+	},
+	"colorReadScope_word": {
+		"message": "the hovered word"
+	},
+	"colorReadScope_sentence": {
+		"message": "the hovered sentence"
+	},
+	"colorReadScope_paragraph": {
+		"message": "the hovered paragraph"
+	},
+	"colorReadScope_all": {
+		"message": "all text"
+	},
+	"colorReadAction_darkBgColor": {
+		"message": "Color (dark background)"
+	},
+	"colorReadAction_lightBgColor": {
+		"message": "Color (light background)"
+	},
+	"darkBgColor": {
+		"message": "Color (dark background)"
+	},
+	"lightBgColor": {
+		"message": "Color (light background)"
 	}
 }

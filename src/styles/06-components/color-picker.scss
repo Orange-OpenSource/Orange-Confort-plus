@@ -1,0 +1,88 @@
+.sc-color-picker {
+	// Popover positionné à la main : ni Popper ni le JS Boosted ne sont chargés dans la toolbar.
+	position: absolute;
+	z-index: 10;
+
+	&.d-none {
+		display: none;
+	}
+}
+
+.sc-color-picker__card {
+	// En `em` comme le reste de la toolbar : `rem` dépend de la taille de police racine de la page visitée.
+	box-shadow: var(--cplus-box-shadow);
+	max-width: 100%;
+	width: 20em;
+}
+
+.sc-color-picker__back {
+	// Affleure les bords haut, bas et gauche de l'en-tête de la carte.
+	margin-block: calc(var(--cplus-card-cap-padding-y) * -1);
+	margin-inline-start: calc(var(--cplus-card-cap-padding-x) * -1);
+	background-color: transparent;
+
+	&:hover,
+	&:focus-visible {
+		background-color: var(--cplus-tertiary-bg);
+	}
+}
+
+.sc-color-picker__mode-icon {
+	// Pas de `d-inline-flex` dans le gabarit : cet utilitaire est `!important` et déclaré
+	// après `.d-none`, il empêcherait le masquage de l'icône.
+	display: inline-flex;
+}
+
+.sc-color-picker__grid {
+	grid-template-columns: repeat(auto-fill, minmax(2em, 1fr));
+}
+
+.sc-color-picker__swatch {
+	aspect-ratio: 1;
+	cursor: pointer;
+	position: relative;
+	width: 2em;
+
+	&:hover {
+		filter: brightness(1.1);
+	}
+
+	// L'anneau de focus déborde de la pastille : il ne doit pas être rogné par ses voisines.
+	&:focus-visible {
+		outline: .125em solid var(--cplus-focus-ring-color);
+		outline-offset: .125em;
+		z-index: 1;
+	}
+}
+
+// Coche verte cernée de noir : petite si la couleur est déjà utilisée, grande si elle est sélectionnée.
+.sc-color-picker__tick {
+	display: none;
+	height: 40%;
+	left: 50%;
+	pointer-events: none;
+	position: absolute;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	width: 40%;
+
+	svg {
+		display: block;
+		fill: var(--cplus-success);
+		overflow: visible;
+		paint-order: stroke;
+		stroke: rgb(var(--cplus-black-rgb));
+		stroke-linejoin: round;
+		stroke-width: 1.5px;
+	}
+
+	.sc-color-picker__swatch--used > & {
+		display: block;
+	}
+
+	[aria-pressed="true"] > & {
+		display: block;
+		height: 80%;
+		width: 80%;
+	}
+}

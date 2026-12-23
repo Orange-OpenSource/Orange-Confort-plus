@@ -1,5 +1,5 @@
 {
-	"version": "1.0.48",
+	"version": "1.0.51",
 	"modes": [
 		{
 			"facilePlus": [
@@ -169,6 +169,14 @@
 						"valueSelected": 0,
 						"isTool": true,
 						"order": 6
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,lightBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
 					}
 				}
 			]
@@ -342,6 +350,14 @@
 						"isTool": true,
 						"order": 3
 					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,darkBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
 				}
 			]
 		},
@@ -513,6 +529,14 @@
 						"valueSelected": 0,
 						"isTool": true,
 						"order": 3
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,darkBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
 					}
 				}
 			]
@@ -686,6 +710,14 @@
 						"isTool": true,
 						"order": 4
 					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_sentence,lightBgColor_sentence",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 2
+					}
 				}
 			]
 		},
@@ -857,6 +889,14 @@
 						"valueSelected": 0,
 						"isTool": true,
 						"order": 4
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,colorSyllables_paragraph,lightBgColor_paragraph",
+						"valueSelected": 0,
+						"isTool": true,
+						"order": 2
 					}
 				}
 			]
@@ -1030,6 +1070,14 @@
 						"isTool": true,
 						"order": 5
 					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,lightBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
+					}
 				}
 			]
 		},
@@ -1201,6 +1249,14 @@
 						"valueSelected": 0,
 						"isTool": true,
 						"order": 4
+					}
+				},
+				{
+					"colorRead": {
+						"values": "noModifications,splitSyllables_word,lightBgColor_word",
+						"valueSelected": 0,
+						"isTool": false,
+						"order": null
 					}
 				}
 			]

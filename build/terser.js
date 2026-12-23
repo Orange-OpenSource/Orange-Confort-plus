@@ -17,9 +17,32 @@ const preamble = `/*
  * © 2014 - ${date.getFullYear()} ${pkg.author}
  */`;
 
+const LIRECOULEUR_FILES = [
+	'src/extension/vendors/LireCouleur/lirecouleur.js',
+	'src/extension/vendors/LireCouleur/functionlc6.js',
+	'src/extension/vendors/LireCouleur/processlc6.js',
+	'src/extension/vendors/LireCouleur/userprofile.js',
+	'src/extension/vendors/LireCouleur/json_default_profile.js'
+];
+const LIRECOULEUR_BUNDLE = 'vendors/lirecouleur.bundle.js';
+
+/*
+ * LireCouleur isolé dans une IIFE : seul `JsonProfile` est exposé à la portée globale,
+ * pour ne pas entrer en conflit avec les globales de la page hôte (version serveur).
+ */
+const buildLireCouleurBundle = () => [
+	'const JsonProfile = (() => {',
+	// Global implicite de functionlc6.js (txtStyle), gardé dans la portée locale.
+	'let STYLE_CORRESPONDANCE;',
+	...LIRECOULEUR_FILES.map(file => readFileSync(file, 'utf8')),
+	'return JsonProfile;',
+	'})();'
+].join('\n');
+
 const files = {
 	'toolbar': {
 		files: [
+			LIRECOULEUR_BUNDLE,
 			'dist/js/app/services/categories.service.js',
 			'dist/js/app/services/dom.service.js',
 			'dist/js/app/services/drag-drop.service.js',
@@ -31,6 +54,7 @@ const files = {
 			'dist/js/app/services/settings/clearly-links.service.js',
 			'dist/js/app/services/settings/click-facilite.service.js',
 			'dist/js/app/services/settings/color-contrast.service.js',
+			'dist/js/app/services/settings/color-read.service.js',
 			'dist/js/app/services/settings/delete-background-images.service.js',
 			'dist/js/app/services/settings/delete-layout.service.js',
 			'dist/js/app/services/settings/focus-aspect.service.js',
@@ -62,6 +86,7 @@ const files = {
 			'dist/js/app/shared/settings/clearly-links.component.js',
 			'dist/js/app/shared/settings/click-facilite.component.js',
 			'dist/js/app/shared/settings/color-contrast.component.js',
+			'dist/js/app/shared/settings/color-read.component.js',
 			'dist/js/app/shared/settings/cursor-aspect.component.js',
 			'dist/js/app/shared/settings/delete-background-images.component.js',
 			'dist/js/app/shared/settings/focus-aspect.component.js',
@@ -83,11 +108,16 @@ const files = {
 			'dist/js/app/shared/btn-setting.component.js',
 			'dist/js/app/shared/header.component.js',
 			'dist/js/app/shared/icon.component.js',
+			'dist/js/app/shared/color-picker.component.js',
+			'dist/js/app/shared/phoneme-picker.component.js',
+			'dist/js/app/shared/color-profile-rule.component.js',
+			'dist/js/app/shared/color-profile.component.js',
 			'dist/js/app/shared/select-edit-value.component.js',
 			'dist/js/app/shared/select-mode.component.js',
 			'dist/js/app/pages/edit-setting/edit-setting.component.js',
 			'dist/js/app/pages/edit-setting/settings/edit-click-facilite.component.js',
 			'dist/js/app/pages/edit-setting/settings/edit-color-contrast.component.js',
+			'dist/js/app/pages/edit-setting/settings/edit-color-read.component.js',
 			'dist/js/app/pages/edit-setting/settings/edit-cursor-aspect.component.js',
 			'dist/js/app/pages/edit-setting/settings/edit-delete-background-images.component.js',
 			'dist/js/app/pages/edit-setting/settings/edit-focus-aspect.component.js',
@@ -224,8 +254,9 @@ const getContext = () => {
 }
 
 const context = getContext();
-context.files.forEach(async file => {
-	Object.assign(code, { [file]: readFileSync(file, "utf8") });
+context.files.forEach(file => {
+	const content = file === LIRECOULEUR_BUNDLE ? buildLireCouleurBundle() : readFileSync(file, "utf8");
+	Object.assign(code, { [file]: content });
 });
 
 const minified = await minify(code, context.options);

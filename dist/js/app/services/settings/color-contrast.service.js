@@ -58,6 +58,8 @@ class ColorContrastService {
                 this.setColorContrastStyle(color, backgroundColor);
                 break;
         }
+        /* La coloration du texte s'applique après les couleurs texte-fond */
+        colorReadServiceInstance.updateStyle();
     };
     setColorContrastStyle = (color, backgroundColor) => {
         let styleColorContrast = `
