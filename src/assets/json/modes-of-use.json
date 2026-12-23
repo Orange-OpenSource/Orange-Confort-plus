@@ -1,5 +1,5 @@
 {
-	"version": "1.0.54",
+	"version": "1.0.55",
 	"modes": [
 		{
 			"facilePlus": [
@@ -469,7 +469,7 @@
 				},
 				{
 					"scrollAspect": {
-						"values": "noModifications,big_white,huge_vert",
+						"values": "noModifications,big_white,huge_green",
 						"valueSelected": 1,
 						"isTool": true,
 						"order": 11
