@@ -184,7 +184,7 @@ class ColorReadService {
 			this.scope === parsed.scope &&
 			this.abortCtrl !== null;
 		if (same) {
-			this.applyStyleLast();
+			this.updateStyle();
 			return;
 		}
 
@@ -395,16 +395,16 @@ class ColorReadService {
 		});
 	};
 
-	/*
-	 * Replace la feuille de la coloration après celles des autres réglages, pour qu'elle s'applique
-	 * en dernier. Sans effet si la coloration est désactivée.
-	 */
-	applyStyleLast = (): void => {
+	/* Recrée la feuille de la coloration, à la suite de celles déjà posées. Sans effet si la coloration est désactivée. */
+	updateStyle = (): void => {
 		if (!this.abortCtrl) {
 			return;
 		}
+		const rules = Array.from(this.styleIds).map(
+			([declarations, id]) => `[${COLOR_READ_STYLE_ID_ATTR}="${id}"] { ${declarations} }`,
+		);
 		stylesServiceInstance.removeStyle(COLOR_READ_STYLE);
-		this.updateStyle();
+		stylesServiceInstance.setStyle(COLOR_READ_STYLE, COLOR_READ_BASE_CSS + rules.join('\n'));
 	};
 
 	refreshActiveColors = (): void => {
@@ -461,7 +461,7 @@ class ColorReadService {
 		this.abortCtrl = new AbortController();
 		document.documentElement.setAttribute(COLOR_READ_ARMED_ATTR, '');
 		stylesServiceInstance.setStyle(COLOR_READ_STYLE_ARMED, COLOR_READ_ARMED_CSS);
-		this.applyStyleLast();
+		this.updateStyle();
 		const signal = this.abortCtrl.signal;
 		document.addEventListener('click', this.onClickBound, {
 			capture: true,
@@ -956,13 +956,6 @@ class ColorReadService {
 		if (this.styleIds.size > knownStyles) {
 			this.updateStyle();
 		}
-	}
-
-	private updateStyle(): void {
-		const rules = Array.from(this.styleIds).map(
-			([declarations, id]) => `[${COLOR_READ_STYLE_ID_ATTR}="${id}"] { ${declarations} }`,
-		);
-		stylesServiceInstance.setStyle(COLOR_READ_STYLE, COLOR_READ_BASE_CSS + rules.join('\n'));
 	}
 
 	private transformElement(el: HTMLElement): void {

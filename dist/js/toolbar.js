@@ -1,5 +1,5 @@
 /*
- * orange-confort-plus - version 5.5.1 - 22/12/2026
+ * orange-confort-plus - version 5.5.1 - 23/12/2026
  * Enhance user experience on web sites
  * © 2014 - 2026 Orange SA
  */
@@ -1952,10 +1952,6 @@ class ModeOfUseService {
                     }
                     settingValues.valueSelected = newIndex;
                     modeSettings.push(setting);
-                    const colorReadIndex = modeSettings.findIndex((o => Object.keys(o)[0] === "colorRead"));
-                    if (colorReadIndex !== -1) {
-                        modeSettings.push(...modeSettings.splice(colorReadIndex, 1));
-                    }
                     localStorageServiceInstance.setItem(JSON_NAME, json);
                     jsonIsEdited = true;
                 }
@@ -2586,6 +2582,7 @@ class ColorContrastService {
             this.setColorContrastStyle(color, backgroundColor);
             break;
         }
+        colorReadServiceInstance.updateStyle();
     };
     setColorContrastStyle=(color, backgroundColor) => {
         let styleColorContrast = `\n\t\t\t*:not(.${PREFIX}container-buttons) {\n\t\t\t\tcolor: ${color} !important;\n\t\t\t\tbackground-color: ${backgroundColor} !important;\n\t\t\t}\n\n\t\t\tfieldset,\n\t\t\tbutton {\n\t\t\t\tborder-color: ${color} !important;\n\t\t\t}\n\n\t\t\tinput, td, th {\n\t\t\t\tborder: 2px solid ${color} !important;\n\t\t\t}\n\n\t\t\ttd, th {\n\t\t\t\tpadding: .2em !important;\n\t\t\t}\n\n\t\t\ttable {\n\t\t\t\tborder-collapse: collapse !important;\n\t\t\t}\n\t\t`;
@@ -2721,7 +2718,7 @@ class ColorReadService {
         }
         const same = this.mode === parsed.mode && this.scope === parsed.scope && this.abortCtrl !== null;
         if (same) {
-            this.applyStyleLast();
+            this.updateStyle();
             return;
         }
         this.restoreAll();
@@ -2833,12 +2830,13 @@ class ColorReadService {
         localStorageServiceInstance.setItem(COLOR_READ_COLORS_STORAGE_KEY, this.colorOverrides);
         this.refreshActiveColors();
     }));
-    applyStyleLast=() => {
+    updateStyle=() => {
         if (!this.abortCtrl) {
             return;
         }
+        const rules = Array.from(this.styleIds).map((([declarations, id]) => `[${COLOR_READ_STYLE_ID_ATTR}="${id}"] { ${declarations} }`));
         stylesServiceInstance.removeStyle(COLOR_READ_STYLE);
-        this.updateStyle();
+        stylesServiceInstance.setStyle(COLOR_READ_STYLE, COLOR_READ_BASE_CSS + rules.join("\n"));
     };
     refreshActiveColors=() => {
         if (this.mode !== ColorMode.COLOR_DARK_BG && this.mode !== ColorMode.COLOR_LIGHT_BG) {
@@ -2881,7 +2879,7 @@ class ColorReadService {
         this.abortCtrl = new AbortController;
         document.documentElement.setAttribute(COLOR_READ_ARMED_ATTR, "");
         stylesServiceInstance.setStyle(COLOR_READ_STYLE_ARMED, COLOR_READ_ARMED_CSS);
-        this.applyStyleLast();
+        this.updateStyle();
         const signal = this.abortCtrl.signal;
         document.addEventListener("click", this.onClickBound, {
             capture: true,
@@ -3270,10 +3268,6 @@ class ColorReadService {
         if (this.styleIds.size > knownStyles) {
             this.updateStyle();
         }
-    }
-    updateStyle() {
-        const rules = Array.from(this.styleIds).map((([declarations, id]) => `[${COLOR_READ_STYLE_ID_ATTR}="${id}"] { ${declarations} }`));
-        stylesServiceInstance.setStyle(COLOR_READ_STYLE, COLOR_READ_BASE_CSS + rules.join("\n"));
     }
     transformElement(el) {
         if (!this.lcAvailable()) {
@@ -7540,7 +7534,6 @@ class EditColorContrastComponent extends HTMLElement {
             modeOfUseServiceInstance.addSettingCustomValue("colorContrast", 3, value);
         }
         colorContrastServiceInstance.setColorsContrasts(value);
-        colorReadServiceInstance.applyStyleLast();
     };
     createHandler=() => event => {
         switch (event.type) {
