@@ -7,7 +7,8 @@ class FilesService {
             throw new Error('FilesService is already instantiated.');
         }
         filesServiceIsInstantiated = true;
-        this.path = `${window.location.origin}/`;
+        const base = window.__CONFORT_BASE__;
+        this.path = base ? `${String(base).replace(/\/$/, '')}/` : `${window.location.origin}/`;
     }
     getJSONFile(file) {
         return fetch(`${this.path}assets/json/${file}.json`)

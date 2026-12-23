@@ -9,7 +9,8 @@ class FilesService {
 		}
 
 		filesServiceIsInstantiated = true;
-		this.path = `${window.location.origin}/`;
+		const base = (window as any).__CONFORT_BASE__;
+		this.path = base ? `${String(base).replace(/\/$/, '')}/` : `${window.location.origin}/`;
 	}
 
 	getJSONFile(file: string): Promise<string> {

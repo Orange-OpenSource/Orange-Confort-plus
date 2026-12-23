@@ -50,6 +50,9 @@ class ToolbarComponent extends HTMLElement {
         }
     };
     setCurrentPage = (page) => {
+        if (!page || !this.json) {
+            return;
+        }
         setTimeout(() => {
             let currentPage = this.querySelector(`app-${page}`);
             if (currentPage) {
@@ -79,6 +82,8 @@ class ToolbarComponent extends HTMLElement {
     };
     changeRouteEvent = (event) => {
         let newRoute = event.detail.route;
+        const previousRoute = routeServiceInstance.currentRoute;
+        const previousSetting = this.querySelector(`app-${PAGE_EDIT_SETTING}`)?.getAttribute('data-setting');
         this.header?.focus();
         if (event.detail.mode) {
             this.json.selectedMode = event.detail.mode;
@@ -90,9 +95,37 @@ class ToolbarComponent extends HTMLElement {
             const editSettingElement = this.querySelector(`app-${PAGE_EDIT_SETTING}`);
             editSettingElement?.setAttribute('data-setting', event.detail.setting);
         }
+        if (newRoute === PAGE_SETTINGS && previousRoute === PAGE_EDIT_SETTING) {
+            this.restoreSettingFocus(previousSetting);
+        }
+    };
+    /* Retour depuis « Choix pour ce reglage » : la vue et le focus reviennent sur le bouton
+       multiclic du reglage que l'on vient de quitter. */
+    restoreSettingFocus = (setting) => {
+        if (!setting) {
+            return;
+        }
+        setTimeout(() => {
+            const settingElement = this.querySelector(`app-btn-setting[data-name="${setting}"]`);
+            const button = settingElement?.querySelector('button');
+            if (!button) {
+                return;
+            }
+            /* La categorie est repliee : elle est rouverte pour que le reglage soit de nouveau visible */
+            if (button.getClientRects().length === 0) {
+                settingElement.closest('.accordion-item')?.querySelector('button.accordion-button')?.click();
+            }
+            setTimeout(() => {
+                button.focus();
+                button.scrollIntoView({ block: 'center' });
+            }, 50);
+        });
     };
     storageEvent = () => {
         localStorageServiceInstance.getItem(JSON_NAME).then((result) => {
+            if (!result || Object.keys(result).length === 0) {
+                return;
+            }
             this.json = result;
             this.setCurrentPage(routeServiceInstance.currentRoute);
         });

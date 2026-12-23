@@ -50,7 +50,9 @@ class ColorProfileRuleComponent extends HTMLElement {
 	attributeChangedCallback(name: string, oldValue: string, newValue: string
 	): void {
 		if (name === 'data-rule' && newValue) {
-			this.rule = JSON.parse(newValue) as ProcessFormatRule;
+			// safeJsonParse (cp-mobile) plutôt que JSON.parse : un attribut corrompu ne casse plus la palette.
+			// Revenir à JSON.parse(newValue) au besoin.
+			this.rule = safeJsonParse(newValue) as ProcessFormatRule;
 		}
 		this.renderRule();
 	}

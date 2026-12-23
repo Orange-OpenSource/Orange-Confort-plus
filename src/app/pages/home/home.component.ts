@@ -26,7 +26,7 @@ homeLayout.innerHTML = `
 			<app-icon data-name="Pause" class="text-body"></app-icon>
 		</div>
 		<div class="d-flex flex-column align-items-center gap-2">
-			<button id="reactivate-btn" type="button" class="rounded-circle btn btn-icon btn-inverse btn-secondary sc-reactivate-btn p-2" data-i18n-title="reactivateConfortPlus">
+			<button id="reactivate-btn" type="button" class="rounded-circle btn btn-icon btn-inverse btn-secondary sc-reactivate-btn p-2" data-i18n-title="reactivateBtn">
 				<app-icon data-name="Play" class="ms-1"></app-icon>
 			</button>
 			<span class="text-body" data-i18n="reactivateBtn"></span>
@@ -93,11 +93,23 @@ class HomeComponent extends HTMLElement {
 
 	attributeChangedCallback(name: string, oldValue: string, newValue: string): void {
 		if ('data-modes' === name) {
-			let selectedMode = modeOfUseServiceInstance.getSelectedMode(JSON.parse(newValue));
-			let selectedModeName = Object.entries(JSON.parse(selectedMode))[0][0];
+			const modes = safeJsonParse(newValue);
+
+			if (!modes) {
+				return;
+			}
+
+			let selectedMode = modeOfUseServiceInstance.getSelectedMode(modes);
+			const parsedMode = safeJsonParse(selectedMode);
+
+			if (!parsedMode) {
+				return;
+			}
+
+			let selectedModeName = Object.entries(parsedMode)[0][0];
 			this.modeName.innerText = i18nServiceInstance.getMessage(`${selectedModeName}Name`);
 			this.modeIcon?.setAttribute('data-name', selectedModeName);
-			this.currentModeSettings = JSON.stringify(Object.entries(JSON.parse(selectedMode))[0][1]);
+			this.currentModeSettings = JSON.stringify(Object.entries(parsedMode)[0][1]);
 			this.currentMode.setAttribute('data-settings', this.currentModeSettings);
 
 			// When restoring from extension

@@ -10,6 +10,7 @@ class ReadingGuideService {
     closeTextID = `${PREFIX}mask-guide__close-text`;
     classRuleGuide = `
 		#${this.horizontalGuideID} {
+			pointer-events: none;
 			border-top: 4px solid black;
 			border-bottom: 4px solid white;
 			background: black;
@@ -23,6 +24,9 @@ class ReadingGuideService {
     classMaskGuide = `
 		#${this.maskTopEltID},
 		#${this.maskBottomEltID} {
+			/* The masks are purely visual: they must never capture clicks or taps,
+			   otherwise the page (and any modal dialog) becomes unusable. */
+			pointer-events: none;
 			background: rgba(0, 0, 0, 0.5) !important;
 			position: fixed;
 			left: 0;
@@ -37,6 +41,7 @@ class ReadingGuideService {
 		}
 
 		#${this.closeTextID} {
+			pointer-events: none;
 			background: rgba(255, 255, 255, 0.4) !important;
 			padding: 0.25em 1em;
 			position: fixed;
@@ -106,10 +111,20 @@ class ReadingGuideService {
             const maskBottomElt = document.createElement('div');
             maskTopElt.setAttribute('id', `${this.maskTopEltID}`);
             maskBottomElt.setAttribute('id', `${this.maskBottomEltID}`);
+            /* Without an initial height nothing is masked until the first move:
+               on a touch screen there is no hover, so the guide starts in the
+               middle of the viewport. */
+            const middle = window.innerHeight / 2;
+            maskTopElt.style.height = `${Math.max(0, middle - this.sizeGuide)}px`;
+            maskBottomElt.style.height = `${Math.max(0, window.innerHeight - middle - this.sizeGuide)}px`;
             document.body.insertBefore(maskTopElt, document.querySelector(APP_NAME));
             document.body.insertBefore(maskBottomElt, document.querySelector(APP_NAME));
         }
-        document.addEventListener('mousemove', this.handler);
+        /* Pointer events cover the mouse AND the touch screen: on mobile the guide
+           follows the taps, it used to stay where the last synthetic mousemove
+           left it and masked the whole page. */
+        document.addEventListener('pointermove', this.handler);
+        document.addEventListener('pointerdown', this.handler);
     };
     resetGuide = () => {
         this.guideType = '';
@@ -118,7 +133,8 @@ class ReadingGuideService {
         document.querySelector(`#${this.maskTopEltID}`)?.remove();
         document.querySelector(`#${this.maskBottomEltID}`)?.remove();
         document.querySelector(`#${this.closeTextID}`)?.remove();
-        document.removeEventListener('mousemove', this.handler);
+        document.removeEventListener('pointermove', this.handler);
+        document.removeEventListener('pointerdown', this.handler);
         this.removePagePMarkupElementsFlag();
     };
     setPagePMarkupElementsFlag = () => {
@@ -140,16 +156,29 @@ class ReadingGuideService {
     createHandler = () => {
         return (event) => {
             switch (event.type) {
-                case 'mousemove':
+                case 'pointermove':
+                case 'pointerdown':
+                    const y = event.clientY;
                     if (this.guideType === 'rule') {
-                        document.querySelector(`#${PREFIX}horizontal-guide-elt`).style.top = `${event.y + 2}px`;
+                        const guide = document.querySelector(`#${this.horizontalGuideID}`);
+                        if (guide) {
+                            guide.style.top = `${y + 2}px`;
+                        }
                     }
                     else if (this.guideType === 'mask') {
-                        document.querySelector(`#${this.maskTopEltID}`).style.height = `${event.y - this.sizeGuide}px`;
-                        document.querySelector(`#${this.maskBottomEltID}`).style.height = `${window.innerHeight - event.y - this.sizeGuide}px`;
-                        document.querySelector(`#${this.closeTextID}`).style.top = `${event.y - this.sizeGuide}px`;
+                        const maskTop = document.querySelector(`#${this.maskTopEltID}`);
+                        const maskBottom = document.querySelector(`#${this.maskBottomEltID}`);
+                        const closeText = document.querySelector(`#${this.closeTextID}`);
+                        if (maskTop) {
+                            maskTop.style.height = `${Math.max(0, y - this.sizeGuide)}px`;
+                        }
+                        if (maskBottom) {
+                            maskBottom.style.height = `${Math.max(0, window.innerHeight - y - this.sizeGuide)}px`;
+                        }
+                        if (closeText) {
+                            closeText.style.top = `${y - this.sizeGuide}px`;
+                        }
                     }
-                    event.stopPropagation();
                     break;
             }
         };

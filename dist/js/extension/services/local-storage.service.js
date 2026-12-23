@@ -3,72 +3,141 @@ let localStorageServiceIsInstantiated;
 class LocalStorageService {
     hostname = '';
     tabId;
+    /* Last known values, kept in the content script only: they must never be
+       written in the storage of the visited page, which any script of the page
+       can read. Serialized because callers modify the objects they get. */
+    memory = new Map();
     constructor() {
         if (localStorageServiceIsInstantiated) {
             throw new Error('LocalStorageService is already instantiated.');
         }
         localStorageServiceIsInstantiated = true;
         this.hostname = window.location.hostname;
-        chrome.runtime.sendMessage({ getTabId: true })
-            .then(response => {
-            this.tabId = response.tabId;
-        })
-            .catch(error => console.error(error));
+        this.requestTabId();
+    }
+    /* The extension context can be invalidated (extension reloaded / updated,
+       service worker recycled after a long inactivity). Every chrome.* call must
+       then stop throwing, otherwise the whole toolbar dies and the user has to
+       restart the browser. */
+    isExtensionContextAlive = () => {
+        try {
+            // @ts-ignore
+            return !!(chrome?.runtime?.id && chrome?.storage?.local);
+        }
+        catch (error) {
+            return false;
+        }
+    };
+    requestTabId = () => {
+        if (!this.isExtensionContextAlive()) {
+            return;
+        }
+        try {
+            chrome.runtime.sendMessage({ getTabId: true })
+                .then(response => {
+                this.tabId = response?.tabId;
+            })
+                .catch(() => { });
+        }
+        catch (error) { /* context gone */ }
+    };
+    setInMemory(key, value) {
+        if (value !== undefined) {
+            this.memory.set(key, JSON.stringify(value));
+        }
+    }
+    getFromMemory(key) {
+        return this.memory.has(key) ? JSON.parse(this.memory.get(key)) : undefined;
     }
     setItem(key, value) {
-        // @ts-ignore
-        chrome.storage.local.set({ [`${PREFIX}${key}-${this.hostname}`]: value });
-        chrome.storage.local.set({ [`latest-${PREFIX}${key}`]: value });
-        let storeEvent = new CustomEvent(`storage-${key}`, {
-            bubbles: true
-        });
-        window.dispatchEvent(storeEvent);
-        // @note Special case to handle in-tab navigations and pause
-        if (['is-opened', 'is-paused'].includes(key) && this.tabId) {
-            chrome.storage.local.set({ [`${PREFIX}${key}-${this.tabId}`]: value });
+        if (value === undefined) {
+            return;
         }
-    }
-    getItem(key) {
-        // @note Special case to handle in-tab navigations and pause
-        if (['is-opened', 'is-paused'].includes(key) && this.tabId) {
-            //@ts-ignore
-            return chrome.storage.local.get([`${PREFIX}${key}-${this.tabId}`]).then(datas => {
-                if (datas[`${PREFIX}${key}-${this.tabId}`]) {
-                    return new Promise((resolve, reject) => {
-                        // @ts-ignore
-                        resolve(datas[`${PREFIX}${key}-${this.tabId}`]);
-                        reject(new Error(`Could not get ${PREFIX}${key}-${this.tabId} in storage.`));
-                    });
-                }
-            });
+        this.setInMemory(key, value);
+        if (!this.isExtensionContextAlive()) {
+            this.notifyChange(key);
+            return;
         }
-        else {
-            //@ts-ignore
-            return chrome.storage.local.get([`${PREFIX}${key}-${this.hostname}`]).then(datas => {
-                if (datas[`${PREFIX}${key}-${this.hostname}`]) {
-                    return new Promise((resolve, reject) => {
-                        // @ts-ignore
-                        resolve(datas[`${PREFIX}${key}-${this.hostname}`]);
-                        reject(new Error(`Could not get ${PREFIX}${key}-${this.hostname} in storage.`));
-                    });
+        try {
+            const writes = [
+                // @ts-ignore
+                chrome.storage.local.set({ [`${PREFIX}${key}-${this.hostname}`]: value }),
+                // @ts-ignore
+                chrome.storage.local.set({ [`latest-${PREFIX}${key}`]: value })
+            ];
+            // @note Special case to handle in-tab navigations and pause
+            if (['is-opened', 'is-paused'].includes(key)) {
+                if (!this.tabId) {
+                    this.requestTabId();
                 }
                 else {
-                    return chrome.storage.local.get([`latest-${PREFIX}${key}`]).then(datas => {
-                        return new Promise((resolve, reject) => {
-                            // @ts-ignore
-                            resolve(datas[`latest-${PREFIX}${key}`]);
-                            reject(new Error(`Could not get latest-${PREFIX}${key} in storage.`));
-                        });
-                    });
+                    // @ts-ignore
+                    writes.push(chrome.storage.local.set({ [`${PREFIX}${key}-${this.tabId}`]: value }));
                 }
-            });
+            }
+            /* The listeners read the value back: they must never be notified
+               before the write is done, they would get the previous value
+               (multi-click buttons were one step behind). */
+            Promise.all(writes)
+                .catch(() => { })
+                .then(() => this.notifyChange(key));
+        }
+        catch (error) {
+            this.notifyChange(key);
         }
     }
-    removeItem(key) {
+    notifyChange = (key) => {
+        window.dispatchEvent(new CustomEvent(`storage-${key}`, { bubbles: true }));
+    };
+    getItem(key) {
+        if (!this.isExtensionContextAlive()) {
+            return Promise.resolve(this.getFromMemory(key));
+        }
+        const memoryBeforeRead = this.memory.get(key);
+        try {
+            return this.readStorage(key)
+                .then((value) => {
+                /* A value set or removed during the read is more recent */
+                if (this.memory.get(key) === memoryBeforeRead) {
+                    this.setInMemory(key, value);
+                }
+                return value;
+            })
+                .catch(() => this.getFromMemory(key));
+        }
+        catch (error) {
+            return Promise.resolve(this.getFromMemory(key));
+        }
+    }
+    readStorage(key) {
+        // @note Special case to handle in-tab navigations and pause
+        if (['is-opened', 'is-paused'].includes(key) && this.tabId) {
+            //@ts-ignore
+            return chrome.storage.local.get([`${PREFIX}${key}-${this.tabId}`])
+                .then(datas => datas[`${PREFIX}${key}-${this.tabId}`]);
+        }
         //@ts-ignore
-        chrome.storage.local.remove([
-            `${PREFIX}${key}-${this.hostname}`,
-            `latest-${PREFIX}${key}`
-        ]);
+        return chrome.storage.local.get([`${PREFIX}${key}-${this.hostname}`]).then(datas => {
+            if (datas[`${PREFIX}${key}-${this.hostname}`]) {
+                return datas[`${PREFIX}${key}-${this.hostname}`];
+            }
+            // @ts-ignore
+            return chrome.storage.local.get([`latest-${PREFIX}${key}`])
+                .then(latest => latest[`latest-${PREFIX}${key}`]);
+        });
+    }
+    removeItem(key) {
+        this.memory.delete(key);
+        if (!this.isExtensionContextAlive()) {
+            return;
+        }
+        try {
+            //@ts-ignore
+            chrome.storage.local.remove([
+                `${PREFIX}${key}-${this.hostname}`,
+                `latest-${PREFIX}${key}`
+            ])?.catch?.(() => { });
+        }
+        catch (error) { /* context gone */ }
     }
 }

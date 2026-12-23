@@ -1,6 +1,7 @@
 "use strict";
 let clearlyLinksServiceIsInstantiated;
 class ClearlyLinksService {
+    currentValue = DEFAULT_VALUE;
     constructor() {
         if (clearlyLinksServiceIsInstantiated) {
             throw new Error('ClearlyLinksService is already instantiated.');
@@ -8,6 +9,7 @@ class ClearlyLinksService {
         clearlyLinksServiceIsInstantiated = true;
     }
     setClearlyLinks = (value) => {
+        this.currentValue = value;
         let styleClearlyLinks = '';
         switch (value) {
             case 'bold_underline':

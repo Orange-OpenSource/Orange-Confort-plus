@@ -1,6 +1,79 @@
 "use strict";
 // @ts-ignore
 const PREFIX = 'cplus-';
+// Internal browser pages where the extension must stay disabled
+// @ts-ignore
+const INTERNAL_PAGES = ['edge:', 'chrome:', 'about:', 'moz-extension:', 'resource:'];
+// @ts-ignore
+const isInternalPage = (url) => INTERNAL_PAGES.some(scheme => url?.startsWith(scheme));
+// On Firefox for Android some per-tab action methods (setIcon, enable, disable)
+// are not implemented and throw. We wrap them so a failure never breaks the
+// core "click to inject the toolbar" flow.
+// @ts-ignore
+const safeAction = (method, ...args) => {
+    try {
+        const action = chrome.action;
+        if (action && typeof action[method] === 'function') {
+            const result = action[method](...args);
+            if (result && typeof result.catch === 'function') {
+                result.catch(() => { });
+            }
+        }
+    }
+    catch (error) {
+        // Silently ignore: action UI customisation is best-effort on mobile
+    }
+};
+// Script injection helpers: a rejected executeScript (restricted page, tab
+// closed, service worker recycled) must never bubble up, otherwise the whole
+// listener stops and Confort+ looks "dead" until the browser is restarted.
+// @ts-ignore
+const injectScript = (tabId, file) => {
+    try {
+        return chrome.scripting.executeScript({
+            target: { tabId: tabId },
+            files: [file]
+        }).catch((error) => {
+            console.info(`Confort+: cannot inject ${file} in tab ${tabId}.`, error);
+        });
+    }
+    catch (error) {
+        console.info(`Confort+: cannot inject ${file} in tab ${tabId}.`, error);
+        return Promise.resolve();
+    }
+};
+// "loaded": the toolbar scripts have run in the current document.
+// "displayed": the toolbar is in the page (eject.js removes it, the scripts stay).
+// Read from the document itself: a stored flag gets wrong as soon as the document
+// is replaced, or when the URL changes without a new document.
+// Returns null when the page cannot be reached (restricted page, tab closed).
+// @ts-ignore
+const getToolbarState = async (tabId) => {
+    try {
+        const results = await chrome.scripting.executeScript({
+            target: { tabId: tabId },
+            func: () => ({
+                // @ts-ignore
+                loaded: typeof localStorageServiceInstance !== 'undefined',
+                displayed: !!document.querySelector('cplus-app-root')
+            })
+        });
+        return results?.[0]?.result ?? null;
+    }
+    catch (error) {
+        return null;
+    }
+};
+// The toolbar bundle must never be injected twice in the same document: all its
+// services are singletons and throw on a second run, which breaks the palette.
+// @ts-ignore
+const injectToolbar = async (tabId) => {
+    const state = await getToolbarState(tabId);
+    if (state?.loaded || state?.displayed) {
+        return;
+    }
+    await injectScript(tabId, 'js/toolbar.js');
+};
 chrome.runtime.onInstalled.addListener(async () => {
     // Update action icon and state
     const tabs = await chrome.tabs.query({ currentWindow: true });
@@ -8,11 +81,11 @@ chrome.runtime.onInstalled.addListener(async () => {
         // Set Confort+ disable by default
         updateButtonIcon(false, tab.id);
         // Disable action on internal browser pages
-        if (['edge:', 'chrome:', 'about:'].some(browser => tab.url?.startsWith(browser))) {
-            chrome.action.disable(tab.id);
+        if (isInternalPage(tab.url)) {
+            safeAction('disable', tab.id);
         }
         else {
-            chrome.action.enable(tab.id);
+            safeAction('enable', tab.id);
             const states = await chrome.storage.local.get(`${PREFIX}is-enabled-${tab.id}`);
             chrome.storage.local.set({ [`${PREFIX}is-enabled-${tab.id}`]: false });
             // Reload tabs that had Confort+ loaded and active
@@ -29,7 +102,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 // @ts-ignore
 const updateButtonIcon = (isEnabled, tabId) => {
     if (isEnabled) {
-        chrome.action.setIcon({
+        safeAction('setIcon', {
             tabId: tabId,
             path: {
                 "16": "../assets/img/icon-16.png",
@@ -43,7 +116,7 @@ const updateButtonIcon = (isEnabled, tabId) => {
         });
     }
     else {
-        chrome.action.setIcon({
+        safeAction('setIcon', {
             tabId: tabId,
             path: {
                 "16": "../assets/img/icon-disabled-16.png",
@@ -60,61 +133,52 @@ const updateButtonIcon = (isEnabled, tabId) => {
 // Confort+ button click event
 chrome.action.onClicked.addListener(async (tab) => {
     // Just in case we're on internal browser page and action couldn't be disabled before
-    if (['edge:', 'chrome:', 'about:'].some(browser => tab.url?.startsWith(browser))) {
-        chrome.action.disable(tab.id);
+    if (isInternalPage(tab.url)) {
+        safeAction('disable', tab.id);
         return false;
     }
-    const activations = await chrome.storage.local.get(`${PREFIX}is-enabled-${tab.id}`);
-    const isEnabled = activations[`${PREFIX}is-enabled-${tab.id}`];
-    chrome.storage.local.set({ [`${PREFIX}is-enabled-${tab.id}`]: !isEnabled });
-    const injections = await chrome.storage.local.get(`${PREFIX}is-injected-${tab.id}`);
-    const isInjected = injections[`${PREFIX}is-injected-${tab.id}`];
-    updateButtonIcon(!isEnabled, tab.id);
-    if (!isInjected) {
-        chrome.scripting.executeScript({
-            target: { tabId: tab.id },
-            files: ['js/toolbar.js']
-        });
-        chrome.storage.local.set({ [`${PREFIX}is-injected-${tab.id}`]: true });
+    const tabId = tab.id;
+    const activations = await chrome.storage.local.get(`${PREFIX}is-enabled-${tabId}`);
+    const state = await getToolbarState(tabId);
+    // What the user sees prevails over the stored state
+    const shouldEnable = state ? !state.displayed : !activations[`${PREFIX}is-enabled-${tabId}`];
+    chrome.storage.local.set({ [`${PREFIX}is-enabled-${tabId}`]: shouldEnable });
+    updateButtonIcon(shouldEnable, tabId);
+    if (!shouldEnable) {
+        await injectScript(tabId, 'js/eject.js');
     }
-    else if (!isEnabled && isInjected) {
-        chrome.scripting.executeScript({
-            target: { tabId: tab.id },
-            files: ['js/restore.js']
-        });
+    else if (state?.loaded) {
+        await injectScript(tabId, 'js/restore.js');
     }
-    else if (isEnabled && isInjected) {
-        chrome.scripting.executeScript({
-            target: { tabId: tab.id },
-            files: ['js/eject.js']
-        });
+    else {
+        // First activation, or the document was replaced (navigation, auto refresh)
+        await injectToolbar(tabId);
     }
 });
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.getTabId) {
-        sendResponse({ tabId: sender.tab.id });
+        sendResponse({ tabId: sender?.tab?.id });
     }
 });
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
-    if (['edge:', 'chrome:', 'about:'].some(browser => tab.url?.startsWith(browser))) {
-        chrome.action.disable(tabId);
+    // Sites that refresh themselves (news homepages, ads) fire a lot of
+    // updates: only react to a real navigation or to the end of a load.
+    if (!changeInfo.url && changeInfo.status !== 'complete') {
+        return;
+    }
+    if (isInternalPage(tab.url)) {
+        safeAction('disable', tabId);
         updateButtonIcon(false, tabId);
     }
     else {
-        chrome.action.enable(tabId);
+        safeAction('enable', tabId);
         const activations = await chrome.storage.local.get(`${PREFIX}is-enabled-${tabId}`);
         const isEnabled = activations[`${PREFIX}is-enabled-${tabId}`];
         const reloads = await chrome.storage.local.get(`${PREFIX}is-reloaded-${tab.id}`);
         const isReload = reloads[`${PREFIX}is-reloaded-${tab.id}`];
-        if (changeInfo.url || isReload) {
-            if (isEnabled) {
-                chrome.scripting.executeScript({
-                    target: { tabId: tabId },
-                    files: ['js/toolbar.js']
-                });
-                chrome.storage.local.set({ [`${PREFIX}is-reloaded-${tabId}`]: false });
-            }
-            chrome.storage.local.set({ [`${PREFIX}is-injected-${tabId}`]: isEnabled });
+        if ((changeInfo.url || isReload) && isEnabled) {
+            await injectToolbar(tabId);
+            chrome.storage.local.set({ [`${PREFIX}is-reloaded-${tabId}`]: false });
         }
         updateButtonIcon(isEnabled, tabId);
     }
@@ -126,15 +190,12 @@ chrome.webNavigation.onCommitted.addListener((details) => {
 });
 chrome.tabs.onCreated.addListener(tab => {
     updateButtonIcon(false, tab.id);
-    chrome.action.disable(tab.id);
-    if (!['edge:', 'chrome:', 'about:'].some(browser => tab.url?.startsWith(browser))) {
-        chrome.action.enable(tab.id);
+    safeAction('disable', tab.id);
+    if (!isInternalPage(tab.url)) {
+        safeAction('enable', tab.id);
     }
 });
 // @note Debugging storage
 // @see https://developer.chrome.com/docs/extensions/reference/storage/#synchronous-response-to-storage-updates
-chrome.storage.onChanged.addListener((changes, namespace) => {
-    for (let [key, { oldValue, newValue }] of Object.entries(changes)) {
-        console.info(`Storage key "${key}" in namespace "${namespace}" changed.`, `Old value was "${oldValue}", new value is "${newValue}".`);
-    }
-});
+// @note Kept commented out: on long sessions these logs flood the console.
+// chrome.storage.onChanged.addListener((changes, namespace) => { ... });

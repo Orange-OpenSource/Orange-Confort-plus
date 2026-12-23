@@ -8,13 +8,20 @@ class I18nService {
             throw new Error('I18nService is already instantiated.');
         }
         i18nServiceIsInstantiated = true;
-        this.path = `${window.location.origin}/`;
+        const base = window.__CONFORT_BASE__;
+        this.path = base ? `${String(base).replace(/\/$/, '')}/` : `${window.location.origin}/`;
         if (['en', 'fr', 'pl', 'es', 'it'].some(language => navigator.language.startsWith(language))) {
             this.locale = navigator.language.slice(0, 2);
         }
         this.getJSON().then((result) => {
             // @ts-ignore
             localStorage.setItem(`${PREFIX}i18n`, JSON.stringify(result));
+            /* The toolbar may have been built before the messages arrived */
+            // @ts-ignore
+            const root = document.querySelector(APP_NAME)?.shadowRoot;
+            if (root) {
+                this.translate(root);
+            }
         });
     }
     getJSON() {
@@ -36,7 +43,11 @@ class I18nService {
             console.warn(`Part of argument for I18nService getMessage() is undefined. Message: "${message}".`);
             return;
         }
-        const translations = JSON.parse(this.getMessages());
+        // @ts-ignore
+        const translations = safeJsonParse(this.getMessages(), null);
+        if (!translations) {
+            return '';
+        }
         let content = translations[message]?.message || '';
         if (substitutions.length > 0) {
             if (substitutions.some(str => str?.includes('undefined'))) {

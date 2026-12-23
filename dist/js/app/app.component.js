@@ -5,6 +5,12 @@ template.innerHTML = `
 	<button type="button" class="btn btn-icon btn-primary btn-lg sc-confort-plus" id="confort" data-i18n-title="mainButton">
 		<span class="visually-hidden" data-i18n="mainButton"></span>
 		<app-icon data-size="3em" data-name="Accessibility"></app-icon>
+		<span class="sc-confort-plus-move-arrows" aria-hidden="true">
+			<svg class="sc-confort-plus-move-arrow sc-confort-plus-move-arrow--up" viewBox="0 0 20 14" focusable="false"><polygon points="10,1 19,13 1,13" fill="#000" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/></svg>
+			<svg class="sc-confort-plus-move-arrow sc-confort-plus-move-arrow--down" viewBox="0 0 20 14" focusable="false"><polygon points="10,1 19,13 1,13" fill="#000" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/></svg>
+			<svg class="sc-confort-plus-move-arrow sc-confort-plus-move-arrow--left" viewBox="0 0 20 14" focusable="false"><polygon points="10,1 19,13 1,13" fill="#000" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/></svg>
+			<svg class="sc-confort-plus-move-arrow sc-confort-plus-move-arrow--right" viewBox="0 0 20 14" focusable="false"><polygon points="10,1 19,13 1,13" fill="#000" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/></svg>
+		</span>
 		<span id="pause-indicator" class="sc-confort-plus-pause-icon">
 			<app-icon data-size="2em" data-name="Pause"></app-icon>
 		</span>
@@ -62,13 +68,45 @@ class AppComponent extends HTMLElement {
         this.confortPlusBtn.addEventListener('click', this.handler);
         window.addEventListener('keydown', this.handleKeyDown);
         window.addEventListener('keyup', this.handleKeyUp);
+        this.shadowRoot?.addEventListener('keydown', this.handleToolbarTab);
     }
     disconnectedCallback() {
         this.confortPlusToolbar?.removeEventListener('closeEvent', this.handler);
         this.confortPlusBtn?.removeEventListener('click', this.handler);
         window.removeEventListener('keydown', this.handleKeyDown);
         window.removeEventListener('keyup', this.handleKeyUp);
+        this.shadowRoot?.removeEventListener('keydown', this.handleToolbarTab);
     }
+    /* La tabulation tourne en boucle dans la palette ouverte : apres le dernier bouton de la page
+       elle revient sur « Replier la palette » (accueil) ou sur le bouton de retour (autres pages). */
+    handleToolbarTab = (event) => {
+        if (event.key !== 'Tab' || this.confortPlusToolbar?.classList.contains('close')) {
+            return;
+        }
+        const focusables = this.getToolbarFocusables();
+        if (focusables.length === 0) {
+            return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const current = event.composedPath()[0];
+        if (!event.shiftKey && current === last) {
+            event.preventDefault();
+            first.focus();
+        }
+        else if (event.shiftKey && current === first) {
+            event.preventDefault();
+            last.focus();
+        }
+    };
+    getToolbarFocusables = () => {
+        const elements = Array.from(this.confortPlusToolbar?.querySelectorAll(TOOLBAR_FOCUSABLE_SELECTOR) ?? []);
+        return elements.filter((element) => {
+            return !element.disabled
+                && element.tabIndex >= 0
+                && element.getClientRects().length > 0;
+        });
+    };
     handleKeyDown = (event) => {
         this.pressedKeys.add(event.key);
         if (event.shiftKey &&
@@ -116,9 +154,24 @@ class AppComponent extends HTMLElement {
         dragDropServiceInstance.disable();
         this.setContainerButtonsPosition(BTN_RIGHT_POS_OPEN);
         this.confortPlusToolbar.classList.remove('close');
+        /* Le bouton de repli n'existe qu'une fois l'en-tete rendu : il est retrouve a l'ouverture et
+           focalise avant que la pastille ne disparaisse, sinon le navigateur renvoie le focus au
+           document en masquant l'element focalise. */
+        this.closeBtn = this?.shadowRoot?.getElementById('close-toolbar');
         this.confortPlusBtn.classList.add('d-none');
-        this.closeBtn?.focus();
+        this.focusCloseBtn();
         localStorageServiceInstance.setItem('is-opened', 'true');
+    };
+    /* La palette apparait avec une transition : le bouton de repli n'est focalisable qu'une fois
+       affiche, la mise au point est donc retentee jusqu'a aboutir. */
+    focusCloseBtn = () => {
+        [0, 120, 350].forEach((delay) => {
+            setTimeout(() => {
+                if (this.shadowRoot?.activeElement !== this.closeBtn) {
+                    this.closeBtn?.focus();
+                }
+            }, delay);
+        });
     };
     hideToolbar = () => {
         this.setContainerButtonsPosition(BTN_RIGHT_POS_DEFAULT);

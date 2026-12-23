@@ -7,6 +7,7 @@ class PathService {
             throw new Error('PathService is already instantiated.');
         }
         pathServiceIsInstantiated = true;
-        this.path = `${window.location.origin}/`;
+        const base = window.__CONFORT_BASE__;
+        this.path = base ? `${String(base).replace(/\/$/, '')}/` : `${window.location.origin}/`;
     }
 }

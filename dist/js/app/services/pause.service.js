@@ -10,7 +10,7 @@ class PauseService {
         this.settingsServices = [...globalSettingsServices];
     }
     pauseSettings = (currentSettings) => {
-        const settings = JSON.parse(currentSettings);
+        const settings = safeJsonParse(currentSettings, []);
         settings.forEach((setting) => {
             let settingValues = Object.values(setting)[0];
             this.settingsServices.forEach((settingsService) => {

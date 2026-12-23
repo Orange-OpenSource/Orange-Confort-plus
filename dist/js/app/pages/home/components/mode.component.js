@@ -45,7 +45,11 @@ class ModeComponent extends HTMLElement {
     }
     attributeChangedCallback(name, oldValue, newValue) {
         if ('data-settings' === name && newValue) {
-            this.displaySettings(JSON.parse(newValue));
+            const settings = safeJsonParse(newValue);
+            if (!settings) {
+                return;
+            }
+            this.displaySettings(settings);
         }
         if ('data-pause' === name) {
             this.disableSettings(newValue === 'true');

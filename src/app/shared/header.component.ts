@@ -120,11 +120,19 @@ class HeaderComponent extends HTMLElement {
 	}
 
 	private prevButtonEvent = (): void => {
+		const previousRoute = routeServiceInstance.historyRoute[routeServiceInstance.historyRoute.length - 1];
+
+		/* No history (home page): going back would remove the current page and
+		   leave an empty palette. */
+		if (!previousRoute) {
+			return;
+		}
+
 		let clickEvent = new CustomEvent('changeRoute',
 			{
 				bubbles: true,
 				detail: {
-					route: routeServiceInstance.historyRoute[routeServiceInstance.historyRoute.length - 1]
+					route: previousRoute
 				}
 			});
 		this.prevBtn?.dispatchEvent(clickEvent);

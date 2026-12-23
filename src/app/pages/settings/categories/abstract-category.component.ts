@@ -44,10 +44,14 @@ abstract class AbstractCategory extends HTMLElement {
 
 	attributeChangedCallback(name: string, oldValue: string, newValue: string): void {
 		if ('data-settings' === name) {
-			this.displaySettings(JSON.parse(newValue));
+			const settings = safeJsonParse(newValue);
+
+			if (settings) {
+				this.displaySettings(settings);
+			}
 		}
 		if ('data-open' === name) {
-			this.addAriaAndCollapsedClass(this._triggerArray, JSON.parse(newValue));
+			this.addAriaAndCollapsedClass(this._triggerArray, safeJsonParse(newValue, false));
 		}
 	}
 
