@@ -2743,6 +2743,7 @@ let localStorageServiceIsInstantiated;
 class LocalStorageService {
     hostname="";
     tabId;
+    memory=new Map;
     constructor() {
         if (localStorageServiceIsInstantiated) {
             throw new Error("LocalStorageService is already instantiated.");
@@ -2770,32 +2771,19 @@ class LocalStorageService {
             })).catch((() => {}));
         } catch (error) {}
     };
-    fallbackSetItem(key, value) {
-        try {
-            window.localStorage.setItem(`${PREFIX}${key}-${this.hostname}`, JSON.stringify(value));
-        } catch (error) {}
-    }
-    fallbackGetItem(key) {
-        try {
-            const raw = window.localStorage.getItem(`${PREFIX}${key}-${this.hostname}`);
-            if (raw === null) {
-                return undefined;
-            }
-            try {
-                return JSON.parse(raw);
-            } catch (error) {
-                window.localStorage.removeItem(`${PREFIX}${key}-${this.hostname}`);
-                return undefined;
-            }
-        } catch (error) {
-            return undefined;
+    setInMemory(key, value) {
+        if (value !== undefined) {
+            this.memory.set(key, JSON.stringify(value));
         }
+    }
+    getFromMemory(key) {
+        return this.memory.has(key) ? JSON.parse(this.memory.get(key)) : undefined;
     }
     setItem(key, value) {
         if (value === undefined) {
             return;
         }
-        this.fallbackSetItem(key, value);
+        this.setInMemory(key, value);
         if (!this.isExtensionContextAlive()) {
             this.notifyChange(key);
             return;
@@ -2827,26 +2815,33 @@ class LocalStorageService {
     };
     getItem(key) {
         if (!this.isExtensionContextAlive()) {
-            return Promise.resolve(this.fallbackGetItem(key));
+            return Promise.resolve(this.getFromMemory(key));
         }
+        const memoryBeforeRead = this.memory.get(key);
         try {
-            if ([ "is-opened", "is-paused" ].includes(key) && this.tabId) {
-                return chrome.storage.local.get([ `${PREFIX}${key}-${this.tabId}` ]).then((datas => datas[`${PREFIX}${key}-${this.tabId}`])).catch((() => this.fallbackGetItem(key)));
-            }
-            return chrome.storage.local.get([ `${PREFIX}${key}-${this.hostname}` ]).then((datas => {
-                if (datas[`${PREFIX}${key}-${this.hostname}`]) {
-                    return datas[`${PREFIX}${key}-${this.hostname}`];
+            return this.readStorage(key).then((value => {
+                if (this.memory.get(key) === memoryBeforeRead) {
+                    this.setInMemory(key, value);
                 }
-                return chrome.storage.local.get([ `latest-${PREFIX}${key}` ]).then((latest => latest[`latest-${PREFIX}${key}`]));
-            })).catch((() => this.fallbackGetItem(key)));
+                return value;
+            })).catch((() => this.getFromMemory(key)));
         } catch (error) {
-            return Promise.resolve(this.fallbackGetItem(key));
+            return Promise.resolve(this.getFromMemory(key));
         }
     }
+    readStorage(key) {
+        if ([ "is-opened", "is-paused" ].includes(key) && this.tabId) {
+            return chrome.storage.local.get([ `${PREFIX}${key}-${this.tabId}` ]).then((datas => datas[`${PREFIX}${key}-${this.tabId}`]));
+        }
+        return chrome.storage.local.get([ `${PREFIX}${key}-${this.hostname}` ]).then((datas => {
+            if (datas[`${PREFIX}${key}-${this.hostname}`]) {
+                return datas[`${PREFIX}${key}-${this.hostname}`];
+            }
+            return chrome.storage.local.get([ `latest-${PREFIX}${key}` ]).then((latest => latest[`latest-${PREFIX}${key}`]));
+        }));
+    }
     removeItem(key) {
-        try {
-            window.localStorage.removeItem(`${PREFIX}${key}-${this.hostname}`);
-        } catch (error) {}
+        this.memory.delete(key);
         if (!this.isExtensionContextAlive()) {
             return;
         }

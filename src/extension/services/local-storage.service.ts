@@ -3,6 +3,10 @@ let localStorageServiceIsInstantiated: boolean;
 class LocalStorageService {
 	hostname: string = '';
 	tabId: number;
+	/* Last known values, kept in the content script only: they must never be
+	   written in the storage of the visited page, which any script of the page
+	   can read. Serialized because callers modify the objects they get. */
+	private memory: Map<string, string> = new Map();
 
 	constructor() {
 		if (localStorageServiceIsInstantiated) {
@@ -42,31 +46,14 @@ class LocalStorageService {
 		} catch (error) { /* context gone */ }
 	}
 
-	private fallbackSetItem<T>(key: string, value: T): void {
-		try {
-			// @ts-ignore
-			window.localStorage.setItem(`${PREFIX}${key}-${this.hostname}`, JSON.stringify(value));
-		} catch (error) { /* storage unavailable (private mode, quota) */ }
+	private setInMemory<T>(key: string, value: T): void {
+		if (value !== undefined) {
+			this.memory.set(key, JSON.stringify(value));
+		}
 	}
 
-	private fallbackGetItem<T>(key: string): T {
-		try {
-			// @ts-ignore
-			const raw = window.localStorage.getItem(`${PREFIX}${key}-${this.hostname}`);
-
-			if (raw === null) {
-				return undefined;
-			}
-
-			try {
-				return JSON.parse(raw);
-			} catch (error) {
-				window.localStorage.removeItem(`${PREFIX}${key}-${this.hostname}`);
-				return undefined;
-			}
-		} catch (error) {
-			return undefined;
-		}
+	private getFromMemory<T>(key: string): T {
+		return this.memory.has(key) ? JSON.parse(this.memory.get(key)) : undefined;
 	}
 
 	setItem<T>(key: string, value: T): void {
@@ -74,7 +61,7 @@ class LocalStorageService {
 			return;
 		}
 
-		this.fallbackSetItem(key, value);
+		this.setInMemory(key, value);
 
 		if (!this.isExtensionContextAlive()) {
 			this.notifyChange(key);
@@ -116,38 +103,49 @@ class LocalStorageService {
 
 	getItem<T>(key: string): Promise<T> {
 		if (!this.isExtensionContextAlive()) {
-			return Promise.resolve(this.fallbackGetItem<T>(key));
+			return Promise.resolve(this.getFromMemory<T>(key));
 		}
 
+		const memoryBeforeRead = this.memory.get(key);
+
 		try {
-			// @note Special case to handle in-tab navigations and pause
-			if (['is-opened', 'is-paused'].includes(key) && this.tabId) {
-				//@ts-ignore
-				return chrome.storage.local.get([`${PREFIX}${key}-${this.tabId}`])
-					.then(datas => datas[`${PREFIX}${key}-${this.tabId}`])
-					.catch(() => this.fallbackGetItem<T>(key));
-			}
+			return this.readStorage<T>(key)
+				.then((value: T) => {
+					/* A value set or removed during the read is more recent */
+					if (this.memory.get(key) === memoryBeforeRead) {
+						this.setInMemory(key, value);
+					}
 
-			//@ts-ignore
-			return chrome.storage.local.get([`${PREFIX}${key}-${this.hostname}`]).then(datas => {
-				if (datas[`${PREFIX}${key}-${this.hostname}`]) {
-					return datas[`${PREFIX}${key}-${this.hostname}`];
-				}
-
-				// @ts-ignore
-				return chrome.storage.local.get([`latest-${PREFIX}${key}`])
-					.then(latest => latest[`latest-${PREFIX}${key}`]);
-			}).catch(() => this.fallbackGetItem<T>(key));
+					return value;
+				})
+				.catch(() => this.getFromMemory<T>(key));
 		} catch (error) {
-			return Promise.resolve(this.fallbackGetItem<T>(key));
+			return Promise.resolve(this.getFromMemory<T>(key));
 		}
 	}
 
-	removeItem(key: string): void {
-		try {
+	private readStorage<T>(key: string): Promise<T> {
+		// @note Special case to handle in-tab navigations and pause
+		if (['is-opened', 'is-paused'].includes(key) && this.tabId) {
+			//@ts-ignore
+			return chrome.storage.local.get([`${PREFIX}${key}-${this.tabId}`])
+				.then(datas => datas[`${PREFIX}${key}-${this.tabId}`]);
+		}
+
+		//@ts-ignore
+		return chrome.storage.local.get([`${PREFIX}${key}-${this.hostname}`]).then(datas => {
+			if (datas[`${PREFIX}${key}-${this.hostname}`]) {
+				return datas[`${PREFIX}${key}-${this.hostname}`];
+			}
+
 			// @ts-ignore
-			window.localStorage.removeItem(`${PREFIX}${key}-${this.hostname}`);
-		} catch (error) { /* storage unavailable */ }
+			return chrome.storage.local.get([`latest-${PREFIX}${key}`])
+				.then(latest => latest[`latest-${PREFIX}${key}`]);
+		});
+	}
+
+	removeItem(key: string): void {
+		this.memory.delete(key);
 
 		if (!this.isExtensionContextAlive()) {
 			return;

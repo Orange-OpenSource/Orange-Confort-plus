@@ -3,6 +3,10 @@ let localStorageServiceIsInstantiated;
 class LocalStorageService {
     hostname = '';
     tabId;
+    /* Last known values, kept in the content script only: they must never be
+       written in the storage of the visited page, which any script of the page
+       can read. Serialized because callers modify the objects they get. */
+    memory = new Map();
     constructor() {
         if (localStorageServiceIsInstantiated) {
             throw new Error('LocalStorageService is already instantiated.');
@@ -37,37 +41,19 @@ class LocalStorageService {
         }
         catch (error) { /* context gone */ }
     };
-    fallbackSetItem(key, value) {
-        try {
-            // @ts-ignore
-            window.localStorage.setItem(`${PREFIX}${key}-${this.hostname}`, JSON.stringify(value));
+    setInMemory(key, value) {
+        if (value !== undefined) {
+            this.memory.set(key, JSON.stringify(value));
         }
-        catch (error) { /* storage unavailable (private mode, quota) */ }
     }
-    fallbackGetItem(key) {
-        try {
-            // @ts-ignore
-            const raw = window.localStorage.getItem(`${PREFIX}${key}-${this.hostname}`);
-            if (raw === null) {
-                return undefined;
-            }
-            try {
-                return JSON.parse(raw);
-            }
-            catch (error) {
-                window.localStorage.removeItem(`${PREFIX}${key}-${this.hostname}`);
-                return undefined;
-            }
-        }
-        catch (error) {
-            return undefined;
-        }
+    getFromMemory(key) {
+        return this.memory.has(key) ? JSON.parse(this.memory.get(key)) : undefined;
     }
     setItem(key, value) {
         if (value === undefined) {
             return;
         }
-        this.fallbackSetItem(key, value);
+        this.setInMemory(key, value);
         if (!this.isExtensionContextAlive()) {
             this.notifyChange(key);
             return;
@@ -105,36 +91,43 @@ class LocalStorageService {
     };
     getItem(key) {
         if (!this.isExtensionContextAlive()) {
-            return Promise.resolve(this.fallbackGetItem(key));
+            return Promise.resolve(this.getFromMemory(key));
         }
+        const memoryBeforeRead = this.memory.get(key);
         try {
-            // @note Special case to handle in-tab navigations and pause
-            if (['is-opened', 'is-paused'].includes(key) && this.tabId) {
-                //@ts-ignore
-                return chrome.storage.local.get([`${PREFIX}${key}-${this.tabId}`])
-                    .then(datas => datas[`${PREFIX}${key}-${this.tabId}`])
-                    .catch(() => this.fallbackGetItem(key));
-            }
-            //@ts-ignore
-            return chrome.storage.local.get([`${PREFIX}${key}-${this.hostname}`]).then(datas => {
-                if (datas[`${PREFIX}${key}-${this.hostname}`]) {
-                    return datas[`${PREFIX}${key}-${this.hostname}`];
+            return this.readStorage(key)
+                .then((value) => {
+                /* A value set or removed during the read is more recent */
+                if (this.memory.get(key) === memoryBeforeRead) {
+                    this.setInMemory(key, value);
                 }
-                // @ts-ignore
-                return chrome.storage.local.get([`latest-${PREFIX}${key}`])
-                    .then(latest => latest[`latest-${PREFIX}${key}`]);
-            }).catch(() => this.fallbackGetItem(key));
+                return value;
+            })
+                .catch(() => this.getFromMemory(key));
         }
         catch (error) {
-            return Promise.resolve(this.fallbackGetItem(key));
+            return Promise.resolve(this.getFromMemory(key));
         }
     }
-    removeItem(key) {
-        try {
-            // @ts-ignore
-            window.localStorage.removeItem(`${PREFIX}${key}-${this.hostname}`);
+    readStorage(key) {
+        // @note Special case to handle in-tab navigations and pause
+        if (['is-opened', 'is-paused'].includes(key) && this.tabId) {
+            //@ts-ignore
+            return chrome.storage.local.get([`${PREFIX}${key}-${this.tabId}`])
+                .then(datas => datas[`${PREFIX}${key}-${this.tabId}`]);
         }
-        catch (error) { /* storage unavailable */ }
+        //@ts-ignore
+        return chrome.storage.local.get([`${PREFIX}${key}-${this.hostname}`]).then(datas => {
+            if (datas[`${PREFIX}${key}-${this.hostname}`]) {
+                return datas[`${PREFIX}${key}-${this.hostname}`];
+            }
+            // @ts-ignore
+            return chrome.storage.local.get([`latest-${PREFIX}${key}`])
+                .then(latest => latest[`latest-${PREFIX}${key}`]);
+        });
+    }
+    removeItem(key) {
+        this.memory.delete(key);
         if (!this.isExtensionContextAlive()) {
             return;
         }
