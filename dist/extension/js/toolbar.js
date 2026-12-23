@@ -1,5 +1,5 @@
 /*
- * orange-confort-plus - version 5.5.1 - 23/12/2026
+ * orange-confort-plus - version 6.0.0-alpha.4 - 23/12/2026
  * Enhance user experience on web sites
  * © 2014 - 2026 Orange SA
  */
@@ -2236,7 +2236,7 @@ const DEFAULT_MODE = "facilePlus";
 
 const APP_NAME = `${PREFIX}app-root`;
 
-const VERSION = "5.5.1";
+const VERSION = "6.0.0-alpha.4";
 
 const PAGE_HOME = "home";
 

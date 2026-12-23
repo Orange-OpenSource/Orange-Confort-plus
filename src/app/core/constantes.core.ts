@@ -25,7 +25,7 @@ const JSON_NAME = 'modeOfUse';
 const DEFAULT_VALUE = 'noModifications';
 const DEFAULT_MODE = 'facilePlus';
 const APP_NAME = `${PREFIX}app-root`;
-const VERSION = '5.5.1';
+const VERSION = '6.0.0-alpha.4';
 
 const PAGE_HOME = 'home';
 const PAGE_MODES = 'modes';
